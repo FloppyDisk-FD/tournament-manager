@@ -30,16 +30,33 @@
 		{ value: 'user', label: '普通用户', desc: '浏览赛事与报名' },
 	];
 
+	// 凭据错误码 → 用户可见文案；配置/系统错误只给通用提示，不泄露细节
+	function loginErrorMessage(code?: string) {
+		switch (code) {
+			case 'CredentialsSignin': return '用户名或密码错误';
+			case 'AccessDenied': return '登录被拒绝，请稍后重试';
+			case 'Configuration': return '登录服务异常，请稍后重试';
+			default: return '登录失败，请重试';
+		}
+	}
+
 	async function doLogin() {
 		error = '';
 		if (!username || !password) { error = '请输入用户名和密码'; return; }
 		loading = true;
 		try {
-			await signIn('credentials', { username, password, redirectTo: '/' });
-			// signIn 内部会按服务端返回跳转（成功→主页，失败→/login?error=...）
-			// 注意：不要在这里额外 window.location.href='/'，会覆盖 signIn 的错误跳转
-		} catch (e: any) {
-			error = e?.message?.includes('CredentialsSignin') ? '用户名或密码错误' : (e?.message || '登录失败');
+			// redirect:false 让 signIn 返回 SignInResponse 而非直接跳转：成功返回 url，
+			// 失败返回 error 码（url 为 null），不再依赖仅初始化一次的 URL 读取
+			const result = await signIn('credentials', { username, password, redirectTo: '/', redirect: false });
+			if (result?.ok && result.url) {
+				// 与 signIn 内部 redirect:true 相同的跳转行为，不覆盖/不额外构造
+				window.location.href = result.url;
+			} else {
+				error = loginErrorMessage(result?.error);
+			}
+		} catch {
+			// 仅网络层异常会走到这里；不展示原始错误内容
+			error = '登录失败，请重试';
 		} finally {
 			loading = false;
 		}
@@ -62,13 +79,13 @@
 			<p class="text-sm text-neutral-600 mb-6">Tournix — 管理后台</p>
 
 			{#if error}
-				<div class="border border-accent bg-accent/10 text-accent text-sm p-3 mb-4 font-bold">{error}</div>
+				<div role="alert" aria-live="assertive" class="border border-accent bg-accent/10 text-accent text-sm p-3 mb-4 font-bold">{error}</div>
 			{/if}
 			{#if form?.error}
-				<div class="border border-accent bg-accent/10 text-accent text-sm p-3 mb-4 font-bold">{form.error}</div>
+				<div role="alert" aria-live="assertive" class="border border-accent bg-accent/10 text-accent text-sm p-3 mb-4 font-bold">{form.error}</div>
 			{/if}
 			{#if registered}
-				<div class="border border-black bg-black text-white text-sm p-3 mb-4 font-bold">注册成功，正在登录…</div>
+				<div role="status" aria-live="polite" class="border border-black bg-black text-white text-sm p-3 mb-4 font-bold">注册成功，正在登录…</div>
 			{/if}
 
 			{#if isRegister}
