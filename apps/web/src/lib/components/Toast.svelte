@@ -15,7 +15,6 @@
 	<div
 		class="fixed top-16 right-4 z-[100] flex flex-col gap-2 pointer-events-none w-80 max-w-[calc(100vw-2rem)]"
 		aria-live="polite"
-		aria-atomic="true"
 	>
 		{#each toasts as t (t.id)}
 			{@const v = variantMap[t.type]}
@@ -27,7 +26,7 @@
 				)}
 				role={t.type === 'error' ? 'alert' : 'status'}
 			>
-				<div class="px-4 py-3 flex items-center gap-3">
+				<div class="px-3 py-2.5 flex items-center gap-3">
 					<span
 						class="shrink-0 w-5 h-5 flex items-center justify-center text-xs font-black {v.icon}"
 						aria-hidden="true"
@@ -37,7 +36,7 @@
 					<span class="flex-1 text-sm font-bold leading-snug">{t.message}</span>
 					<button
 						onclick={() => dismiss(t.id)}
-						class="shrink-0 opacity-60 hover:opacity-100 transition-opacity duration-150 p-2 text-sm inline-flex items-center justify-center min-w-[32px] min-h-[32px]"
+						class="shrink-0 opacity-60 hover:opacity-100 transition-opacity duration-150 min-h-11 min-w-9 inline-flex items-center justify-center text-sm"
 						aria-label="关闭通知"
 					>✕</button>
 				</div>

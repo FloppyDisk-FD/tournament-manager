@@ -362,8 +362,8 @@ import { ArrowRight, ChartLine, Trophy } from 'lucide-svelte';
 	async function cancelRegistration() {
 		if (!confirm('确定取消报名？')) return;
 		try {
-			await api.del(`/tournaments/${data.tournament.id}/registrations/${myReg.id}`);
-			success('报名已取消');
+			const res: any = await api.del(`/tournaments/${data.tournament.id}/registrations/${myReg.id}`);
+			success(res?.message || '报名已取消');
 			await loadMyRegistrations();
 		} catch (e: any) {
 			error(e.message || '取消失败');
@@ -411,6 +411,9 @@ import { ArrowRight, ChartLine, Trophy } from 'lucide-svelte';
 
 	const t = $derived(data.tournament);
 	const teams = $derived(data.teams);
+
+	// 报名可用性：draft（报名中）或 ongoing（进行中加入）可报名；其余状态明确展示不可报名
+	const regOpen = $derived(t.status === 'draft' || t.status === 'ongoing');
 
 	// JSON-LD Event schema（SEO 结构化数据）
 	const jsonLd = $derived(JSON.stringify({
@@ -597,7 +600,7 @@ import { ArrowRight, ChartLine, Trophy } from 'lucide-svelte';
 			</div>
 
 			<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
-				{#if t.status === 'draft' || t.status === 'ongoing'}
+				{#if regOpen}
 					<div class="border border-black bg-white">
 					<div class="relative overflow-hidden flex items-center justify-between px-4 py-3 bg-black text-white">
 						<div class="flex items-center gap-2 relative z-10">
@@ -610,6 +613,9 @@ import { ArrowRight, ChartLine, Trophy } from 'lucide-svelte';
 						>Register</span>
 					</div>
 					<div class="p-4">
+						{#if t.status === 'ongoing'}
+							<p class="text-sm font-bold text-neutral-500 mb-3">赛事进行中，仍可报名加入</p>
+						{/if}
 						{#if !getUser()}
 							<div class="flex items-center justify-between gap-3 flex-wrap">
 								<p class="text-sm text-neutral-500 font-bold">登录后可报名参赛</p>
@@ -629,10 +635,10 @@ import { ArrowRight, ChartLine, Trophy } from 'lucide-svelte';
 										<span class="text-xs text-neutral-500 font-bold">原因：{myReg.note}</span>
 									{/if}
 								</div>
-								{#if myReg.payment && myReg.payment.status === 'pending'}
+								{#if myReg.payment?.status === 'pending'}
 									<button onclick={() => retryPay(myReg.payment)} class="text-sm font-bold text-accent border-b border-accent hover:opacity-70 transition-opacity duration-150">去支付</button>
 								{/if}
-								{#if myReg.status === 'pending' && myReg.payment?.status !== 'paid'}
+								{#if myReg.status === 'pending' && myReg.payment?.status !== 'paid' && myReg.payment?.status !== 'refunded'}
 									<button onclick={cancelRegistration} class="text-sm font-bold text-accent border-b border-accent hover:opacity-70 transition-opacity duration-150">取消报名</button>
 								{/if}
 								{#if myReg.status === 'rejected' && teams.length < t.maxTeams}
@@ -644,10 +650,8 @@ import { ArrowRight, ChartLine, Trophy } from 'lucide-svelte';
 						{:else if !showRegForm}
 							{#if myTeams.length === 0}
 								<div class="flex items-center justify-between gap-3 flex-wrap">
-									<p class="text-sm text-neutral-500 font-bold">你还没有队伍，需以「队伍管理员」身份创建队伍后才能报名</p>
-									{#if getUser()?.role !== 'tournament_manager'}
-										<a href="/dashboard" class="text-sm font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150">去我的后台 →</a>
-									{/if}
+									<p class="text-sm text-neutral-500 font-bold">你还没有自己的队伍，报名需先创建队伍。</p>
+									<a href="/teams/new" class="text-sm font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150">去创建队伍 →</a>
 								</div>
 							{:else}
 								<div class="flex items-center gap-3 flex-wrap">
@@ -695,10 +699,10 @@ import { ArrowRight, ChartLine, Trophy } from 'lucide-svelte';
 						{/if}
 					</div>
 				</div>
-				{:else if t.status === 'completed' || t.status === 'cancelled'}
+{:else}
 					<div class="border border-black bg-white">
 						<div class="relative overflow-hidden flex items-center justify-between px-4 py-3 bg-black text-white">
-							<div class="flex items-center gap-2 relative z-10">
+							<div class="flex items-center gap-2">
 								<span class="inline-block w-1 h-1 bg-neutral-500 shrink-0" aria-hidden="true"></span>
 								<span class="font-black text-base tracking-tight">报名参赛</span>
 							</div>
@@ -708,9 +712,29 @@ import { ArrowRight, ChartLine, Trophy } from 'lucide-svelte';
 							>Register</span>
 						</div>
 						<div class="p-4">
-							<p class="text-sm font-bold text-neutral-500">
-								{t.status === 'completed' ? '赛事已结束，报名已截止' : '赛事已取消，报名已关闭'}
-							</p>
+							{#if t.status === 'completed'}
+								<p class="text-sm font-bold text-neutral-500">赛事已结束，报名已截止</p>
+							{:else if t.status === 'cancelled'}
+								<p class="text-sm font-bold text-neutral-500">赛事已取消，报名已关闭</p>
+							{:else}
+								<p class="text-sm font-bold text-neutral-500">赛事尚未开放报名</p>
+							{/if}
+							{#if myReg}
+								<div class="mt-4 flex items-center justify-between gap-3 flex-wrap">
+									<div class="flex items-center gap-3 flex-wrap">
+										<StatusBadge status={myReg.status} map={REGISTRATION_STATUS_MAP} />
+										<span class="text-sm font-black">{myReg.teamName}</span>
+										{#if myReg.payment?.status === 'paid'}
+											<span class="text-xs font-bold bg-black text-white px-1.5 py-0.5">已支付 ¥{myReg.payment.amount}</span>
+										{:else if myReg.payment?.status === 'refunded'}
+											<span class="text-xs font-bold bg-neutral-200 text-black border border-black px-1.5 py-0.5">已退款 ¥{myReg.payment.amount}</span>
+										{/if}
+									</div>
+									{#if myReg.status === 'rejected' && teams.length < t.maxTeams}
+										<button onclick={openRegForm} class="text-sm font-black border border-black px-3 py-1.5 bg-black text-white hover:bg-accent hover:border-accent transition-colors duration-150">重新申请</button>
+									{/if}
+								</div>
+							{/if}
 						</div>
 					</div>
 				{/if}

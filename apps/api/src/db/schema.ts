@@ -2,7 +2,7 @@ import {
   pgTable, uuid, varchar, text, integer, boolean, timestamp,
   jsonb, pgEnum, serial, uniqueIndex,
 } from 'drizzle-orm/pg-core';
-import { relations, InferSelectModel } from 'drizzle-orm';
+import { relations, InferSelectModel, sql } from 'drizzle-orm';
 
 // Enums
 export const roleEnum = pgEnum('role', ['admin', 'tournament_manager', 'team_manager', 'user']);
@@ -256,7 +256,12 @@ export const registrations = pgTable('registrations', {
   answers: jsonb('answers').notNull().default({}),
   createdAt: timestamp('created_at').notNull().defaultNow(),
   reviewedAt: timestamp('reviewed_at'),
-});
+}, (t) => [
+  // 同一赛事同一队伍仅允许一条未完结（pending/approved）报名，拒绝重复报名并关闭并发窗口
+  uniqueIndex('registrations_tournament_team_active_unique')
+    .on(t.tournamentId, t.teamId)
+    .where(sql`${t.status} = 'pending' OR ${t.status} = 'approved'`),
+]);
 
 export const registrationsRelations = relations(registrations, ({ one }) => ({
   tournament: one(tournaments, { fields: [registrations.tournamentId], references: [tournaments.id] }),

@@ -17,7 +17,8 @@
 	let { tournamentId, teams }: Props = $props();
 
 	let checking = $state<string | null>(null);
-	// 本地状态：仅当队伍无 checkedIn 字段时用于维护（详情页场景）
+	// 本地状态：记录本组件内签到动作后的最新结果（动作后优先于 props）。
+	// 绝不直接修改 props 传入的队伍对象，避免不可变数据断言失败 / 父级状态不同步导致界面不更新。
 	let localState = $state<Record<string, boolean>>({});
 
 	function teamIdOf(t: any): string {
@@ -27,23 +28,27 @@
 		return t?.logo_emoji ?? t?.logoEmoji ?? '🏆';
 	}
 	function isChecked(t: any): boolean {
-		if (typeof t?.checkedIn === 'boolean') return t.checkedIn;
-		return !!localState[teamIdOf(t)];
+		const id = teamIdOf(t);
+		if (id in localState) return localState[id];
+		// 无本地记录 → 以服务端数据为准（/checkins/mine 返回的 checkedIn）
+		return t?.checkedIn === true;
 	}
 
+	// 幂等签到：已签到是终态，不再调用会把状态翻转为“未签到”的 toggle API。
+	// 请求中防重复触发；失败不乐观更新状态（保持请求前视图）。
 	async function doCheckin(t: any) {
 		const id = teamIdOf(t);
-		if (!id) return;
+		if (!id || checking || isChecked(t)) return;
 		checking = id;
 		try {
 			const res = await api.post<{ checkedIn: boolean }>(`/tournaments/${tournamentId}/checkins/self/${id}`);
-			// 无 checkedIn 字段的队伍（详情页本地数据）→ 维护组件内状态
-			if (typeof t?.checkedIn !== 'boolean') {
-				localState[id] = res.checkedIn;
+			localState[id] = res.checkedIn;
+			if (res.checkedIn) {
+				success('签到成功');
 			} else {
-				t.checkedIn = res.checkedIn;
+				// 竞态下服务端返回未签到 → 如实提示，不伪装成功
+				error('签到未完成，请刷新后重试');
 			}
-			success(res.checkedIn ? '签到成功' : '已取消签到');
 		} catch (e: any) {
 			error(e.message || '签到失败');
 		} finally {
@@ -54,22 +59,24 @@
 
 <div class="space-y-2">
 	{#each teams as t (teamIdOf(t))}
+		{@const checked = isChecked(t)}
+		{@const busy = checking === teamIdOf(t)}
 		<div class="flex items-center justify-between gap-3 border border-black px-3 py-2 flex-wrap">
 			<div class="flex items-center gap-2 min-w-0">
 				<span class="shrink-0 text-lg" aria-hidden="true">{logoEmojiOf(t)}</span>
 				<span class="text-sm font-black truncate">{t.name}</span>
-				{#if isChecked(t)}
+				{#if checked}
 					<span class="text-xs font-bold text-accent shrink-0">已签到</span>
 				{/if}
 			</div>
 			<button
 				onclick={() => doCheckin(t)}
-				disabled={checking === teamIdOf(t)}
-				class="rounded-none font-sans font-bold border border-black px-3 py-1 text-xs transition-colors duration-150 active:opacity-70 disabled:opacity-50 {isChecked(t)
-					? 'bg-white text-accent hover:bg-neutral-100'
+				disabled={checked || busy}
+				class="rounded-none font-sans font-bold border border-black px-3 py-1 text-xs transition-colors duration-150 active:opacity-70 disabled:opacity-50 {checked
+					? 'bg-white text-accent'
 					: 'bg-black text-white hover:bg-neutral-800'}"
 			>
-				{checking === teamIdOf(t) ? '处理中...' : (isChecked(t) ? '取消签到' : '我队签到')}
+				{busy ? '处理中...' : (checked ? '已签到' : '我队签到')}
 			</button>
 		</div>
 	{/each}

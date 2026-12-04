@@ -10,6 +10,6 @@
 	let { class: klass = '', children, ...rest }: Props = $props();
 </script>
 
-<label class={cn('block text-sm font-bold text-black mb-1', klass)} {...rest}>
+<label class={cn('block text-sm font-bold text-neutral-800 mb-1.5', klass)} {...rest}>
 	{@render children?.()}
 </label>

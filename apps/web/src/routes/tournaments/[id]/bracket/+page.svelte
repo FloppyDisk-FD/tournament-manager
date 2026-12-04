@@ -71,6 +71,18 @@
 		return t?.logoEmoji ?? t?.logo_emoji ?? null;
 	}
 
+	// 阶段字段兼容层：后端 /bracket 返回 { type, name }，
+	// 其余接口可能给出 stageType/stage_type 与 stageName/stage_name，
+	// 统一规整为 type/name 供模板消费（title 与 标签共用）。
+	function normalizedStage(s: any) {
+		if (!s) return s;
+		return {
+			...s,
+			type: s.type ?? s.stageType ?? s.stage_type,
+			name: s.name ?? s.stageName ?? s.stage_name,
+		};
+	}
+
 	// Geometry constants for elimination brackets.
 	const CARD_H = 80;
 	const GAP = 32;
@@ -469,7 +481,8 @@
 		</div>
 	{/snippet}
 
-	{#snippet elimStage(stage: any)}
+	{#snippet elimStage(raw: any)}
+		{@const stage = normalizedStage(raw)}
 		{@const rounds = (stage.rounds ?? []).filter((r: any) => r.matches.length > 0)}
 		{@const n1 = rounds[0]?.matches.length ?? 1}
 		{@const H = Math.max(n1, 1) * (CARD_H + GAP)}
@@ -663,26 +676,27 @@
 	<div class="p-4 md:p-6 overflow-auto animate-enter bg-white/70 backdrop-blur-md" bind:this={bracketEl}>
 		{#if stages.length > 0}
 			<div class="flex gap-10 flex-nowrap" style="zoom: {zoom}">
-				{#each stages as stage}
-					<div class="flex flex-col shrink-0 {stage.type === 'losers_bracket' ? 'bg-neutral-100/70 p-3' : ''}">
-						<div class="mb-4 border-b border-black pb-1 flex items-center gap-2">
-							<span class="w-2 h-2 shrink-0 {stage.type === 'losers_bracket' || stage.type === 'grand_final' ? 'bg-accent' : stage.type === 'winners_bracket' && data.tournament.format !== 'single_elim' ? 'bg-black' : 'bg-neutral-400'}" aria-hidden="true"></span>
-							<h3 class="font-black text-base md:text-lg tracking-tight">{stage.name}</h3>
-							{#if stage.type === 'winners_bracket' && data.tournament.format !== 'single_elim'}
-								<span class="ml-1 text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 bg-black text-white">胜者组</span>
-							{:else if stage.type === 'losers_bracket'}
-								<span class="ml-1 text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 bg-accent text-white">败者组</span>
-							{/if}
-						</div>
-						{#if stage.type === 'swiss'}
-							{@render swissStage(stage)}
-						{:else if stage.type === 'round_robin'}
-							{@render rrStage(stage)}
-						{:else}
-							{@render elimStage(stage)}
+				{#each stages as rawStage}
+				{@const stage = normalizedStage(rawStage)}
+				<div class="flex flex-col shrink-0 {stage.type === 'losers_bracket' ? 'bg-neutral-100/70 p-3' : ''}">
+					<div class="mb-4 border-b border-black pb-1 flex items-center gap-2">
+						<span class="w-2 h-2 shrink-0 {stage.type === 'losers_bracket' || stage.type === 'grand_final' ? 'bg-accent' : stage.type === 'winners_bracket' && data.tournament.format !== 'single_elim' ? 'bg-black' : 'bg-neutral-400'}" aria-hidden="true"></span>
+						<h3 class="font-black text-base md:text-lg tracking-tight">{stage.name}</h3>
+						{#if stage.type === 'winners_bracket' && data.tournament.format !== 'single_elim'}
+							<span class="ml-1 text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 bg-black text-white">胜者组</span>
+						{:else if stage.type === 'losers_bracket'}
+							<span class="ml-1 text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 bg-accent text-white">败者组</span>
 						{/if}
 					</div>
-				{/each}
+					{#if stage.type === 'swiss'}
+						{@render swissStage(stage)}
+					{:else if stage.type === 'round_robin'}
+						{@render rrStage(stage)}
+					{:else}
+						{@render elimStage(stage)}
+					{/if}
+				</div>
+			{/each}
 			</div>
 		{:else}
 			<EmptyState icon={GitFork} title="暂无赛程数据" class="py-20" />

@@ -19,5 +19,5 @@
 </script>
 
 {#if variant}
-	<span class={cn('px-2 py-0.5 text-xs font-bold shrink-0', variant.variant, klass)}>{variant.label}</span>
+	<span class={cn('inline-flex items-center px-2 py-0.5 text-xs font-bold shrink-0 leading-none', variant.variant, klass)}>{variant.label}</span>
 {/if}

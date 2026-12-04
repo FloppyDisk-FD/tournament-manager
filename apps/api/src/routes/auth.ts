@@ -6,7 +6,9 @@ import bcrypt from 'bcryptjs';
 import type { Db } from '../db';
 import { users, sessions, teams, teamPlayers, tournamentTeams, stages, registrations, payments, tournaments } from '../db/schema';
 import { AppError } from '../middleware/error';
-import { authMiddleware, issueAuthCookie, clearAuthCookie } from '../middleware/auth';
+import { authMiddleware, issueAuthCookie, clearAuthCookie, reissueAuthJsCookie } from '../middleware/auth';
+import type { AuthUser } from '../middleware/auth';
+import type { Context } from 'hono';
 import { refundRegistrationPayment } from '../services/refund';
 import { rateLimit, clientKey } from '../lib/rate-limit';
 
@@ -35,16 +37,18 @@ function deviceNameFromUA(ua: string | null | undefined): string {
   return '未知设备';
 }
 
-async function recordSession(c: any, userId: string) {
+async function recordSession(c: Context<{ Variables: { user: AuthUser | null; db: Db } }>, userId: string): Promise<string | null> {
   const ua = c.req.header('user-agent') ?? null;
   try {
-    await c.get('db').insert(sessions).values({
+    const [row] = await c.get('db').insert(sessions).values({
       userId,
       deviceName: deviceNameFromUA(ua),
       userAgent: ua,
       ip: c.req.header('x-forwarded-for')?.split(',')[0]?.trim() ?? null,
-    });
+    }).returning({ id: sessions.id });
+    return row?.id ?? null;
   } catch { /* 会话记录失败不阻塞登录 */ }
+  return null;
 }
 
 auth.use('*', authMiddleware);
@@ -66,9 +70,15 @@ auth.post('/register', zValidator('json', registerSchema), async (c) => {
   const [newUser] = await c.get('db').insert(users).values({ username, passwordHash, role: role }).returning();
 
   issueAuthCookie(c, newUser.id, newUser.role, newUser.tokenVersion ?? 1);
-  await recordSession(c, newUser.id);
+  const sessionId = await recordSession(c, newUser.id);
   c.status(201);
-  return c.json({ id: newUser.id, username: newUser.username, role: newUser.role });
+  return c.json({
+    id: newUser.id,
+    username: newUser.username,
+    role: newUser.role,
+    tokenVersion: newUser.tokenVersion ?? 1,
+    sessionId,
+  });
 });
 
 auth.post('/login', zValidator('json', loginSchema), async (c) => {
@@ -97,8 +107,14 @@ auth.post('/login', zValidator('json', loginSchema), async (c) => {
   }
 
   issueAuthCookie(c, user.id, user.role, user.tokenVersion ?? 1);
-  await recordSession(c, user.id);
-  return c.json({ id: user.id, username: user.username, role: user.role });
+  const sessionId = await recordSession(c, user.id);
+  return c.json({
+    id: user.id,
+    username: user.username,
+    role: user.role,
+    tokenVersion: user.tokenVersion ?? 1,
+    sessionId,
+  });
 });
 
 auth.post('/logout', (c) => {
@@ -185,8 +201,10 @@ auth.post('/sessions/revoke-others', async (c) => {
   await c.get('db').update(users).set({ tokenVersion: nextVersion }).where(eq(users.id, user.id));
   // 清空会话记录（当前 cookie 因 tokenVersion 已更新而继续有效）
   await c.get('db').delete(sessions).where(eq(sessions.userId, user.id));
-  // 重新签发当前 cookie（带新版本）
-  issueAuthCookie(c, user.id, user.role, nextVersion);
+  // 重新记录当前设备会话行，并同步重签 Auth.js cookie（新 ver + 新 sessionId）与旧自研 cookie
+  const newSessionId = await recordSession(c, user.id);
+  await reissueAuthJsCookie(c, user.id, dbUser.role, nextVersion, newSessionId ?? undefined, dbUser.username ?? undefined);
+  issueAuthCookie(c, user.id, dbUser.role, nextVersion);
   return c.json({ message: '其他设备已全部登出' });
 });
 
@@ -207,8 +225,17 @@ auth.post('/change-password', async (c) => {
   const valid = await bcrypt.compare(body.old_password, dbUser.passwordHash);
   if (!valid) throw new AppError('INVALID_CREDENTIALS', '当前密码错误', 400);
   const passwordHash = await bcrypt.hash(body.new_password, 10);
-  await c.get('db').update(users).set({ passwordHash }).where(eq(users.id, user.id));
-  return c.json({ message: '密码已更新' });
+  // 改密即失效所有旧 token（含旧 Auth.js cookie）：tokenVersion +1
+  const nextVersion = (dbUser.tokenVersion ?? 1) + 1;
+  await c.get('db').transaction(async (tx) => {
+    await tx.update(users).set({ passwordHash, tokenVersion: nextVersion }).where(eq(users.id, user.id));
+    await tx.delete(sessions).where(eq(sessions.userId, user.id));
+  });
+  // 重建当前设备会话行并重签 cookie，避免改密者立即被登出
+  const newSessionId = await recordSession(c, user.id);
+  await reissueAuthJsCookie(c, user.id, dbUser.role, nextVersion, newSessionId ?? undefined, dbUser.username ?? undefined);
+  issueAuthCookie(c, user.id, dbUser.role, nextVersion);
+  return c.json({ message: '密码已更新', tokenVersion: nextVersion });
 });
 
 // ===== 通知偏好 =====
@@ -253,7 +280,11 @@ auth.delete('/account', async (c) => {
   for (const t of hosted) {
     const regs = await db.select().from(registrations).where(eq(registrations.tournamentId, t.id));
     for (const r of regs) {
-      await refundRegistrationPayment(db, r.id, { notifyUser: false });
+      const refund = await refundRegistrationPayment(db, r.id, { notifyUser: false });
+      if (!refund.ok && refund.status === 'pending_refund') {
+        // 真实网关订单退款未执行：注销仍继续，但必须留痕转人工处理，不得假报已退款
+        console.warn(`[auth] 注销：报名 ${r.id} 的支付退款未执行（${refund.error}），需人工在网关侧退款`);
+      }
       await db.delete(registrations).where(eq(registrations.id, r.id));
     }
     await db.delete(payments).where(eq(payments.tournamentId, t.id));
@@ -265,7 +296,10 @@ auth.delete('/account', async (c) => {
   // 3. 用户报名的记录（含支付退款）
   const myRegs = await db.select().from(registrations).where(eq(registrations.userId, uid));
   for (const r of myRegs) {
-    await refundRegistrationPayment(db, r.id, { notifyUser: false });
+    const refund = await refundRegistrationPayment(db, r.id, { notifyUser: false });
+    if (!refund.ok && refund.status === 'pending_refund') {
+      console.warn(`[auth] 注销：报名 ${r.id} 的支付退款未执行（${refund.error}），需人工在网关侧退款`);
+    }
     await db.delete(registrations).where(eq(registrations.id, r.id));
   }
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { api } from '$lib/api/client';
 	import Button from '$lib/components/Button.svelte';
 	import BackLink from '$lib/components/BackLink.svelte';
@@ -29,7 +30,7 @@
 	}
 
 	let { data } = $props();
-	let teams = $state<TournamentTeam[]>(data.teams ?? []);
+	let teams = $state<TournamentTeam[]>(untrack(() => data.teams ?? []));
 	let seedPanelOpen = $state(false);
 
 	// 快速创建

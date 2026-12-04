@@ -16,6 +16,11 @@
 	{type}
 	{placeholder}
 	bind:value
-	class={cn('w-full border border-black font-sans px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-accent', klass)}
+	class={cn(
+		'w-full min-h-11 border border-black font-sans px-3 py-2.5 text-sm bg-white transition-colors duration-150',
+		'placeholder:text-neutral-400 focus:outline-none focus:border-accent',
+		'disabled:bg-neutral-50 disabled:text-neutral-400 disabled:cursor-not-allowed',
+		klass
+	)}
 	{...rest}
 />

@@ -55,12 +55,30 @@
 		-webkit-font-smoothing: antialiased;
 		text-rendering: optimizeLegibility;
 	}
+	/* 交互控件鼠标手型（禁用态排除） */
+	button:not(:disabled),
+	[role='button']:not([aria-disabled='true']) {
+		cursor: pointer;
+	}
+	/* 移动端点按高亮去除，避免闪烁 */
+	html {
+		-webkit-tap-highlight-color: transparent;
+	}
+	::selection {
+		background: var(--color-accent);
+		color: var(--color-accent-foreground);
+	}
 	:focus-visible {
 		outline: 2px solid var(--color-accent);
 		outline-offset: 2px;
 	}
 	:focus:not(:focus-visible) {
 		outline: none;
+	}
+	/* 键盘焦点在深色背景上改用白色描边，保证可见性 */
+	.bg-black:focus-visible,
+	[data-bg='black']:focus-visible {
+		outline-color: #fff;
 	}
 	@media (prefers-reduced-motion: no-preference) {
 		html {
@@ -150,11 +168,39 @@
 }
 
 /* 按钮按压 */
+/* 压下反馈引入 transform，reduced-motion 下禁用以免位移 */
 .press {
 	transition: transform var(--dur-1) var(--ease-out), opacity var(--dur-1) var(--ease-out);
 }
 .press:active {
 	transform: scale(0.98);
+}
+@media (prefers-reduced-motion: reduce) {
+	.press,
+	.press:active {
+		transform: none;
+	}
+}
+
+/* 通知弹层面板（absolute 定位 + 入场） */
+.notif-panel {
+	animation: notif-in var(--dur-3) var(--ease-out);
+	transform-origin: top right;
+}
+@keyframes notif-in {
+	from {
+		opacity: 0;
+		transform: translateY(-4px) scale(0.98);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0) scale(1);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.notif-panel {
+		animation: none;
+	}
 }
 
 /* 赛事规则 Markdown 渲染 */

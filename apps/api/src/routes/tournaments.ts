@@ -54,6 +54,10 @@ tournamentRoutes.get('/:id', async (c) => {
   if (!tournament) {
     throw new AppError('NOT_FOUND', '赛事不存在', 404);
   }
+  // draft 状态仅对 creator（或系统管理员）可见；其余用户/匿名一律 404，避免泄漏未公开赛事
+  if (tournament.status === 'draft' && !canManageTournament(c.get('user'), tournament)) {
+    throw new AppError('NOT_FOUND', '赛事不存在', 404);
+  }
   return c.json(tournament);
 });
 

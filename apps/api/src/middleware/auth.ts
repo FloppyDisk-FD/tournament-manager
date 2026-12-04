@@ -1,13 +1,13 @@
 import { Hono } from 'hono';
 import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
 import jwt from 'jsonwebtoken';
-import { jwtDecrypt } from 'jose';
+import { jwtDecrypt, EncryptJWT } from 'jose';
 import { hkdf } from '@panva/hkdf';
 import type { Context, Next } from 'hono';
 import { eq } from 'drizzle-orm';
 import { AppError } from './error';
 import type { Db } from '../db';
-import { users } from '../db/schema';
+import { users, sessions } from '../db/schema';
 
 /**
  * JWT 密钥按需读取：
@@ -43,7 +43,13 @@ async function deriveAuthJsKey(secret: string, salt: string): Promise<Uint8Array
 }
 
 /** 从 Auth.js JWE token 解密出 payload */
-async function decodeAuthJsToken(token: string): Promise<{ sub: string; role: string } | null> {
+interface AuthJsPayload {
+  sub: string;
+  role: string;
+  ver?: number;
+  sessionId?: string;
+}
+async function decodeAuthJsToken(token: string): Promise<AuthJsPayload | null> {
   try {
     for (const salt of [AUTHJS_COOKIE, AUTHJS_SECURE_COOKIE]) {
       try {
@@ -53,7 +59,12 @@ async function decodeAuthJsToken(token: string): Promise<{ sub: string; role: st
           keyManagementAlgorithms: ['dir'],
         });
         if (payload?.sub) {
-          return { sub: String(payload.sub), role: String(payload.role ?? 'user') };
+          return {
+            sub: String(payload.sub),
+            role: String(payload.role ?? 'user'),
+            ver: typeof payload.ver === 'number' ? payload.ver : undefined,
+            sessionId: typeof payload.sessionId === 'string' ? payload.sessionId : undefined,
+          };
         }
       } catch {
         // 该 salt 不匹配则试下一个
@@ -78,11 +89,28 @@ export const authMiddleware = async (c: Context<{ Variables: Vars }>, next: Next
   if (authJsToken) {
     const payload = await decodeAuthJsToken(authJsToken);
     if (payload?.sub) {
-      const [dbUser] = await c.get('db').select({ banned: users.banned }).from(users).where(eq(users.id, payload.sub)).limit(1);
-      if (dbUser && !dbUser.banned) {
-        c.set('user', { id: payload.sub, role: payload.role });
-        await next();
-        return;
+      const [dbUser] = await c.get('db').select({
+        tokenVersion: users.tokenVersion,
+        banned: users.banned,
+        role: users.role,
+      }).from(users).where(eq(users.id, payload.sub)).limit(1);
+      // 每次请求校验：用户存在、未封禁、tokenVersion 匹配（旧 token/改密/吊销后即失效）
+      if (dbUser && !dbUser.banned && (payload.ver ?? 1) === dbUser.tokenVersion) {
+        // 有 sessionId 时校验会话行是否仍存在/已删除；无 sessionId（旧 cookie）不伪造关联，仅靠 tokenVersion
+        let sessionAlive = true;
+        if (payload.sessionId) {
+          const [sess] = await c.get('db').select({ id: sessions.id })
+            .from(sessions)
+            .where(eq(sessions.id, payload.sessionId))
+            .limit(1);
+          sessionAlive = !!sess;
+        }
+        if (sessionAlive) {
+          // 角色以数据库当前值为准（管理员改角色立刻生效，旧 token 不带旧权限）
+          c.set('user', { id: payload.sub, role: dbUser.role });
+          await next();
+          return;
+        }
       }
     }
     c.set('user', null);
@@ -99,13 +127,17 @@ export const authMiddleware = async (c: Context<{ Variables: Vars }>, next: Next
   }
   try {
     const payload = jwt.verify(token, getJWTSecret()) as { sub: string; role: string; ver?: number };
-    const [dbUser] = await c.get('db').select({ tokenVersion: users.tokenVersion, banned: users.banned }).from(users).where(eq(users.id, payload.sub)).limit(1);
+    const [dbUser] = await c.get('db').select({
+      tokenVersion: users.tokenVersion,
+      banned: users.banned,
+      role: users.role,
+    }).from(users).where(eq(users.id, payload.sub)).limit(1);
     if (!dbUser || dbUser.banned || (payload.ver ?? 1) !== dbUser.tokenVersion) {
       c.set('user', null);
       await next();
       return;
     }
-    c.set('user', { id: payload.sub, role: payload.role });
+    c.set('user', { id: payload.sub, role: dbUser.role });
   } catch {
     c.set('user', null);
   }
@@ -142,6 +174,37 @@ export function issueAuthCookie(c: Context, userId: string, role: string, tokenV
     secure: isProd, // 生产（HTTPS）强制 secure；本地 HTTP 开发不设，否则 cookie 不生效
     sameSite: 'Lax',
     maxAge: 7 * 24 * 3600,
+    path: '/',
+  });
+}
+
+/**
+ * 按 Auth.js 格式重签 cookie（与 @auth/core JWE 编码一致），用于 tokenVersion 提升后
+ * 立即更新当前 Auth.js session，避免其因 ver 不匹配被 API 拒绝。
+ * 无 AUTH_SECRET 时跳过（AUTH_SECRET 缺省回退到 JWT_SECRET 仍可解密，故仅当两者都缺失才跳过）。
+ */
+export async function reissueAuthJsCookie(c: Context, userId: string, role: string, tokenVersion: number, sessionId?: string, name?: string) {
+  const secret = process.env.AUTH_SECRET || getJWTSecret();
+  if (!secret) return;
+  const isProd = process.env.NODE_ENV === 'production' || !!process.env.CF_PAGES;
+  const name2 = isProd ? AUTHJS_SECURE_COOKIE : AUTHJS_COOKIE;
+  const salt = name2;
+  const key = await deriveAuthJsKey(secret, salt);
+  const now = Math.floor(Date.now() / 1000);
+  const payload: Record<string, unknown> = { sub: userId, role, ver: tokenVersion };
+  if (sessionId) payload.sessionId = sessionId;
+  if (name) payload.name = name;
+  const token = await new EncryptJWT(payload)
+    .setProtectedHeader({ alg: 'dir', enc: 'A256CBC-HS512' })
+    .setIssuedAt(now)
+    .setExpirationTime(now + 30 * 24 * 3600)
+    .setJti(crypto.randomUUID())
+    .encrypt(key);
+  setCookie(c, name2, token, {
+    httpOnly: true,
+    secure: isProd,
+    sameSite: 'Lax',
+    maxAge: 30 * 24 * 3600,
     path: '/',
   });
 }

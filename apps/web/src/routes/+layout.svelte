@@ -1,7 +1,7 @@
 <script lang="ts">
 	import '../app.css';
 	import { onMount } from 'svelte';
-	import { Trophy, LayoutDashboard, LogOut, Bell, User, LayoutGrid } from 'lucide-svelte';
+	import { Trophy, LayoutDashboard, LogOut, Bell, User, LayoutGrid, Menu, X } from 'lucide-svelte';
 	import { api } from '$lib/api/client';
 	import { getUser, logout } from '$lib/stores/auth.svelte';
 	import Toast from '$lib/components/Toast.svelte';
@@ -24,6 +24,9 @@
 	beforeNavigate(() => {
 		navigating = true;
 		clearTimeout(navTimer);
+		// 导航时收起菜单与通知面板
+		mobileOpen = false;
+		notifOpen = false;
 	});
 	afterNavigate(() => {
 		navTimer = setTimeout(() => (navigating = false), 250);
@@ -34,6 +37,14 @@
 	let notifications = $state<any[]>([]);
 	let unread = $state(0);
 	let notifLoaded = $state(false);
+	let notifError = $state(false);
+
+	// 移动端导航菜单
+	let mobileOpen = $state(false);
+
+	// 导航链接权限
+	const canDashboard = $derived(!!(data.role && data.role !== 'tournament_manager'));
+	const canAdmin = $derived(data.role === 'admin' || data.role === 'tournament_manager');
 
 	async function loadNotifications() {
 		try {
@@ -44,7 +55,10 @@
 			notifications = Array.isArray(list) ? list : [];
 			unread = count?.count ?? 0;
 			notifLoaded = true;
-		} catch { /* ignore */ }
+			notifError = false;
+		} catch {
+			notifError = true;
+		}
 	}
 
 	async function markAllRead() {
@@ -53,6 +67,26 @@
 			notifications = notifications.map((n) => ({ ...n, read: true }));
 			unread = 0;
 		} catch { /* ignore */ }
+	}
+
+	function toggleNotifs() {
+		if (notifOpen) {
+			closeNotifs();
+		} else {
+			if (notifications.length === 0 && !notifLoaded) loadNotifications();
+			notifOpen = true;
+			// 打开后把焦点移入面板，键盘用户可直接浏览
+			requestAnimationFrame(() => {
+				document.getElementById('notif-panel')?.focus();
+			});
+		}
+	}
+
+	function closeNotifs(returnFocus = false) {
+		if (!notifOpen) return;
+		notifOpen = false;
+		// Escape 关闭时把焦点归还给触发按钮；点击外部时不劫持用户的点击
+		if (returnFocus) document.getElementById('notif-trigger')?.focus();
 	}
 
 	function formatTime(iso?: string): string {
@@ -120,9 +154,37 @@
 		const onRejection = (e: PromiseRejectionEvent) => reportError('Unhandled promise rejection', String(e.reason));
 		window.addEventListener('error', onWindowError);
 		window.addEventListener('unhandledrejection', onRejection);
+
+		// 通知面板：Escape 关闭 + 点击外部关闭（含移动端菜单）
+		const onKeydown = (e: KeyboardEvent) => {
+			if (e.key === 'Escape') {
+				if (notifOpen) closeNotifs(true);
+				if (mobileOpen) mobileOpen = false;
+			}
+		};
+		// 焦点进入后由对话框自身管理焦点；菜单打开时锁定内容为交互目标
+		const onPointerDown = (e: PointerEvent) => {
+			const t = e.target as HTMLElement | null;
+			if (!t) return;
+			if (notifOpen) {
+				const panel = document.getElementById('notif-panel');
+				const trigger = document.getElementById('notif-trigger');
+				if (panel && !panel.contains(t) && trigger && !trigger.contains(t)) closeNotifs();
+			}
+			if (mobileOpen) {
+				const menu = document.getElementById('mobile-menu');
+				const trigger = document.getElementById('mobile-trigger');
+				if (menu && !menu.contains(t) && trigger && !trigger.contains(t)) mobileOpen = false;
+			}
+		};
+		window.addEventListener('keydown', onKeydown);
+		window.addEventListener('pointerdown', onPointerDown);
+
 		return () => {
 			window.removeEventListener('error', onWindowError);
 			window.removeEventListener('unhandledrejection', onRejection);
+			window.removeEventListener('keydown', onKeydown);
+			window.removeEventListener('pointerdown', onPointerDown);
 		};
 	});
 </script>
@@ -139,25 +201,35 @@
 			<Trophy size={20} strokeWidth={2} class="shrink-0" aria-hidden="true" />
 			Tournix
 		</a>
-		<div class="flex items-center gap-4 md:gap-6">
+		<div class="flex items-center gap-1 md:gap-5">
 			{#if data.authenticated}
 				<div class="relative">
 					<button
-						onclick={() => {
-							if (!notifLoaded) loadNotifications();
-							notifOpen = !notifOpen;
-						}}
-						class="relative p-2.5 press text-white"
+						id="notif-trigger"
+						type="button"
+						onclick={toggleNotifs}
+						class="relative min-h-11 min-w-11 press text-white inline-flex items-center justify-center"
 						aria-label="通知"
+						aria-haspopup="dialog"
+						aria-expanded={notifOpen}
+						aria-controls="notif-panel"
 					>
 						<Bell size={18} class="shrink-0" aria-hidden="true" />
 						{#if unread > 0}
-							<span class="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-0.5 bg-accent text-white text-[10px] font-black flex items-center justify-center tabular-nums">{unread > 99 ? '99+' : unread}</span>
+							<span
+								class="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-0.5 bg-accent text-white text-[10px] font-black flex items-center justify-center tabular-nums"
+								aria-hidden="true"
+							>{unread > 99 ? '99+' : unread}</span>
 						{/if}
 					</button>
 					{#if notifOpen}
-						<div class="fixed inset-0 z-40" onclick={() => (notifOpen = false)} aria-hidden="true"></div>
-						<div class="absolute right-0 top-full mt-2 z-50 w-80 border border-black bg-white">
+						<div
+							id="notif-panel"
+							role="dialog"
+							aria-label="通知中心"
+							tabindex="-1"
+							class="notif-panel absolute right-0 top-full mt-2 z-50 w-80 max-w-[calc(100vw-2rem)] border-2 border-black bg-white"
+						>
 							<div class="relative overflow-hidden flex items-center justify-between px-3 py-2 bg-black text-white">
 								<div class="flex items-center gap-2 relative z-10">
 									<span class="inline-block w-1 h-1 bg-accent shrink-0" aria-hidden="true"></span>
@@ -167,13 +239,26 @@
 									{/if}
 								</div>
 								{#if unread > 0}
-									<button onclick={markAllRead} class="text-xs font-bold text-white/80 border-b border-white/50 hover:text-white hover:border-white transition-colors duration-150 relative z-10">全部已读</button>
+									<button onclick={markAllRead} class="min-h-10 inline-flex items-center text-xs font-bold text-white/80 border-b border-white/50 hover:text-white hover:border-white transition-colors duration-150 relative z-10">全部已读</button>
 								{/if}
 								<span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-4xl leading-none font-black uppercase tracking-widest whitespace-nowrap select-none text-white/15"
 									style="-webkit-mask-image: linear-gradient(to right, transparent, black); mask-image: linear-gradient(to right, transparent, black)">Notice</span>
 							</div>
 							<div class="max-h-72 overflow-y-auto">
-								{#if notifications.length === 0}
+								{#if notifError && notifications.length === 0}
+									<div class="px-3 py-6 text-center" role="alert">
+										<p class="text-sm font-bold text-neutral-600 mb-3">通知加载失败</p>
+										<button
+											type="button"
+											onclick={() => {
+												notifError = false;
+												notifLoaded = false;
+												loadNotifications();
+											}}
+											class="min-h-10 inline-flex items-center justify-center px-4 text-sm font-bold border border-black bg-white text-black hover:bg-neutral-100 transition-colors duration-150"
+										>重试</button>
+									</div>
+								{:else if notifications.length === 0}
 									<p class="text-sm text-neutral-500 font-bold text-center py-6">暂无通知</p>
 								{:else}
 									{#each notifications as n}
@@ -205,7 +290,7 @@
 									<button
 										onclick={togglePush}
 										disabled={pushToggling}
-										class="text-xs font-bold border border-black px-3 py-1 transition-colors duration-150 active:opacity-70 disabled:opacity-50 {pushEnabled ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-100'}"
+										class="min-h-11 inline-flex items-center justify-center text-xs font-bold border border-black px-3 transition-colors duration-150 active:opacity-70 disabled:opacity-50 {pushEnabled ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-100'}"
 									>
 										{pushEnabled ? '已开启' : '开启'}
 									</button>
@@ -214,28 +299,72 @@
 						</div>
 					{/if}
 				</div>
-				<a href="/profile" class="py-2 text-sm font-bold text-white border-b-2 border-white hover:text-accent hover:border-accent transition-colors duration-150 link-underline inline-flex items-center gap-1.5">
+				<a href="/profile" class="hidden md:inline-flex py-2 text-sm font-bold text-white border-b-2 border-white hover:text-accent hover:border-accent transition-colors duration-150 link-underline items-center gap-1.5">
 					<User size={15} class="shrink-0" aria-hidden="true" />
 					{t('nav.profile')}
 				</a>
-				{#if data.role && data.role !== 'tournament_manager'}
-					<a href="/dashboard" class="py-2 text-sm font-bold text-white border-b-2 border-white hover:text-accent hover:border-accent transition-colors duration-150 link-underline inline-flex items-center gap-1.5">
+				{#if canDashboard}
+					<a href="/dashboard" class="hidden md:inline-flex py-2 text-sm font-bold text-white border-b-2 border-white hover:text-accent hover:border-accent transition-colors duration-150 link-underline items-center gap-1.5">
 						<LayoutGrid size={15} class="shrink-0" aria-hidden="true" />
 						{t('nav.dashboard')}
 					</a>
 				{/if}
-				{#if data.role === 'admin' || data.role === 'tournament_manager'}
-					<a href="/admin" class="py-2 text-sm font-bold text-white border-b-2 border-white hover:text-accent hover:border-accent transition-colors duration-150 link-underline inline-flex items-center gap-1.5">
+				{#if canAdmin}
+					<a href="/admin" class="hidden md:inline-flex py-2 text-sm font-bold text-white border-b-2 border-white hover:text-accent hover:border-accent transition-colors duration-150 link-underline items-center gap-1.5">
 						<LayoutDashboard size={15} class="shrink-0" aria-hidden="true" />
 						{t('nav.admin')}
 					</a>
 				{/if}
-				<button onclick={logout} class="py-2 text-sm font-bold text-neutral-400 hover:text-accent transition-colors duration-150 press inline-flex items-center gap-1.5" aria-label={t('nav.logout')}>
+				<button onclick={logout} class="hidden md:inline-flex py-2 text-sm font-bold text-neutral-400 hover:text-accent transition-colors duration-150 press items-center gap-1.5" aria-label={t('nav.logout')}>
 					<LogOut size={15} class="shrink-0" aria-hidden="true" />
 					{t('nav.logout')}
 				</button>
+				<!-- 移动端菜单 -->
+				<div class="md:hidden">
+					<button
+						id="mobile-trigger"
+						type="button"
+						onclick={() => (mobileOpen = !mobileOpen)}
+						class="min-h-11 min-w-11 press text-white inline-flex items-center justify-center"
+						aria-expanded={mobileOpen}
+						aria-controls="mobile-menu"
+						aria-label={mobileOpen ? '关闭菜单' : '打开菜单'}
+					>
+						{#if mobileOpen}
+							<X size={20} class="shrink-0" aria-hidden="true" />
+						{:else}
+							<Menu size={20} class="shrink-0" aria-hidden="true" />
+						{/if}
+					</button>
+					{#if mobileOpen}
+						<div id="mobile-menu" class="absolute left-0 right-0 top-full bg-black border-b-2 border-black shadow-none">
+							<div class="px-4 py-2 flex flex-col">
+								<a href="/profile" onclick={() => (mobileOpen = false)} class="min-h-11 inline-flex items-center gap-2 text-sm font-bold text-white hover:text-accent transition-colors duration-150 border-b border-white/10">
+									<User size={15} class="shrink-0" aria-hidden="true" />
+									{t('nav.profile')}
+								</a>
+								{#if canDashboard}
+									<a href="/dashboard" onclick={() => (mobileOpen = false)} class="min-h-11 inline-flex items-center gap-2 text-sm font-bold text-white hover:text-accent transition-colors duration-150 border-b border-white/10">
+										<LayoutGrid size={15} class="shrink-0" aria-hidden="true" />
+										{t('nav.dashboard')}
+									</a>
+								{/if}
+								{#if canAdmin}
+									<a href="/admin" onclick={() => (mobileOpen = false)} class="min-h-11 inline-flex items-center gap-2 text-sm font-bold text-white hover:text-accent transition-colors duration-150 border-b border-white/10">
+										<LayoutDashboard size={15} class="shrink-0" aria-hidden="true" />
+										{t('nav.admin')}
+									</a>
+								{/if}
+								<button type="button" onclick={logout} class="min-h-11 inline-flex items-center gap-2 text-sm font-bold text-neutral-400 hover:text-accent transition-colors duration-150 press">
+									<LogOut size={15} class="shrink-0" aria-hidden="true" />
+									{t('nav.logout')}
+								</button>
+							</div>
+						</div>
+					{/if}
+				</div>
 			{:else}
-				<a href="/login" class="py-2 text-sm font-bold text-white border-b-2 border-white hover:text-accent hover:border-accent transition-colors duration-150 link-underline inline-flex items-center gap-1.5">
+				<a href="/login" class="min-h-11 inline-flex items-center py-2 text-sm font-bold text-white border-b-2 border-white hover:text-accent hover:border-accent transition-colors duration-150 link-underline gap-1.5">
 					<User size={15} class="shrink-0" aria-hidden="true" />
 					{t('nav.login')}
 				</a>

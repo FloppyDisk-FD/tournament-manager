@@ -35,7 +35,12 @@
 		userRole === 'team_manager' ? '队伍管理员' : '普通用户'
 	);
 
-	onMount(async () => {
+	// 请求序号：较旧异步响应不得覆盖较新的加载/筛选结果。
+	// 统一的加载入口；若后续筛选变化触发重拉，也走这里，序号保证只应用最后一次的结果。
+	let loadSeq = 0;
+
+	async function loadDashboard() {
+		const seq = ++loadSeq;
 		if (!getUser()) { loaded = true; return; }
 		try {
 			const [teams, regs, tourns] = await Promise.all([
@@ -43,15 +48,18 @@
 				api.get<any[]>('/registrations/mine'),
 				api.get<any>('/tournaments?mine=1&limit=50'),
 			]);
+			if (seq !== loadSeq) return; // 已被更新的请求取代，丢弃本次结果
 			myTeams = Array.isArray(teams) ? teams : [];
 			myRegs = Array.isArray(regs) ? regs : [];
 			myTournaments = Array.isArray(tourns?.items) ? tourns.items : [];
 		} catch (e: any) {
-			error(e.message || '加载失败');
+			if (seq === loadSeq) error(e.message || '加载失败');
 		} finally {
-			loaded = true;
+			if (seq === loadSeq) loaded = true;
 		}
-	});
+	}
+
+	onMount(loadDashboard);
 
 	async function createTeam() {
 		if (!newTeamName.trim()) { error('请输入队名'); return; }

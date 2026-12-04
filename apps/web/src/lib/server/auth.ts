@@ -1,6 +1,6 @@
 import { SvelteKitAuth } from '@auth/sveltekit';
 import Credentials from '@auth/sveltekit/providers/credentials';
-import { AUTH_SECRET } from '$env/static/private';
+import { env } from '$env/dynamic/private';
 import { redirect } from '@sveltejs/kit';
 
 /**
@@ -17,7 +17,7 @@ import { redirect } from '@sveltejs/kit';
 export const { handle, signIn, signOut } = SvelteKitAuth(async (event) => {
 	const origin = event.url.origin;
 	return {
-		secret: AUTH_SECRET,
+		secret: env.AUTH_SECRET,
 		session: { strategy: 'jwt' },
 		trustHost: true,
 		providers: [
@@ -42,8 +42,23 @@ export const { handle, signIn, signOut } = SvelteKitAuth(async (event) => {
 							body: JSON.stringify({ username, password }),
 						});
 						if (!res.ok) return null;
-						const user = await res.json();
-						return { id: user.id, name: user.username, role: user.role };
+						const user = await res.json() as {
+							id: string;
+							username: string;
+							role: string;
+							tokenVersion?: number;
+							sessionId?: string | null;
+						};
+						if (!user?.id || !user?.username || !user?.role) return null;
+						// tokenVersion / sessionId 一并存入 Auth.js session，供 Hono 侧校验
+						// （tokenVersion 必须与 API 签发时一致，否则刷新后立即被登出）
+						return {
+							id: user.id,
+							name: user.username,
+							role: user.role,
+							tokenVersion: typeof user.tokenVersion === 'number' ? user.tokenVersion : 1,
+							sessionId: typeof user.sessionId === 'string' ? user.sessionId : undefined,
+						};
 					} catch {
 						return null;
 					}
@@ -52,10 +67,17 @@ export const { handle, signIn, signOut } = SvelteKitAuth(async (event) => {
 		],
 		callbacks: {
 			async jwt({ token, user }) {
-				// 登录时把 role 注入 token
+				// 登录时把 role/tokenVersion/sessionId 注入 token，供 Hono 侧每次请求校验
 				if (user) {
-					token.role = (user as any).role;
+					const u = user as unknown as { role?: string; tokenVersion?: number; sessionId?: string };
+					token.role = u.role;
 					token.id = user.id;
+					if (typeof u.tokenVersion === 'number') {
+						token.ver = u.tokenVersion;
+					}
+					if (typeof u.sessionId === 'string') {
+						token.sessionId = u.sessionId;
+					}
 				}
 				return token;
 			},

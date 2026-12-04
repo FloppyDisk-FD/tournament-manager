@@ -1,14 +1,17 @@
 import { Hono } from 'hono';
-import { eq, and, inArray } from 'drizzle-orm';
+import { eq, inArray } from 'drizzle-orm';
 import type { Db } from '../db';
-import { matches, games, teams, stages, tournaments } from '../db/schema';
+import { matches, games, stages, tournaments } from '../db/schema';
 import { AppError } from '../middleware/error';
 import { authMiddleware } from '../middleware/auth';
 import { canManageTournament } from '../services/perm';
 import { updateStandings } from '../services/standings';
 
+/** 事务内可用的数据库句柄（与 Db 同构，仅缺运行时 $client 元数据） */
+type Tx = Parameters<Parameters<Db['transaction']>[0]>[0];
+
 /** 检查赛事是否全部比赛结束，若是则将赛事状态更新为 completed */
-async function checkTournamentComplete(db: Db, tournamentId: string) {
+async function checkTournamentComplete(db: Tx, tournamentId: string) {
   const [tournament] = await db.select({ status: tournaments.status }).from(tournaments).where(eq(tournaments.id, tournamentId)).limit(1);
   // M1：仅进行中的赛事可自动完成（cancelled/completed 不被覆盖）
   if (!tournament || tournament.status !== 'ongoing') return;
@@ -66,85 +69,99 @@ matchRoutes.put('/:id/score', async (c) => {
     throw new AppError('TOURNAMENT_CLOSED', '赛事已关闭，无法录入比分', 400);
   }
 
-  const data = await c.req.json() as { games: { game_number: number; winner_id: string; map?: string; duration?: number }[] };
+  const data = await c.req.json() as { games: { game_number: number; winner_id: string | null; map?: string; duration?: number }[] };
 
-  // Upsert games
-  for (const g of data.games) {
-    const existing = await c.get('db').select().from(games).where(
-      and(eq(games.matchId, id), eq(games.gameNumber, g.game_number)),
-    ).limit(1);
+  const matchDecided = await c.get('db').transaction(async (tx) => {
+    // 锁定比赛行，串行化同场比赛的并发比分提交，避免出现复读提交/插入乱序
+    const [locked] = await tx.select().from(matches).where(eq(matches.id, id)).for('update').limit(1);
+    if (!locked) throw new AppError('NOT_FOUND', '比赛不存在', 404);
+    // 并发下重复提交：前一个事务已把比赛标记为 completed → 本事务拒绝再改（与入口校验一致）
+    if (locked.status === 'completed') throw new AppError('MATCH_COMPLETED', '比赛已结束');
 
-    if (existing.length > 0) {
-      await c.get('db').update(games).set({
-        winnerId: g.winner_id,
-        map: g.map,
-        duration: g.duration,
-      }).where(eq(games.id, existing[0].id));
-    } else {
-      await c.get('db').insert(games).values({
-        matchId: id,
-        gameNumber: g.game_number,
-        winnerId: g.winner_id,
-        map: g.map,
-        duration: g.duration,
-      });
-    }
-  }
+    // 场次集合兜底（缺游戏详情时初始化）：比赛不存在任何游戏记录时，
+    // 将提交的游戏当作首个快照（保留后续对既有游戏的更新语义）。
+    const existingGames = await tx.select().from(games).where(eq(games.matchId, id)).orderBy(games.gameNumber);
+    const existingByNumber = new Map(existingGames.map((g) => [g.gameNumber, g]));
 
-  const allGames = await c.get('db').select().from(games).where(eq(games.matchId, id));
-  const team1Wins = allGames.filter((g) => g.winnerId === match.team1Id).length;
-  const team2Wins = allGames.filter((g) => g.winnerId === match.team2Id).length;
-  const winsNeeded = Math.ceil(tournament.boCount / 2);
-
-  const updates: any = { team1Score: team1Wins, team2Score: team2Wins };
-
-  if (team1Wins >= winsNeeded || team2Wins >= winsNeeded) {
-    const winnerId = team1Wins >= winsNeeded ? match.team1Id : match.team2Id;
-    const loserId = winnerId === match.team1Id ? match.team2Id : match.team1Id;
-    updates.winnerId = winnerId;
-    updates.loserId = loserId;
-    updates.status = 'completed';
-
-    // 推进胜者到下一轮
-    if (match.nextMatchId) {
-      const [nextMatch] = await c.get('db').select().from(matches).where(eq(matches.id, match.nextMatchId)).limit(1);
-      if (nextMatch) {
-        if (!nextMatch.team1Id) {
-          await c.get('db').update(matches).set({ team1Id: winnerId }).where(eq(matches.id, nextMatch.id));
-        } else if (!nextMatch.team2Id) {
-          await c.get('db').update(matches).set({ team2Id: winnerId }).where(eq(matches.id, nextMatch.id));
-        }
+    // Upsert：已存在的游戏按 game_number 更新（不清除其余的既有比赛），不存在则插入。
+    // 只更新提交里出现的游戏；未在 payload 中的既有游戏（如 BO5 中先录了 1-3 局、再补录 4 局）原样保留。
+    for (const g of data.games) {
+      const current = existingByNumber.get(g.game_number);
+      if (current) {
+        await tx.update(games).set({
+          winnerId: g.winner_id ?? null,
+          map: g.map,
+          duration: g.duration,
+        }).where(eq(games.id, current.id));
+      } else {
+        await tx.insert(games).values({
+          matchId: id,
+          gameNumber: g.game_number,
+          winnerId: g.winner_id ?? null,
+          map: g.map,
+          duration: g.duration,
+        });
       }
     }
 
-    // 双败：败者降入败者组
-    if (match.nextLosersMatchId) {
-      const [losersMatch] = await c.get('db').select().from(matches).where(eq(matches.id, match.nextLosersMatchId)).limit(1);
-      if (losersMatch) {
-        if (!losersMatch.team1Id) {
-          await c.get('db').update(matches).set({ team1Id: loserId }).where(eq(matches.id, losersMatch.id));
-        } else if (!losersMatch.team2Id) {
-          await c.get('db').update(matches).set({ team2Id: loserId }).where(eq(matches.id, losersMatch.id));
+    const allGames = await tx.select().from(games).where(eq(games.matchId, id));
+    const team1Wins = allGames.filter((g) => g.winnerId === locked.team1Id).length;
+    const team2Wins = allGames.filter((g) => g.winnerId === locked.team2Id).length;
+    const winsNeeded = Math.ceil(tournament.boCount / 2);
+
+    const updates: Partial<typeof matches.$inferInsert> = { team1Score: team1Wins, team2Score: team2Wins };
+
+    if (team1Wins >= winsNeeded || team2Wins >= winsNeeded) {
+      const winnerId = team1Wins >= winsNeeded ? locked.team1Id : locked.team2Id;
+      const loserId = winnerId === locked.team1Id ? locked.team2Id : locked.team1Id;
+      updates.winnerId = winnerId;
+      updates.loserId = loserId;
+      updates.status = 'completed';
+
+      // 推进胜者到下一轮
+      if (locked.nextMatchId) {
+        const [nextMatch] = await tx.select().from(matches).where(eq(matches.id, locked.nextMatchId)).limit(1);
+        if (nextMatch) {
+          if (!nextMatch.team1Id) {
+            await tx.update(matches).set({ team1Id: winnerId }).where(eq(matches.id, nextMatch.id));
+          } else if (!nextMatch.team2Id) {
+            await tx.update(matches).set({ team2Id: winnerId }).where(eq(matches.id, nextMatch.id));
+          }
         }
       }
+
+      // 双败：败者降入败者组
+      if (locked.nextLosersMatchId) {
+        const [losersMatch] = await tx.select().from(matches).where(eq(matches.id, locked.nextLosersMatchId)).limit(1);
+        if (losersMatch) {
+          if (!losersMatch.team1Id) {
+            await tx.update(matches).set({ team1Id: loserId }).where(eq(matches.id, losersMatch.id));
+          } else if (!losersMatch.team2Id) {
+            await tx.update(matches).set({ team2Id: loserId }).where(eq(matches.id, losersMatch.id));
+          }
+        }
+      }
+
+      // 更新积分榜（M5：仅循环赛/瑞士轮有积分榜，避免单败/双败数据污染）
+      if (tournament.format === 'round_robin' || tournament.format === 'swiss') {
+        // updateStandings 只接受普通 Db（缺 $client 元数据的事务类型不相容）；此处传给它的仅是 select/update/insert 查询，运行时无差别
+        await updateStandings(tx as unknown as Db, tournament.id, locked.stageId);
+      }
+    } else if (data.games.length > 0) {
+      // 已录入比分但未决出胜负 → 比赛进行中
+      updates.status = 'in_progress';
     }
 
-    // 更新积分榜（M5：仅循环赛/瑞士轮有积分榜，避免单败/双败数据污染）
-    if (tournament.format === 'round_robin' || tournament.format === 'swiss') {
-      await updateStandings(c.get('db'), tournament.id, match.stageId);
+    await tx.update(matches).set(updates).where(eq(matches.id, id));
+
+    // 比赛决出后，检查整个赛事是否结束
+    if (updates.status === 'completed') {
+      await checkTournamentComplete(tx, tournament.id);
     }
-  } else if (data.games.length > 0) {
-    // 已录入比分但未决出胜负 → 比赛进行中
-    updates.status = 'in_progress';
-  }
 
-  await c.get('db').update(matches).set(updates).where(eq(matches.id, id));
-
-  // 比赛决出后，检查整个赛事是否结束
-  if (updates.status === 'completed') {
-    await checkTournamentComplete(c.get('db'), tournament.id);
-  }
-  return c.json({ message: '比分已更新', match_decided: updates.status === 'completed' });
+    return updates.status === 'completed';
+  });
+  return c.json({ message: '比分已更新', match_decided: matchDecided });
 });
 
 matchRoutes.put('/:id/schedule', async (c) => {

@@ -16,7 +16,7 @@
 </script>
 
 <div class="relative overflow-hidden flex items-center justify-between gap-3 px-4 py-3 bg-black text-white">
-	<div class="flex items-center gap-2 relative z-10 min-w-0">
+	<div class="flex items-center gap-2.5 relative z-10 min-w-0">
 		<span class="inline-block w-1 h-1 bg-accent shrink-0" aria-hidden="true"></span>
 		<span class="font-black text-base tracking-tight truncate">{title}</span>
 		{#if badge && badge > 0}

@@ -26,15 +26,15 @@
 		...rest
 	}: Props = $props();
 
-	const base = cn(
-		'group relative inline-flex items-center gap-2 overflow-hidden bg-black text-white font-bold transition-colors duration-150 active:opacity-70 press hover:bg-accent disabled:opacity-50 disabled:active:scale-100',
-		size === 'md' ? 'px-5 py-2.5 text-sm' : 'px-3 py-1 text-xs'
-	);
+	const base = $derived(cn(
+		'group relative inline-flex items-center justify-center gap-2 overflow-hidden bg-black text-white font-bold transition-colors duration-150 active:opacity-70 press hover:bg-accent disabled:opacity-50 disabled:active:scale-100 disabled:cursor-not-allowed',
+		size === 'md' ? 'min-h-11 px-5 py-2.5 text-sm' : 'min-h-10 px-3 py-1.5 text-xs'
+	));
 
-	const watermark = cn(
+	const watermark = $derived(cn(
 		'pointer-events-none absolute right-1.5 top-1/2 -translate-y-1/2 font-black uppercase tracking-widest whitespace-nowrap select-none text-white/15 opacity-0 translate-x-3 transition-all duration-150 group-hover:translate-x-0 group-hover:opacity-100',
 		size === 'md' ? 'text-5xl leading-none' : 'text-2xl leading-none'
-	);
+	));
 </script>
 
 {#if href}

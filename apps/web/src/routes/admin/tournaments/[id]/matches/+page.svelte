@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { api } from '$lib/api/client';
 	import { ArrowRight, ClipboardList } from 'lucide-svelte';
 	import Button from '$lib/components/Button.svelte';
@@ -9,7 +10,7 @@
 	import { success, error } from '$lib/stores/toast.svelte';
 
 	let { data } = $props();
-	let matches = $state(data.matches ?? []);
+	let matches = $state(untrack(() => data.matches ?? []));
 	let editingMatch = $state<string | null>(null);
 	let gameScores = $state<Record<number, { home: number; away: number }>>({});
 	/** 编辑中的比赛时间输入（datetime-local 字符串） */
@@ -73,12 +74,36 @@
 		return (n === 1 ? match.team1Id ?? match.team1_id ?? match.team1?.id : match.team2Id ?? match.team2_id ?? match.team2?.id) ?? null;
 	}
 
-	function startEdit(match: any) {
+	async function startEdit(match: any) {
 		editingMatch = match.id;
-		const games = data.tournament.boCount || 1;
+		const bo = Number(data.tournament.boCount) || 1;
+
+		// 预填已录入比分：优先读取该场比赛的游戏明细（GET /matches/:id），
+		// 让平局/已定胜负的局次在再次编辑时原样保留，避免把既有 winner 重置为空。
+		const byNumber = new Map<number, any>();
+		try {
+			const detail = await api.get<any>(`/matches/${match.id}`);
+			const gs = Array.isArray(detail?.games) ? detail.games : [];
+			for (const g of gs) {
+				// GET /matches/:id 返回 drizzle 行（camelCase: gameNumber/winnerId），
+				// 部分兼容层端点返回 snake_case；两种都兜底读取。
+				const num = g?.gameNumber ?? g?.game_number;
+				if (typeof num === 'number') byNumber.set(num, g);
+			}
+		} catch {
+			// 明细读取失败时回退为空（按局数初始化，不阻塞编辑）。
+		}
+
 		gameScores = {};
-		for (let i = 0; i < games; i++) {
-			gameScores[i] = { home: 0, away: 0 };
+		for (let i = 0; i < bo; i++) {
+			const g = byNumber.get(i + 1);
+			const t1 = teamId(match, 1);
+			const t2 = teamId(match, 2);
+			const wid = g?.winnerId ?? g?.winner_id;
+			gameScores[i] = {
+				home: wid === t1 ? 1 : 0,
+				away: wid === t2 ? 1 : 0,
+			};
 		}
 		// 预填比赛时间（datetime-local 格式，本地时区）
 		if (match.scheduled_at) {
@@ -121,13 +146,21 @@
 
 	async function submitScore(match: any) {
 		submitting = match.id;
-		const games = Object.entries(gameScores).map(([idx, s]) => {
+		// 只提交已录胜者的局次：0-0 未填写/平局的局次不上送，
+		// 服务端按 game_number 更新既有局、保留未提交的局，已录入比分不会被重置。
+		const games = Object.entries(gameScores).flatMap(([idx, s]) => {
 			const gameNumber = Number(idx) + 1;
 			let winnerId: string | null = null;
 			if (s.home > s.away) winnerId = teamId(match, 1);
 			else if (s.away > s.home) winnerId = teamId(match, 2);
-			return { game_number: gameNumber, winner_id: winnerId };
+			if (!winnerId) return [];
+			return [{ game_number: gameNumber, winner_id: winnerId }];
 		});
+		if (games.length === 0) {
+			error('请先填写至少一局比分');
+			submitting = null;
+			return;
+		}
 		try {
 			await api.put(`/matches/${match.id}/score`, { games });
 			matches = await api.get<any[]>(`/tournaments/${data.tournament.id}/matches`).then(r => Array.isArray(r) ? r : []);

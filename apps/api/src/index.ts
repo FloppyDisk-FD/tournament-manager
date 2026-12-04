@@ -35,6 +35,7 @@ type Bindings = {
   WAFFO_PRIVATE_KEY?: string;
   WAFFO_STORE_ID?: string;
   WAFFO_PRODUCT_ID?: string;
+  WAFFO_ENVIRONMENT?: string;
   VAPID_PUBLIC_KEY?: string;
   VAPID_PRIVATE_KEY?: string;
   VAPID_SUBJECT?: string;
@@ -165,6 +166,8 @@ export default {
     if (env.WAFFO_PRIVATE_KEY) process.env.WAFFO_PRIVATE_KEY = env.WAFFO_PRIVATE_KEY;
     if (env.WAFFO_STORE_ID) process.env.WAFFO_STORE_ID = env.WAFFO_STORE_ID;
     if (env.WAFFO_PRODUCT_ID) process.env.WAFFO_PRODUCT_ID = env.WAFFO_PRODUCT_ID;
+    // webhook 验签环境（routes/waffo.ts 的 waffoEnvironment() 同时读 c.env 与 process.env）
+    if (env.WAFFO_ENVIRONMENT) process.env.WAFFO_ENVIRONMENT = env.WAFFO_ENVIRONMENT;
     return app.fetch(req, env);
   },
 };

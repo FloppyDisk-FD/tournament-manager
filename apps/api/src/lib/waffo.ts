@@ -1,5 +1,18 @@
 import { WaffoPancake, TaxCategory } from '@waffo/pancake-ts';
 
+/** 生产环境判定（与 auth.ts 的 cookie 安全逻辑保持一致） */
+function isProd(): boolean {
+	return process.env.NODE_ENV === 'production' || !!process.env.CF_PAGES;
+}
+
+/** Waffo 网关配置缺失/非法（生产环境禁止回退 mock 时抛出） */
+export class WaffoConfigError extends Error {
+	constructor(message: string) {
+		super(message);
+		this.name = 'WaffoConfigError';
+	}
+}
+
 /**
  * Waffo Pancake 网关客户端工厂与懒初始化。
  *
@@ -11,18 +24,50 @@ import { WaffoPancake, TaxCategory } from '@waffo/pancake-ts';
  *   - WAFFO_STORE_ID       Store 短 ID（STO_…，未配置时用 SDK 自动创建）
  *   - WAFFO_PRODUCT_ID     一次性商品 ID（PROD_…，未配置时自动创建）
  *
- * 未配置必需变量时返回 null，支付端点自动回退到 mock 支付。
+ * webhook 验签环境（routes/waffo.ts）：
+ *   - WAFFO_ENVIRONMENT    test | prod。开发默认 test（可不设置）；生产必须显式设置，
+ *                          缺失/非法时抛 WaffoConfigError，禁止用默认值/自动探测在生产验签。
+ *
+ * - 开发环境：未配置返回 null，支付端点回退 mock 支付（仅本地模拟流程）。
+ * - 生产环境：未配置直接抛 WaffoConfigError —— 禁止静默回退 mock，避免假支付。
  */
 export function getWaffoClient(): WaffoPancake | null {
 	const merchantId = process.env.WAFFO_MERCHANT_ID;
 	const privateKey = process.env.WAFFO_PRIVATE_KEY;
-	if (!merchantId || !privateKey) return null;
-	return new WaffoPancake({ merchantId, privateKey });
+	if (merchantId && privateKey) return new WaffoPancake({ merchantId, privateKey });
+	if (isProd()) {
+		throw new WaffoConfigError('生产环境缺少 Waffo 网关配置（WAFFO_MERCHANT_ID / WAFFO_PRIVATE_KEY），禁止回退 mock 支付');
+	}
+	return null;
 }
 
-/** 是否已配置 Waffo 网关（决定 /pay 走真实网关还是 mock） */
+/** 是否已配置 Waffo 网关（决定 /pay 走真实网关还是 mock）；生产环境缺配置抛错，避免被误判为“可走 mock” */
 export function waffoConfigured(): boolean {
-	return Boolean(process.env.WAFFO_MERCHANT_ID && process.env.WAFFO_PRIVATE_KEY);
+	const configured = Boolean(process.env.WAFFO_MERCHANT_ID && process.env.WAFFO_PRIVATE_KEY);
+	if (!configured && isProd()) {
+		throw new WaffoConfigError('生产环境缺少 Waffo 网关配置（WAFFO_MERCHANT_ID / WAFFO_PRIVATE_KEY）');
+	}
+	return configured;
+}
+
+/** Webhook 验签环境（与 SDK 的 Environment 枚举一致：test | prod）。 */
+export type WaffoEnvironment = 'test' | 'prod';
+
+/**
+ * 解析 webhook 验签环境：
+ * - 显式设置 WAFFO_ENVIRONMENT=test|prod 时直接采用；
+ * - 开发环境未设置时默认 test（与脚本注册的 test 模式 webhook 一致）；
+ * - 生产环境未设置/非法时抛 WaffoConfigError —— 生产必须显式选择环境，
+ *   禁止 SDK 自动探测（prod 优先、可回退 test）导致测试公钥在生产放行。
+ * env 参数用于 Workers 绑定（c.env）；缺失时回退 process.env（Bun/Node）。
+ */
+export function waffoEnvironment(env?: { WAFFO_ENVIRONMENT?: string }): WaffoEnvironment {
+	const raw = env?.WAFFO_ENVIRONMENT ?? process.env.WAFFO_ENVIRONMENT;
+	if (raw === 'test' || raw === 'prod') return raw;
+	if (isProd()) {
+		throw new WaffoConfigError('生产环境必须显式设置 WAFFO_ENVIRONMENT=test|prod，禁止用默认值验签');
+	}
+	return 'test';
 }
 
 let cachedSetup: { storeId: string; productId: string } | null = null;
@@ -93,13 +138,48 @@ export async function createWaffoCheckout(client: WaffoPancake, params: {
 export async function queryWaffoOrder(client: WaffoPancake, paymentId: string): Promise<{
 	status: string;
 	orderId: string;
+	currency: string;
+	subtotal: string;
+	total: string;
 } | null> {
 	const result = await client.graphql.query<{
-		onetimeOrders: Array<{ id: string; status: string; orderMerchantExternalId: string | null }>;
+		payments: Array<{
+			id: string;
+			orderId: string | null;
+			status: string;
+			orderMerchantExternalId: string | null;
+			snapshotAmountDetails: {
+				currency: string;
+				subtotal: string;
+				taxAmount: string;
+				total: string;
+			} | null;
+			onetimeOrder: { id: string; status: string } | null;
+		}>;
 	}>({
-		query: `query { onetimeOrders { id status orderMerchantExternalId } }`,
+		query: `query ($ref: String!) {
+			payments(filter: { orderMerchantExternalId: { eq: $ref } }) {
+				id orderId status orderMerchantExternalId
+				snapshotAmountDetails { currency subtotal taxAmount total }
+				onetimeOrder { id status }
+			}
+		}`,
+		variables: { ref: `pay-${paymentId}` },
 	});
-	const order = (result.data?.onetimeOrders ?? []).find((o) => o.orderMerchantExternalId === `pay-${paymentId}`);
-	if (!order) return null;
-	return { status: order.status, orderId: order.id };
+	const pmt = (result.data?.payments ?? []).find((p) => p.orderMerchantExternalId === `pay-${paymentId}`) ?? null;
+	if (!pmt) return null;
+
+	// 优先匹配订单状态（completed/canceled 是 Order 状态语义），
+	// 仅当 order 子对象缺失时降级用 payment.status（succeeded/failed/canceled）。
+	// sync 端以 order.status === 'completed' 判断入账，此处语义必须与之一致。
+	const status = pmt.onetimeOrder?.status || pmt.status || '';
+	const orderId = pmt.onetimeOrder?.id ?? pmt.orderId ?? '';
+	const snapshot = pmt.snapshotAmountDetails;
+	return {
+		status,
+		orderId,
+		currency: snapshot?.currency ?? '',
+		subtotal: snapshot?.subtotal ?? '',
+		total: snapshot?.total ?? '',
+	};
 }

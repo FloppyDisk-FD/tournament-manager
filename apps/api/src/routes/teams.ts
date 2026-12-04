@@ -5,7 +5,7 @@ import { teams, teamPlayers, tournaments, tournamentTeams, matches, stages, regi
 import { AppError, requireUuid } from '../middleware/error';
 import { authMiddleware, requireAuth } from '../middleware/auth';
 import { isAdmin, canManageTeam, canManageTournament, canCreateTeam } from '../services/perm';
-import { refundRegistrationPayment } from '../services/refund';
+import { refundPayment, refundRegistrationPayment } from '../services/refund';
 
 // 公开队伍信息（赛程图 hover 详情等场景，无需登录）
 export const publicTeamRoutes = new Hono<{ Variables: { user: any | null; db: Db } }>();
@@ -429,23 +429,39 @@ teamRoutes.post('/batch', async (c) => {
   return c.json(inserted);
 });
 
+/** 校验队伍确属该赛事并返回关联记录；跨赛事操作一律 404 */
+async function requireTournamentTeam(db: Db, tournamentId: string, teamId: string) {
+  const [entry] = await db.select().from(tournamentTeams)
+    .where(and(eq(tournamentTeams.tournamentId, tournamentId), eq(tournamentTeams.teamId, teamId)))
+    .limit(1);
+  if (!entry) throw new AppError('NOT_FOUND', '队伍不在此赛事中', 404);
+  return entry;
+}
+
 teamRoutes.put('/:teamId', async (c) => {
   const id = c.req.param('id')!;
-  const teamId = c.req.param('teamId');
+  const teamId = requireUuid(c.req.param('teamId'), '队伍');
+  const db = c.get('db');
+  const entry = await requireTournamentTeam(db, id, teamId);
+
   const data = await c.req.json();
-  const [updated] = await c.get('db').update(teams).set({
+  // 赛事队伍绑定的全局/本赛事队伍才可改，杜绝借本赛事权限改他赛事队伍
+  const [updated] = await db.update(teams).set({
     name: data.name,
     logoUrl: data.logo_url,
     logoEmoji: data.logo_emoji,
-  }).where(eq(teams.id, teamId)).returning();
+  }).where(and(
+    eq(teams.id, teamId),
+    or(isNull(teams.tournamentId), eq(teams.tournamentId, id)),
+  )).returning();
   if (!updated) throw new AppError('NOT_FOUND', '队伍不存在', 404);
 
   if (data.seed !== undefined || data.status || data.group_label !== undefined) {
-    await c.get('db').update(tournamentTeams).set({
+    await db.update(tournamentTeams).set({
       seed: data.seed,
       status: data.status,
       groupLabel: data.group_label,
-    }).where(and(eq(tournamentTeams.teamId, teamId), eq(tournamentTeams.tournamentId, id)));
+    }).where(eq(tournamentTeams.id, entry.id));
   }
 
   if (data.players && Array.isArray(data.players)) {
@@ -468,10 +484,8 @@ teamRoutes.put('/:teamId', async (c) => {
 
 teamRoutes.delete('/:teamId', async (c) => {
   const id = c.req.param('id')!;
-  const teamId = c.req.param('teamId');
-  const [entry] = await c.get('db').select().from(tournamentTeams)
-    .where(and(eq(tournamentTeams.teamId, teamId), eq(tournamentTeams.tournamentId, id))).limit(1);
-  if (!entry) throw new AppError('NOT_FOUND', '队伍不在此赛事中', 404);
+  const teamId = requireUuid(c.req.param('teamId'), '队伍');
+  const entry = await requireTournamentTeam(c.get('db'), id, teamId);
 
   await c.get('db').delete(tournamentTeams).where(eq(tournamentTeams.id, entry.id));
 
@@ -479,14 +493,14 @@ teamRoutes.delete('/:teamId', async (c) => {
   const [reg] = await c.get('db').select().from(registrations)
     .where(and(eq(registrations.tournamentId, id), eq(registrations.teamId, teamId))).limit(1);
   if (reg) {
-    // 已支付 → 自动退款（mock 环境直接标记 refunded；真实网关留适配）
+    // 已支付 → 自动退款：统一走 refundPayment（mock 直接标记 refunded；真实网关无退款能力时保持 paid 并留痕人工处理）
     const [pay] = await c.get('db').select().from(payments)
       .where(eq(payments.registrationId, reg.id)).limit(1);
     if (pay && pay.status === 'paid') {
-      // TODO: provider === 'waffo' 时调用 Waffo 退款 API（refund 端点）
-      await c.get('db').update(payments)
-        .set({ status: 'refunded', refundedAt: new Date() })
-        .where(eq(payments.id, pay.id));
+      const refund = await refundPayment(c.get('db'), pay.id, { reason: '队伍被移除，报名关闭', notifyUser: false, env: c.env });
+      if (!refund.ok && refund.status === 'pending_refund') {
+        console.warn(`[teams] 移除队伍：报名 ${reg.id} 的支付退款未执行（${refund.error}），需人工在网关侧退款`);
+      }
     }
     // 报名置为拒绝，注明原因；前端显示后可重新申请
     await c.get('db').update(registrations)

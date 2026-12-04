@@ -12,6 +12,6 @@
 	let { hover = false, class: klass = '', children, ...rest }: Props = $props();
 </script>
 
-<div class={cn('border border-black bg-white', hover && 'lift', klass)} {...rest}>
+<div class={cn('border border-black bg-white', hover && 'lift', hover && 'focus-within:outline focus-within:outline-2 focus-within:outline-accent focus-within:outline-offset-2', klass)} {...rest}>
 	{@render children?.()}
 </div>

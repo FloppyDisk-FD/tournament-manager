@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { Search, Ban, RotateCcw } from 'lucide-svelte';
 	import { api } from '$lib/api/client';
 	import Input from '$lib/components/Input.svelte';
@@ -10,7 +11,7 @@
 	let { data } = $props();
 	let users = $derived(data.users);
 	let total = $derived(data.total);
-	let q = $state(data.q ?? '');
+	let q = $state(untrack(() => data.q ?? ''));
 	let page = $derived(data.page);
 
 	const roleLabels: Record<string, string> = {

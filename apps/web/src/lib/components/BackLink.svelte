@@ -10,10 +10,10 @@
 
 	let { href, class: klass = '', children, ...rest }: Props = $props();
 
-	const cls = cn(
+	const cls = $derived(cn(
 		'text-sm font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150',
 		klass,
-	);
+	));
 </script>
 
 {#if href}

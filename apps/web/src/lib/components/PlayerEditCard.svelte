@@ -61,20 +61,20 @@
 
 		<div class="flex-1 min-w-0 grid grid-cols-1 md:grid-cols-2 gap-2">
 			<div>
-				<label class="block text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1">选手名</label>
-				<Input bind:value={player.player_name} placeholder="选手名" />
+				<label for="player-{index}-name" class="block text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1">选手名</label>
+				<Input id="player-{index}-name" bind:value={player.player_name} placeholder="选手名" />
 			</div>
 			<div>
-				<label class="block text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1">角色</label>
-				<Select bind:value={player.player_role} options={Object.entries(PLAYER_ROLE_MAP).map(([value, label]) => ({ value, label }))} />
+				<label for="player-{index}-role" class="block text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1">角色</label>
+				<Select id="player-{index}-role" bind:value={player.player_role} options={Object.entries(PLAYER_ROLE_MAP).map(([value, label]) => ({ value, label }))} />
 			</div>
 			<div>
-				<label class="block text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1">游戏 ID</label>
-				<Input bind:value={player.game_id} placeholder="游戏内 ID" />
+				<label for="player-{index}-game-id" class="block text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1">游戏 ID</label>
+				<Input id="player-{index}-game-id" bind:value={player.game_id} placeholder="游戏内 ID" />
 			</div>
 			<div>
-				<label class="block text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1">头像 URL</label>
-				<Input type="url" bind:value={player.avatar_url} placeholder="https://..." />
+				<label for="player-{index}-avatar" class="block text-[10px] font-bold uppercase tracking-wider text-neutral-500 mb-1">头像 URL</label>
+				<Input id="player-{index}-avatar" type="url" bind:value={player.avatar_url} placeholder="https://..." />
 			</div>
 		</div>
 	</div>

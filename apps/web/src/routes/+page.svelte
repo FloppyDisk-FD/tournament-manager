@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { fade } from 'svelte/transition';
 	import { cn } from '$lib/utils';
 	import { goto } from '$app/navigation';
 	import EmptyState from '$lib/components/EmptyState.svelte';
@@ -8,7 +9,7 @@
 	import { FORMAT_MAP } from '$lib/constants/tournament';
 	import { detectLang, translate, type Lang, type TKey } from '$lib/stores/i18n.svelte';
 
-	import { ArrowRight, ChevronLeft, ChevronRight, Trophy } from 'lucide-svelte';
+	import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, Trophy } from 'lucide-svelte';
 
 	let lang = $state<Lang>(detectLang());
 	function t(key: TKey) { return translate(key, lang); }
@@ -34,36 +35,88 @@
 	const visibleTournaments = $derived(
 		allTournaments.filter((t) => !currentStatus || t.status === currentStatus),
 	);
+
+	// 赛事总览：优先展示报名中（draft），其次进行中（ongoing），再按创建时间倒序
+	const overview = $derived(
+		[...visibleTournaments]
+			.sort((a, b) => {
+				const rank = (s: string | null | undefined) => (s === 'draft' ? 0 : s === 'ongoing' ? 1 : 2);
+				const r = rank(a.status) - rank(b.status);
+				if (r !== 0) return r;
+				return String(b.createdAt ?? b.id ?? '').localeCompare(String(a.createdAt ?? a.id ?? ''));
+			})
+			.slice(0, 6),
+	);
 	const carouselItems = $derived(allTournaments.filter((t) => t.coverImage ?? t.cover_image));
 	let carouselIndex = $state(0);
 	let carouselTimer: ReturnType<typeof setInterval> | undefined;
+	let carouselPausedUser = $state(false);
+	let carouselPausedVisible = $state(false);
+	let prefersReduced = $state(false);
 
 	function reducedMotion(): boolean {
-		return typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+		return prefersReduced;
+	}
+
+	function carouselGo(i: number) {
+		if (carouselItems.length < 2) return;
+		carouselIndex = ((i % carouselItems.length) + carouselItems.length) % carouselItems.length;
+		resetTimer();
 	}
 
 	function carouselNext() {
-		if (carouselItems.length < 2) return;
-		carouselIndex = (carouselIndex + 1) % carouselItems.length;
-		resetTimer();
+		if (carouselItems.length < 2 || !carouselPlaying) return;
+		carouselGo(carouselIndex + 1);
 	}
 
 	function carouselPrev() {
-		if (carouselItems.length < 2) return;
-		carouselIndex = (carouselIndex - 1 + carouselItems.length) % carouselItems.length;
-		resetTimer();
+		carouselGo(carouselIndex - 1);
 	}
 
 	function resetTimer() {
 		clearInterval(carouselTimer);
-		if (reducedMotion()) return;
+		if (reducedMotion() || carouselItems.length < 2) return;
 		carouselTimer = setInterval(carouselNext, 5000);
 	}
 
-	onMount(() => {
+	function pauseCarousel() {
+		carouselPausedUser = true;
+	}
+
+	function resumeCarousel() {
+		carouselPausedUser = false;
 		resetTimer();
-		return () => clearInterval(carouselTimer);
+	}
+	/** 轮播是否正在自动播放：reduced-motion 或用户暂停/标签页不可见时停 */
+	const carouselPlaying = $derived(!reducedMotion() && !carouselPausedUser && !carouselPausedVisible);
+
+	onMount(() => {
+		const mq = matchMedia('(prefers-reduced-motion: reduce)');
+		prefersReduced = mq.matches;
+		const onMqChange = () => (prefersReduced = mq.matches);
+		mq.addEventListener('change', onMqChange);
+		resetTimer();
+		const schedule = () => {
+			carouselPausedVisible = document.hidden;
+			if (!document.hidden && !carouselPausedUser) resetTimer();
+		};
+		document.addEventListener('visibilitychange', schedule);
+		return () => {
+			clearInterval(carouselTimer);
+			mq.removeEventListener('change', onMqChange);
+			document.removeEventListener('visibilitychange', schedule);
+		};
 	});
+
+	function onCarouselKeydown(e: KeyboardEvent) {
+		if (e.key === 'ArrowLeft') {
+			e.preventDefault();
+			carouselPrev();
+		} else if (e.key === 'ArrowRight') {
+			e.preventDefault();
+			carouselNext();
+		}
+	}
 
 	const carouselItem = $derived(carouselItems[carouselIndex] ?? null);
 	const carouselCover = $derived(carouselItem ? (carouselItem.coverImage ?? carouselItem.cover_image ?? '') : '');
@@ -91,14 +144,21 @@
 			<div class="flex flex-wrap gap-3 animate-enter" style="animation-delay:250ms">
 				<a
 					href="#tournaments"
-					class="inline-flex items-center gap-1.5 text-sm font-black border border-black px-4 py-2 bg-black text-white hover:bg-accent hover:border-accent transition-colors duration-150"
+					class="inline-flex items-center justify-center gap-2 text-sm md:text-base font-black border-2 border-black px-4 md:px-6 py-3 bg-black text-white hover:bg-accent hover:border-accent transition-colors duration-150"
 				>
 					浏览赛事
-					<ArrowRight size={14} class="shrink-0" aria-hidden="true" />
+					<ArrowRight size={16} class="shrink-0" aria-hidden="true" />
+				</a>
+				<a
+					href="/tournaments"
+					class="inline-flex items-center justify-center gap-2 text-sm md:text-base font-black border-2 border-black px-4 md:px-6 py-3 bg-white text-black hover:bg-neutral-100 transition-colors duration-150"
+				>
+					发现赛事
+					<ArrowRight size={16} class="shrink-0" aria-hidden="true" />
 				</a>
 				<a
 					href="/tournaments/archived"
-					class="inline-flex items-center gap-1.5 text-sm font-black border border-black px-4 py-2 bg-white text-black hover:bg-neutral-100 transition-colors duration-150"
+					class="inline-flex items-center justify-center gap-1 text-xs md:text-sm font-bold border border-black px-3 md:px-4 py-2.5 bg-white text-neutral-600 hover:text-black hover:bg-neutral-100 transition-colors duration-150"
 				>
 					历史归档
 				</a>
@@ -106,16 +166,35 @@
 		</div>
 
 		<!-- 右侧：封面滚动图 -->
-		<div class="relative border-2 border-black bg-white animate-enter" style="animation-delay:200ms" role="region" aria-label="赛事封面轮播">
+		<div
+			class="relative border-2 border-black bg-white animate-enter"
+			style="animation-delay:200ms"
+			role="group"
+			aria-roledescription="轮播"
+			aria-label="赛事封面轮播"
+			onmouseenter={pauseCarousel}
+			onmouseleave={resumeCarousel}
+			onfocusin={pauseCarousel}
+			onfocusout={resumeCarousel}
+		>
+			<p class="sr-only" aria-live="polite">
+				{#if carouselItems.length > 0}
+					第 {carouselIndex + 1} 张，共 {carouselItems.length} 张{carouselItem?.name ? `：${carouselItem.name}` : ''}
+				{:else}
+					暂无赛事封面
+				{/if}
+			</p>
 			{#if carouselItem}
 				<a href="/tournaments/{carouselItem.id}" class="block relative h-56 md:h-72 overflow-hidden group">
+				{#key carouselIndex}
 					{#if carouselCover}
-						<img src={carouselCover} alt={carouselItem.name} class="w-full h-full object-cover transition-opacity duration-150 group-hover:opacity-90" />
+						<img src={carouselCover} alt={carouselItem.name} class="w-full h-full object-cover transition-opacity duration-150 group-hover:opacity-90" transition:fade={{ duration: reducedMotion() ? 0 : 300 }} />
 					{:else}
-						<div class="w-full h-full flex items-center justify-center bg-black text-white text-6xl">
+						<div class="w-full h-full flex items-center justify-center bg-black text-white text-6xl" transition:fade={{ duration: reducedMotion() ? 0 : 300 }}>
 							<Trophy size={64} class="text-white/20" aria-hidden="true" />
 						</div>
 					{/if}
+				{/key}
 					<div class="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" aria-hidden="true"></div>
 					<div class="absolute bottom-0 left-0 right-0 p-4 md:p-5">
 						<div class="flex items-center gap-2 mb-1.5">
@@ -132,16 +211,35 @@
 					</div>
 				</a>
 				{#if carouselItems.length > 1}
+					{#if !reducedMotion()}
+						<button
+							type="button"
+							onclick={() => (carouselPlaying ? pauseCarousel() : resumeCarousel())}
+							class="absolute top-2 right-2 w-11 h-11 flex items-center justify-center border border-white/60 bg-black/50 text-white hover:bg-black transition-colors duration-150 press"
+							aria-label={carouselPlaying ? '暂停自动播放' : '继续自动播放'}
+							aria-pressed={!carouselPlaying}
+						>
+							{#if carouselPlaying}
+								<Pause size={16} class="shrink-0" aria-hidden="true" />
+							{:else}
+								<Play size={16} class="shrink-0" aria-hidden="true" />
+							{/if}
+						</button>
+					{/if}
 					<button
+						type="button"
 						onclick={carouselPrev}
-						class="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center border border-white/60 bg-black/50 text-white hover:bg-black transition-colors duration-150 press"
+						onkeydown={onCarouselKeydown}
+						class="absolute left-2 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center border border-white/60 bg-black/50 text-white hover:bg-black transition-colors duration-150 press"
 						aria-label="上一张"
 					>
 						<ChevronLeft size={18} class="shrink-0" aria-hidden="true" />
 					</button>
 					<button
+						type="button"
 						onclick={carouselNext}
-						class="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center border border-white/60 bg-black/50 text-white hover:bg-black transition-colors duration-150 press"
+						onkeydown={onCarouselKeydown}
+						class="absolute right-2 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center border border-white/60 bg-black/50 text-white hover:bg-black transition-colors duration-150 press"
 						aria-label="下一张"
 					>
 						<ChevronRight size={18} class="shrink-0" aria-hidden="true" />
@@ -149,14 +247,14 @@
 					<div class="absolute bottom-2.5 right-3 flex gap-1.5" role="tablist" aria-label="轮播分页">
 						{#each carouselItems as _, i}
 							<button
+								type="button"
 								role="tab"
 								aria-selected={i === carouselIndex}
-								aria-label={`第 ${i + 1} 张`}
-								onclick={() => {
-									carouselIndex = i;
-									resetTimer();
-								}}
-								class={cn('h-8 w-8 flex items-center justify-center transition-colors duration-150', i === carouselIndex ? 'text-white' : 'text-white/30 hover:text-white/60')}
+								aria-label={`第 ${i + 1} 张，共 ${carouselItems.length} 张`}
+								tabindex={i === carouselIndex ? 0 : -1}
+								onclick={() => carouselGo(i)}
+								onkeydown={onCarouselKeydown}
+								class={cn('h-11 w-11 flex items-center justify-center transition-colors duration-150', i === carouselIndex ? 'text-white' : 'text-white/30 hover:text-white/60')}
 							>
 								<span class={cn('block w-2 h-2 border border-white', i === carouselIndex ? 'bg-white' : 'bg-white/30')} aria-hidden="true"></span>
 							</button>
@@ -183,6 +281,13 @@
 		<div class="flex items-center justify-between gap-3 mb-6 flex-wrap">
 			<div>
 				<h2 class="font-black text-xl md:text-2xl tracking-tight text-black">全部赛事</h2>
+				{#if allTournaments.length > 0}
+					<p class="text-xs font-bold text-neutral-500 mt-1 tabular-nums">
+						{currentStatus
+							? `筛选后 ${visibleTournaments.length} 场赛事`
+							: `共 ${allTournaments.length} 场赛事`}
+					</p>
+				{/if}
 			</div>
 			<div class="flex items-center gap-4">
 				<a href="/tournaments" class="inline-flex items-center gap-1 text-sm font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150">
@@ -242,7 +347,7 @@
 			</div>
 		{:else}
 			<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-0 border-l border-t border-black">
-				{#each visibleTournaments as t, i (t.id)}
+				{#each overview as t, i (t.id)}
 					<TournamentCard tournament={t} variant="home" delay={i * 40} />
 				{/each}
 			</div>

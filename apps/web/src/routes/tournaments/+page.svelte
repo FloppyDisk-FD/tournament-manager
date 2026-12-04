@@ -1,12 +1,12 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { Index as FlexIndex } from 'flexsearch';
 	import Input from '$lib/components/Input.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import { FORMAT_MAP } from '$lib/constants/tournament';
-	import { Search, ArrowRight, ChevronLeft, ChevronRight } from 'lucide-svelte';
+	import { Search, ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-svelte';
 	import TournamentCard from '$lib/components/TournamentCard.svelte';
 	import HeroHeader from '$lib/components/HeroHeader.svelte';
 	import type { PageData } from './$types';
@@ -36,7 +36,7 @@
 	const PER_PAGE = 12;
 
 	/** 本地输入缓冲（搜索框打字用，回车/失焦才写入 URL） */
-	let qInput = $state(searchQ);
+	let qInput = $state(untrack(() => searchQ));
 	$effect(() => { qInput = searchQ; });
 
 	/** 更新 URL 查询参数（触发 load 重跑，深链接保留） */
@@ -98,12 +98,21 @@
 	});
 
 	const totalPages = $derived(Math.max(1, Math.ceil(filtered.length / PER_PAGE)));
-	const paged = $derived(filtered.slice((pageNum - 1) * PER_PAGE, pageNum * PER_PAGE));
+	/** 搜索/筛选生效中时显示过渡状态，避免空结果误报 */
+	const isSearchPending = $derived(
+		(searchQ || searchStatus || searchFormat || searchFee) && searchQ !== qInput,
+	);
+	/** goPage 越界保护：URL 兜底 clamp 到实际区间 */
+	const clampedPage = $derived(Math.min(pageNum, totalPages));
+	const paged = $derived(filtered.slice((clampedPage - 1) * PER_PAGE, clampedPage * PER_PAGE));
 
 	function clearFilters() {
 		qInput = '';
 		updateQuery({ q: '', status: '', format: '', fee: '' }, true);
 	}
+	$effect(() => {
+		if (clampedPage !== pageNum) updateQuery({ page: String(clampedPage) });
+	});
 </script>
 
 <svelte:head>
@@ -113,13 +122,22 @@
 
 <div class="max-w-7xl mx-auto px-4 md:px-8 lg:px-16 py-8 md:py-12 animate-enter">
 	<!-- 标题栏（公共组件） -->
-	<HeroHeader title="发现赛事" en="Discover" badge="Discover" subtitle={`共 ${total} 场公开赛事 · 当前显示 ${filtered.length} 场`} />
+	<HeroHeader title="发现赛事" en="Discover" badge="Discover" subtitle="搜索名称或游戏，按状态、赛制、费用筛选" />
+
+	<!-- 结果状态 -->
+	<p class="text-xs font-bold text-neutral-500 mb-4 tabular-nums" role="status" aria-live="polite">
+		{#if isSearchPending}
+			正在筛选…
+		{:else}
+			共 {total} 场公开赛事 · 匹配 {filtered.length} 场{filtered.length > 0 ? ` · 第 ${clampedPage} / ${totalPages} 页` : ''}
+		{/if}
+	</p>
 
 	<!-- 搜索 + 筛选 -->
 	<div class="border-2 border-black bg-white p-4 mb-6 space-y-3">
 		<div class="flex gap-0">
 			<div class="flex-1">
-				<Input id="discover-q" type="search" bind:value={qInput} placeholder="搜索赛事名称或游戏..." onkeydown={(e: KeyboardEvent) => e.key === 'Enter' && applySearch()} class="pr-10" />
+				<Input id="discover-q" type="search" bind:value={qInput} placeholder="搜索赛事名称或游戏..." aria-label="搜索赛事名称或游戏" onkeydown={(e: KeyboardEvent) => e.key === 'Enter' && applySearch()} class="pr-10" />
 			</div>
 			<button type="button" onclick={applySearch} class="border-2 border-black bg-black text-white px-4 py-2 min-h-[44px] text-sm font-black hover:bg-accent hover:border-accent transition-colors duration-150 inline-flex items-center gap-1.5 shrink-0">
 				<Search size={14} class="shrink-0" aria-hidden="true" />
@@ -127,16 +145,24 @@
 			</button>
 		</div>
 		<div class="flex flex-wrap gap-2 items-center">
-			<label class="text-xs font-black uppercase tracking-widest text-neutral-400">筛选</label>
-			<select value={searchStatus} onchange={(e: Event) => applyFilter('status', (e.target as HTMLSelectElement).value)} class="border border-black font-sans px-2 py-1.5 text-sm bg-white focus:outline-none">
-				{#each STATUS_OPTIONS as o}<option value={o.value}>{o.label}</option>{/each}
-			</select>
-			<select value={searchFormat} onchange={(e: Event) => applyFilter('format', (e.target as HTMLSelectElement).value)} class="border border-black font-sans px-2 py-1.5 text-sm bg-white focus:outline-none">
-				{#each FORMAT_OPTIONS as o}<option value={o.value}>{o.label}</option>{/each}
-			</select>
-			<select value={searchFee} onchange={(e: Event) => applyFilter('fee', (e.target as HTMLSelectElement).value)} class="border border-black font-sans px-2 py-1.5 text-sm bg-white focus:outline-none">
-				{#each FEE_OPTIONS as o}<option value={o.value}>{o.label}</option>{/each}
-			</select>
+			<label class="text-xs font-black uppercase tracking-widest text-neutral-400">状态
+				<span class="sr-only">按状态</span>
+				<select value={searchStatus} onchange={(e: Event) => applyFilter('status', (e.target as HTMLSelectElement).value)} class="block border border-black font-sans px-2 py-1.5 text-sm bg-white focus:outline-none mt-1">
+					{#each STATUS_OPTIONS as o}<option value={o.value}>{o.label}</option>{/each}
+				</select>
+			</label>
+			<label class="text-xs font-black uppercase tracking-widest text-neutral-400">赛制
+				<span class="sr-only">按赛制</span>
+				<select value={searchFormat} onchange={(e: Event) => applyFilter('format', (e.target as HTMLSelectElement).value)} class="block border border-black font-sans px-2 py-1.5 text-sm bg-white focus:outline-none mt-1">
+					{#each FORMAT_OPTIONS as o}<option value={o.value}>{o.label}</option>{/each}
+				</select>
+			</label>
+			<label class="text-xs font-black uppercase tracking-widest text-neutral-400">费用
+				<span class="sr-only">按费用</span>
+				<select value={searchFee} onchange={(e: Event) => applyFilter('fee', (e.target as HTMLSelectElement).value)} class="block border border-black font-sans px-2 py-1.5 text-sm bg-white focus:outline-none mt-1">
+					{#each FEE_OPTIONS as o}<option value={o.value}>{o.label}</option>{/each}
+				</select>
+			</label>
 			<a href="/tournaments/archived" class="text-xs font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150 inline-flex items-center gap-1">已结束赛事 <ArrowRight size={11} class="shrink-0" aria-hidden="true" /></a>
 			{#if (searchQ || searchStatus || searchFormat || searchFee)}
 				<button type="button" onclick={clearFilters} class="text-xs font-bold text-accent border-b border-accent hover:opacity-70 transition-opacity duration-150">清除筛选</button>
@@ -145,11 +171,25 @@
 	</div>
 
 	<!-- 赛事网格 -->
-	{#if paged.length === 0}
+	{#if isSearchPending}
 		<EmptyState
+			icon={Search}
+			title="正在筛选…"
+			description="正在按当前条件查找赛事"
+		/>
+	{:else if paged.length === 0}
+		<EmptyState
+			icon={Search}
 			title="没有找到赛事"
 			description="换个关键词或清除筛选条件试试"
-		/>
+		>
+			{#if searchQ || searchStatus || searchFormat || searchFee}
+				<button type="button" onclick={clearFilters} class="mt-4 inline-flex items-center gap-1.5 text-sm font-black border-2 border-black bg-black text-white px-4 py-2 hover:bg-accent hover:border-accent transition-colors duration-150">
+					<X size={14} class="shrink-0" aria-hidden="true" />
+					清除筛选
+				</button>
+			{/if}
+		</EmptyState>
 	{:else}
 		<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 			{#each paged as item (item.id)}
@@ -160,11 +200,11 @@
 		<!-- 分页 -->
 		{#if totalPages > 1}
 			<nav class="flex items-center justify-center gap-2 mt-8" aria-label="分页">
-				<button type="button" onclick={() => goPage(pageNum - 1)} disabled={pageNum <= 1} class="border border-black px-3 py-1.5 min-h-[44px] min-w-[44px] text-sm font-bold bg-white hover:bg-neutral-100 disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1">
+				<button type="button" onclick={() => goPage(clampedPage - 1)} disabled={clampedPage <= 1} class="border border-black px-3 py-1.5 min-h-[44px] min-w-[44px] text-sm font-bold bg-white hover:bg-neutral-100 disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1">
 					<ChevronLeft size={14} class="shrink-0" aria-hidden="true" />上一页
 				</button>
-				<span class="text-sm font-black tabular-nums px-2">{pageNum} / {totalPages}</span>
-				<button type="button" onclick={() => goPage(pageNum + 1)} disabled={pageNum >= totalPages} class="border border-black px-3 py-1.5 min-h-[44px] min-w-[44px] text-sm font-bold bg-white hover:bg-neutral-100 disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1">
+				<span class="text-sm font-black tabular-nums px-2" aria-current="page">第 {clampedPage} / {totalPages} 页</span>
+				<button type="button" onclick={() => goPage(clampedPage + 1)} disabled={clampedPage >= totalPages} class="border border-black px-3 py-1.5 min-h-[44px] min-w-[44px] text-sm font-bold bg-white hover:bg-neutral-100 disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1">
 					下一页<ChevronRight size={14} class="shrink-0" aria-hidden="true" />
 				</button>
 			</nav>

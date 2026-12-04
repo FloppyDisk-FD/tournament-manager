@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { api } from '$lib/api/client';
 	import { ArrowRight, Users } from 'lucide-svelte';
 	import Button from '$lib/components/Button.svelte';
@@ -25,7 +26,7 @@
 	}
 
 	let { data } = $props();
-	let teams = $state<Team[]>(data.teams ?? []);
+	let teams = $state<Team[]>(untrack(() => data.teams ?? []));
 
 	// 创建表单状态
 	let newName = $state('');

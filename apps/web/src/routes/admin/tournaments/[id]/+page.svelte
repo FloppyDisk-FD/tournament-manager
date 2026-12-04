@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { api } from '$lib/api/client';
-	import { ArrowRight, Check, Circle, QrCode, Image as ImageIcon, Video as VideoIcon, Ticket as TicketIcon, Handshake as HandshakeIcon, ClipboardList as ClipboardListIcon, ScrollText as ScrollTextIcon } from 'lucide-svelte';
+	import { ArrowRight, Check, Circle, QrCode, Image as ImageIcon, Video as VideoIcon, Ticket as TicketIcon, Handshake as HandshakeIcon, ClipboardList as ClipboardListIcon, ScrollText as ScrollTextIcon, Pencil as PencilIcon } from 'lucide-svelte';
 	import QRCode from 'qrcode';
+	import { untrack } from 'svelte';
 	import Button from '$lib/components/Button.svelte';
 	import BackLink from '$lib/components/BackLink.svelte';
 	import Input from '$lib/components/Input.svelte';
@@ -17,7 +18,59 @@
 	let generating = $state(false);
 	let bannerOpen = $state(false);
 	let settingsCard = $state<HTMLDivElement>();
-	let bannerUrl = $state(data.tournament?.coverImage ?? data.tournament?.cover_image ?? '');
+	let bannerUrl = $state(untrack(() => data.tournament?.coverImage ?? data.tournament?.cover_image ?? ''));
+
+	// 基本信息（draft 阶段可编辑，PUT /tournaments/:id — snake_case schema）
+	let basicOpen = $state(false);
+	let basicSaving = $state(false);
+	let basicName = $state(untrack(() => data.tournament?.name ?? ''));
+	let basicGame = $state(untrack(() => data.tournament?.game ?? ''));
+	let basicFormat = $state(untrack(() => data.tournament?.format ?? 'single_elim'));
+	let basicMaxTeams = $state(untrack(() => data.tournament?.maxTeams ?? data.tournament?.max_teams ?? 8));
+	let basicTeamSize = $state(untrack(() => data.tournament?.teamSize ?? data.tournament?.team_size ?? 5));
+	let basicBoCount = $state(untrack(() => data.tournament?.boCount ?? data.tournament?.bo_count ?? 3));
+	let basicThirdPlace = $state(untrack(() => data.tournament?.thirdPlace ?? data.tournament?.third_place ?? false));
+	const basicFormats = [
+		{ value: 'single_elim', label: '单败淘汰' },
+		{ value: 'double_elim', label: '双败淘汰' },
+		{ value: 'round_robin', label: '循环联赛' },
+		{ value: 'swiss', label: '瑞士轮' },
+	];
+
+	function openBasic() {
+		basicName = untrack(() => data.tournament?.name ?? '');
+		basicGame = untrack(() => data.tournament?.game ?? '');
+		basicFormat = untrack(() => data.tournament?.format ?? 'single_elim');
+		basicMaxTeams = untrack(() => data.tournament?.maxTeams ?? data.tournament?.max_teams ?? 8);
+		basicTeamSize = untrack(() => data.tournament?.teamSize ?? data.tournament?.team_size ?? 5);
+		basicBoCount = untrack(() => data.tournament?.boCount ?? data.tournament?.bo_count ?? 3);
+		basicThirdPlace = untrack(() => data.tournament?.thirdPlace ?? data.tournament?.third_place ?? false);
+		basicOpen = true;
+	}
+
+	async function saveBasic() {
+		basicSaving = true;
+		try {
+			// 只提交页面这一栏可编辑的字段（snake_case，与 PUT /tournaments/:id 对齐）；
+			// 未编辑的字段（description/rules/cover/…）不带入，避免回传只读 API 实体。
+			const updated = await api.put<any>(`/tournaments/${data.tournament.id}`, {
+				name: basicName,
+				game: basicGame,
+				format: basicFormat,
+				max_teams: Number(basicMaxTeams),
+				team_size: Number(basicTeamSize),
+				bo_count: Number(basicBoCount),
+				third_place: basicThirdPlace,
+			});
+			data.tournament = { ...data.tournament, ...updated };
+			basicOpen = false;
+			success('基本信息已保存');
+		} catch (e: any) {
+			error(e.message || '保存失败');
+		} finally {
+			basicSaving = false;
+		}
+	}
 
 	// 报名审核
 	let registrations = $state<any[]>([]);
@@ -145,8 +198,11 @@
 
 	async function saveBanner() {
 		try {
-			const payload = { ...data.tournament, cover_image: bannerUrl, coverImage: bannerUrl };
-			const updated = await api.put<any>(`/tournaments/${data.tournament.id}`, payload);
+			// 只回传页面可编辑字段，且与 tournaments PUT 的 snake_case schema 对齐，
+			// 不盲目回传只读 API 实体（避免把后端返回的 camelCase 字段塞进更新请求）。
+			const updated = await api.put<any>(`/tournaments/${data.tournament.id}`, {
+				cover_image: bannerUrl || null,
+			});
 			data.tournament = { ...data.tournament, ...updated };
 			bannerOpen = false;
 			success('Banner 已更新');
@@ -156,7 +212,7 @@
 	}
 
 	let livePanelOpen = $state(false);
-	let liveInput = $state(data.tournament?.liveUrl ?? data.tournament?.live_url ?? '');
+	let liveInput = $state(untrack(() => data.tournament?.liveUrl ?? data.tournament?.live_url ?? ''));
 	const liveUrlValue = $derived(data.tournament?.liveUrl ?? data.tournament?.live_url ?? '');
 
 	async function saveLive() {
@@ -176,16 +232,16 @@
 	}
 
 	// 报名费
-	let feeInput = $state(data.tournament?.entryFee ?? data.tournament?.entry_fee ?? 0);
+	let feeInput = $state(untrack(() => data.tournament?.entryFee ?? data.tournament?.entry_fee ?? 0));
 	const entryFeeValue = $derived(data.tournament?.entryFee ?? data.tournament?.entry_fee ?? 0);
 
 	// 赞助商与 Banner 广告位
 	interface SponsorItem { name: string; logoUrl: string; url: string }
 	let sponsorPanelOpen = $state(false);
-	let bannerInput = $state(data.tournament?.bannerUrl ?? data.tournament?.banner_url ?? '');
+	let bannerInput = $state(untrack(() => data.tournament?.bannerUrl ?? data.tournament?.banner_url ?? ''));
 	const bannerUrlValue = $derived(data.tournament?.bannerUrl ?? data.tournament?.banner_url ?? '');
 	let sponsorsInput = $state<SponsorItem[]>(
-		(data.tournament?.sponsors ?? []).map((s: any) => ({ name: s?.name ?? '', logoUrl: s?.logoUrl ?? s?.logo_url ?? '', url: s?.url ?? '' }))
+		untrack(() => (data.tournament?.sponsors ?? []).map((s: any) => ({ name: s?.name ?? '', logoUrl: s?.logoUrl ?? s?.logo_url ?? '', url: s?.url ?? '' })))
 	);
 	const sponsorCount = $derived(sponsorsInput.filter((s) => s.name.trim()).length);
 
@@ -235,7 +291,7 @@
 	// 赛事规则
 	let rulesPanelOpen = $state(false);
 	let rulesSaving = $state(false);
-	let rulesInput = $state(data.tournament?.rules ?? '');
+	let rulesInput = $state(untrack(() => data.tournament?.rules ?? ''));
 
 	async function saveRules() {
 		rulesSaving = true;
@@ -252,7 +308,7 @@
 	}
 
 	// 报名表单自定义字段
-	let customFields = $state<any[]>(Array.isArray(data.tournament?.customFields) ? data.tournament.customFields : []);
+	let customFields = $state<any[]>(untrack(() => (Array.isArray(data.tournament?.customFields) ? data.tournament.customFields : [])));
 	let customPanelOpen = $state(false);
 	let customSaving = $state(false);
 	let newField = $state({ key: '', label: '', type: 'text', required: false, options: '' });
@@ -329,6 +385,66 @@
 			{/snippet}
 		</PanelHeader>
 		<div class="grid grid-cols-1 md:grid-cols-2 gap-px bg-black">
+			<!-- 基本信息（draft 可编辑） -->
+			<div class="bg-white {basicOpen ? 'md:col-span-2' : ''}">
+				<button onclick={() => (t.status === 'draft' ? (basicOpen ? basicOpen = false : openBasic()) : null)}
+					class="w-full flex items-center justify-between gap-3 px-4 py-3 bg-white hover:bg-neutral-50 transition-colors duration-150 text-left">
+					<div class="flex items-center gap-2.5 min-w-0">
+						<PencilIcon size={15} class="shrink-0" aria-hidden="true" />
+						<span class="font-black text-sm tracking-tight shrink-0">基本信息</span>
+						<span class="text-xs font-bold text-neutral-500 truncate">{t.name}</span>
+					</div>
+					{#if t.status === 'draft'}
+						<span class="text-xs font-bold border border-black px-2.5 py-1 bg-white hover:bg-neutral-100 transition-colors duration-150 shrink-0">
+							{basicOpen ? '收起' : '编辑'}
+						</span>
+					{:else}
+						<span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 shrink-0">赛事已开始，不可修改</span>
+					{/if}
+				</button>
+				{#if basicOpen}
+					<div class="px-4 pb-4 space-y-4">
+						<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+							<div>
+								<Label for="basicName">赛事名称 *</Label>
+								<Input id="basicName" type="text" bind:value={basicName} />
+							</div>
+							<div>
+								<Label for="basicGame">游戏</Label>
+								<Input id="basicGame" type="text" bind:value={basicGame} />
+							</div>
+						</div>
+						<div>
+							<Label for="basicFormat">赛制</Label>
+							<Select id="basicFormat" bind:value={basicFormat} options={basicFormats} />
+						</div>
+						<div class="grid grid-cols-3 gap-0 border-l border-t border-black">
+							<div class="border-r border-b border-black p-3">
+								<Label for="basicMaxTeams">最大队伍数</Label>
+								<Input id="basicMaxTeams" type="number" bind:value={basicMaxTeams} min="2" />
+							</div>
+							<div class="border-r border-b border-black p-3">
+								<Label for="basicTeamSize">每队人数</Label>
+								<Input id="basicTeamSize" type="number" bind:value={basicTeamSize} min="1" />
+							</div>
+							<div class="border-r border-b border-black p-3">
+								<Label for="basicBoCount">BO 局数</Label>
+								<Input id="basicBoCount" type="number" bind:value={basicBoCount} min="1" max="7" />
+							</div>
+						</div>
+						<div class="flex items-center gap-2">
+							<input type="checkbox" bind:checked={basicThirdPlace} id="basicThirdPlace"
+								class="border border-black" />
+							<label for="basicThirdPlace" class="text-sm font-bold">启用三四名决赛</label>
+						</div>
+						<div class="flex gap-2 pt-1">
+							<Button onclick={saveBasic} disabled={basicSaving} en="Save" class="px-4">{basicSaving ? '保存中...' : '保存'}</Button>
+							<button onclick={() => { openBasic(); basicOpen = false; }}
+								class="border border-black bg-white text-black font-bold px-4 py-2 text-sm hover:bg-neutral-100 transition-colors duration-150">取消</button>
+						</div>
+					</div>
+				{/if}
+			</div>
 			<!-- Banner -->
 			<div class="bg-white {bannerOpen ? 'md:col-span-2' : ''}">
 				<button onclick={() => (bannerOpen = !bannerOpen)}
@@ -456,7 +572,7 @@
 						</div>
 						<div>
 							<div class="flex items-center justify-between mb-2">
-								<label class="block text-sm font-bold text-black">赞助商 Logo 墙</label>
+								<span class="block text-sm font-bold text-black">赞助商 Logo 墙</span>
 								<button onclick={addSponsor}
 									class="text-xs font-bold border border-black px-2.5 py-1 bg-white hover:bg-neutral-100 transition-colors duration-150">
 									+ 添加赞助商

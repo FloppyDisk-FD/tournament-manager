@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { api } from '$lib/api/client';
 	import { ArrowRight } from 'lucide-svelte';
 	import Button from '$lib/components/Button.svelte';
@@ -15,7 +16,7 @@
 	let { teams, tournamentId, onclose }: Props = $props();
 
 	// 按当前 seed 初始化排序
-	let orderedTeams = $state([...teams].sort((a, b) => (a.seed ?? 999) - (b.seed ?? 999)));
+	let orderedTeams = $state(untrack(() => [...teams].sort((a, b) => (a.seed ?? 999) - (b.seed ?? 999))));
 	let generating = $state(false);
 
 	/** 上移/下移（新引用赋值，确保触发响应式） */

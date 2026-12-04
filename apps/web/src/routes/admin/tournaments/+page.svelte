@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { untrack } from 'svelte';
 	import { api } from '$lib/api/client';
 	import Button from '$lib/components/Button.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
@@ -7,7 +8,7 @@
 	import { success, error } from '$lib/stores/toast.svelte';
 
 	let { data } = $props();
-	let tournaments = $state(data.tournaments ?? []);
+	let tournaments = $state(untrack(() => data.tournaments ?? []));
 	let deleting = $state<string | null>(null);
 
 	async function deleteTournament(id: string) {
