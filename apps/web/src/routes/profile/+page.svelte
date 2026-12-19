@@ -2,7 +2,8 @@
 	import { onMount } from 'svelte';
 	import { User, Monitor, KeyRound, Bell, Trash2, Upload } from 'lucide-svelte';
 	import { api } from '$lib/api/client';
-	import { getUser } from '$lib/stores/auth.svelte';
+	import { getUser, initAuth } from '$lib/stores/auth.svelte';
+	import { getNeonAuth } from '$lib/neon-auth';
 	import Button from '$lib/components/Button.svelte';
 	import Input from '$lib/components/Input.svelte';
 	import Label from '$lib/components/Label.svelte';
@@ -47,12 +48,15 @@
 	// 会话管理
 	let sessions = $state<any[]>([]);
 	let sessionsLoaded = $state(false);
+	/** 会话 id → Neon 会话 token（仅内存，用于撤销；不渲染、不持久化） */
+	let sessionTokens = $state<Record<string, string>>({});
 
 	// 头像上传
 	let uploading = $state(false);
 	const MAX_AVATAR_BYTES = 256 * 1024;
 
 	onMount(async () => {
+		await initAuth();
 		if (!getUser()) { loaded = true; return; }
 		try {
 			profile = await api.get<any>('/auth/me');
@@ -76,9 +80,37 @@
 
 	async function loadSessions() {
 		try {
-			sessions = (await api.get<any[]>('/auth/sessions')) ?? [];
+			// 会话由 Neon Auth 管理；token 只在内存中用于「登出该设备」，不渲染、不打印
+			const res = await getNeonAuth().listSessions();
+			const list = Array.isArray(res?.data) ? res.data : [];
+			sessionTokens = {};
+			sessions = list.map((s) => {
+				if (typeof s.token === 'string' && s.token) sessionTokens[s.id] = s.token;
+				return {
+					id: s.id,
+					deviceName: deviceFromUA(s.userAgent),
+					ip: s.ipAddress ?? null,
+					createdAt: s.createdAt,
+					lastActiveAt: s.updatedAt,
+				};
+			});
 			sessionsLoaded = true;
-		} catch { sessionsLoaded = true; }
+		} catch (e: any) {
+			sessionsLoaded = true;
+			error(e?.message || '会话加载失败');
+		}
+	}
+
+	/** User-Agent → 简短设备名（仅展示用） */
+	function deviceFromUA(ua: string | null | undefined): string {
+		if (!ua) return '未知设备';
+		if (ua.includes('Windows')) return 'Windows';
+		if (ua.includes('Macintosh') || ua.includes('Mac OS')) return 'macOS';
+		if (ua.includes('iPhone')) return 'iPhone';
+		if (ua.includes('iPad')) return 'iPad';
+		if (ua.includes('Android')) return 'Android';
+		if (ua.includes('Linux')) return 'Linux';
+		return '未知设备';
 	}
 
 	async function save() {
@@ -102,12 +134,20 @@
 		if (newPassword.length < 8 || !/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) { error('新密码至少 8 位，且需包含字母和数字'); return; }
 		passwordSaving = true;
 		try {
-			await api.post('/auth/change-password', { old_password: oldPassword, new_password: newPassword });
+			const res = await getNeonAuth().changePassword({
+				currentPassword: oldPassword,
+				newPassword,
+				revokeOtherSessions: true,
+			});
+			if (res?.error) {
+				error('密码修改失败：当前密码可能不正确');
+				return;
+			}
 			oldPassword = '';
 			newPassword = '';
 			success('密码已更新');
-		} catch (e: any) {
-			error(e.message || '修改失败');
+		} catch {
+			error('密码修改失败，请重试');
 		} finally {
 			passwordSaving = false;
 		}
@@ -124,21 +164,25 @@
 
 	async function revokeOthers() {
 		try {
-			await api.post('/auth/sessions/revoke-others');
+			const res = await getNeonAuth().revokeOtherSessions();
+			if (res?.error) { error('操作失败，请重试'); return; }
 			success('其他设备已全部登出');
 			await loadSessions();
-		} catch (e: any) {
-			error(e.message || '操作失败');
+		} catch {
+			error('操作失败，请重试');
 		}
 	}
 
 	async function deleteSession(id: string) {
+		const token = sessionTokens[id];
+		if (!token) { error('该会话已失效，请刷新后重试'); return; }
 		try {
-			await api.del(`/auth/sessions/${id}`);
+			const res = await getNeonAuth().revokeSession({ token });
+			if (res?.error) { error('操作失败，请重试'); return; }
 			success('已登出该设备');
 			await loadSessions();
-		} catch (e: any) {
-			error(e.message || '操作失败');
+		} catch {
+			error('操作失败，请重试');
 		}
 	}
 
@@ -146,6 +190,8 @@
 		if (!confirm('确定要注销账号吗？此操作不可撤销，你的数据将被永久删除。')) return;
 		try {
 			await api.del('/auth/account');
+			// 本地数据已删除，结束 Neon 会话并回首页
+			await getNeonAuth().signOut().catch(() => {});
 			await goto('/');
 			setTimeout(() => window.location.reload(), 100);
 		} catch (e: any) {

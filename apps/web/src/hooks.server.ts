@@ -6,6 +6,10 @@
  *                直接通过 service binding 转发，避免发起真实 HTTP 子请求
  *                （子请求在 Pages 环境下不稳定，会导致 SSR 间歇性失败）
  *
+ * 认证由 Neon Managed Better Auth 负责：
+ * - 服务端不再解析/校验会话 cookie（Neon 会话在 Neon 域，API 只接受 Bearer JWT）
+ * - 需要登录的数据一律在浏览器端用 `$lib/api/client` 取（自动附加 Neon JWT）
+ *
  * 本地开发（vite dev）时：
  * - SvelteKit/adapter 会用 miniflare 模拟 platform.env（含 API binding），
  *   但该模拟 Fetcher 与 Node 的 Request 不兼容（new Request(Request) 会抛错），
@@ -13,9 +17,7 @@
  * - 浏览器 /api/* 请求由 vite proxy 转发，不经过 handle。
  */
 import { dev } from '$app/environment';
-import { sequence } from '@sveltejs/kit/hooks';
 import type { Handle, HandleFetch } from '@sveltejs/kit';
-import { handle as authHandle } from '$lib/server/auth';
 
 /** 本地 API 端口（与 vite.config.ts 的 proxy 目标一致） */
 const LOCAL_API = 'http://localhost:3001';
@@ -31,7 +33,7 @@ function buildApiRequest(method: string, headers: Headers, body: ReadableStream<
 	return new Request(targetUrl, init);
 }
 
-export const handle: Handle = sequence(authHandle, async ({ event, resolve }) => {
+export const handle: Handle = async ({ event, resolve }) => {
 	if (dev) {
 		// 本地开发：/api/* 由 vite proxy 处理，SvelteKit handle 不介入
 		return resolve(event);
@@ -55,7 +57,7 @@ export const handle: Handle = sequence(authHandle, async ({ event, resolve }) =>
 		event.url.search,
 	);
 	return api.fetch(req);
-});
+};
 
 export const handleFetch: HandleFetch = async ({ event, request, fetch }) => {
 	// 注意：handleFetch 的 event 是页面请求的 event（如首页 /），

@@ -1,15 +1,32 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
 	import { Menu, X } from 'lucide-svelte';
-	import { getUser, logout } from '$lib/stores/auth.svelte';
+	import { getUser, logout, isAuthReady } from '$lib/stores/auth.svelte';
 
-	let { children, data } = $props();
+	let { children } = $props();
 
 	// 移动端抽屉状态（桌面端始终显示侧边栏）
 	let sidebarOpen = $state(false);
 
-	const isAdmin = $derived((data?.role ?? getUser()?.role) === 'admin');
+	const isAdmin = $derived(getUser()?.role === 'admin');
+
+	// 客户端守卫：等登录态解析完成后校验（未登录 → 登录页；无管理权限 → 首页）
+	let redirected = false;
+	$effect(() => {
+		if (redirected || !isAuthReady()) return;
+		const user = getUser();
+		if (!user) {
+			redirected = true;
+			goto(`/login?redirect=${encodeURIComponent(page.url.pathname + page.url.search)}`);
+			return;
+		}
+		if (user.role !== 'admin' && user.role !== 'tournament_manager') {
+			redirected = true;
+			goto('/');
+		}
+	});
 
 	const navGroups = $derived([
 		{

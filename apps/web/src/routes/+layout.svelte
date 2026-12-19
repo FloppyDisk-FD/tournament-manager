@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import { Trophy, LayoutDashboard, LogOut, Bell, User, LayoutGrid, Menu, X } from 'lucide-svelte';
 	import { api } from '$lib/api/client';
-	import { getUser, logout } from '$lib/stores/auth.svelte';
+	import { getUser, logout, initAuth } from '$lib/stores/auth.svelte';
 	import Toast from '$lib/components/Toast.svelte';
 	import CookieConsent from '$lib/components/CookieConsent.svelte';
 	import { success, error, info } from '$lib/stores/toast.svelte';
@@ -11,7 +11,7 @@
 	import { beforeNavigate, afterNavigate } from '$app/navigation';
 	import { detectLang, setLang, translate, type Lang, type TKey } from '$lib/stores/i18n.svelte';
 
-	let { children, data } = $props();
+	let { children } = $props();
 
 	// 多语言
 	let lang = $state<Lang>(detectLang());
@@ -42,9 +42,9 @@
 	// 移动端导航菜单
 	let mobileOpen = $state(false);
 
-	// 导航链接权限
-	const canDashboard = $derived(!!(data.role && data.role !== 'tournament_manager'));
-	const canAdmin = $derived(data.role === 'admin' || data.role === 'tournament_manager');
+	// 导航链接权限（角色来自本地 users 表，经 /auth/me 映射）
+	const canDashboard = $derived(!!(getUser()?.role && getUser()?.role !== 'tournament_manager'));
+	const canAdmin = $derived(getUser()?.role === 'admin' || getUser()?.role === 'tournament_manager');
 
 	async function loadNotifications() {
 		try {
@@ -135,10 +135,13 @@
 	}
 
 	onMount(() => {
-		if (data.authenticated) {
-			loadNotifications();
-			initPush();
-		}
+		// 解析 Neon 会话 → 本地映射用户（未登录静默返回 null）
+		initAuth().then((user) => {
+			if (user) {
+				loadNotifications();
+				initPush();
+			}
+		});
 		// 前端错误上报（生产监控）：捕获未处理错误 → POST /api/v1/monitor/errors
 		const reportError = (message: string, stack?: string) => {
 			try {
@@ -202,7 +205,7 @@
 			Tournix
 		</a>
 		<div class="flex items-center gap-1 md:gap-5">
-			{#if data.authenticated}
+			{#if getUser()}
 				<div class="relative">
 					<button
 						id="notif-trigger"

@@ -43,7 +43,8 @@ userProfileRoutes.get('/:userId/profile', async (c) => {
 
   return c.json({
     id: user.id,
-    username: user.username,
+    // 公开资料页不暴露完整邮箱（Neon 用户的 username 为邮箱）
+    username: publicUsername(user.username),
     displayName: user.displayName,
     avatarUrl: user.avatarUrl,
     bio: user.bio,
@@ -52,6 +53,14 @@ userProfileRoutes.get('/:userId/profile', async (c) => {
     hosted,
   });
 });
+
+/** 公开页展示用：邮箱用户名做遮蔽（非邮箱用户名原样返回） */
+function publicUsername(name: string): string {
+  const at = name.indexOf('@');
+  if (at <= 0) return name;
+  const local = name.slice(0, at);
+  return `${local.slice(0, Math.min(2, local.length))}***${name.slice(at)}`;
+}
 
 // ===== 管理员：用户管理（仅系统管理员） =====
 export const adminUserRoutes = new Hono<{ Variables: { user: any | null; db: Db } }>();

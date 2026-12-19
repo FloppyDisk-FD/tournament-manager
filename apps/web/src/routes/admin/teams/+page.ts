@@ -1,6 +1,12 @@
-export const load = async ({ fetch }) => {
-	const res = await fetch('/api/v1/teams', { credentials: 'include' });
-	const raw = await res.json();
+import { redirect } from '@sveltejs/kit';
+import { apiFetch } from '$lib/api/client';
+
+export const load = async ({ url }) => {
+	const res = await apiFetch('/api/v1/teams');
+	if (res.status === 401) {
+		throw redirect(302, `/login?redirect=${encodeURIComponent(url.pathname + url.search)}`);
+	}
+	const raw = res.ok ? await res.json() : [];
 	const list = Array.isArray(raw) ? raw : (raw.items ?? []);
 	// 后端返回 camelCase，前端统一用 snake_case
 	const teams = list.map((t: any) => ({

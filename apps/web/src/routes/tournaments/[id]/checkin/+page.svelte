@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { api } from '$lib/api/client';
-	import { getUser } from '$lib/stores/auth.svelte';
+	import { getUser, initAuth } from '$lib/stores/auth.svelte';
 	import TeamCheckinList from '$lib/components/TeamCheckinList.svelte';
 
 	let tournament = $state<any>(null);
@@ -12,6 +12,7 @@
 	const tid = $derived(page.params.id);
 
 	onMount(async () => {
+		await initAuth();
 		try {
 			const [t, teams] = await Promise.all([
 				api.get<any>(`/tournaments/${tid}`),

@@ -9,4 +9,7 @@ binding = "HYPERDRIVE"
 id = "cc9be29ccab640a4be24a6b21bb0564a"
 localConnectionString = "postgres://postgres:postgres@localhost:5432/tournament_manager"
 
-# 通过 secret 设置：wrangler secret put JWT_SECRET
+# Neon Managed Auth：JWT 验签配置（secret 或 vars 注入）
+# 通过 `wrangler secret put` 或 dashboard 设置：
+#   NEON_AUTH_BASE_URL  （issuer / audience，与 Web 端 VITE_NEON_AUTH_BASE_URL 同值）
+#   NEON_AUTH_JWKS_URL  （远程 JWKS，验签 EdDSA 令牌）

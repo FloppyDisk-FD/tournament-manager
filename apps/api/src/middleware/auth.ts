@@ -1,32 +1,19 @@
-import { Hono } from 'hono';
-import { getCookie, setCookie, deleteCookie } from 'hono/cookie';
-import jwt from 'jsonwebtoken';
-import { jwtDecrypt, EncryptJWT } from 'jose';
-import { hkdf } from '@panva/hkdf';
 import type { Context, Next } from 'hono';
 import { eq } from 'drizzle-orm';
+import { createRemoteJWKSet, jwtVerify, type RemoteJWKSet } from 'jose';
 import { AppError } from './error';
 import type { Db } from '../db';
-import { users, sessions } from '../db/schema';
+import { users } from '../db/schema';
 
 /**
- * JWT 密钥按需读取：
- * - 本地 dev：process.env.JWT_SECRET（.env 加载）
- * - Workers：index.ts fetch 入口把 env.JWT_SECRET 注入 process.env 后读取
- * - 缺失时抛错（拒绝用 dev 兜底密钥签名，防生产用已知密钥伪造 token）
+ * Neon Managed Better Auth JWT 校验。
+ *
+ * - 客户端每次请求携带 `Authorization: Bearer <JWT>`（浏览器端经 @neon/auth 的
+ *   `auth.token()` 获取，15 分钟过期，EdDSA/Ed25519 签名）。
+ * - 用 `NEON_AUTH_JWKS_URL` 远程 JWKS 验签，issuer 取 `NEON_AUTH_BASE_URL`，
+ *   audience 与 issuer 相同（Managed Auth 默认 baseURL 即 audience）。
+ * - 角色/权限永远以本地 users 表为准，不信任 token 中的任何角色声明。
  */
-export function getJWTSecret(): string {
-  const s = process.env.JWT_SECRET;
-  if (!s) throw new Error('JWT_SECRET 未配置：请通过 wrangler secret put JWT_SECRET 或 .env 设置');
-  return s;
-}
-
-function getAuthJsSecret(): string {
-  return process.env.AUTH_SECRET || getJWTSecret();
-}
-/** Auth.js cookie 名（作为 HKDF salt） */
-const AUTHJS_COOKIE = 'authjs.session-token';
-const AUTHJS_SECURE_COOKIE = '__Secure-authjs.session-token';
 
 /** 用户信息类型（挂载到 context 变量上） */
 export interface AuthUser {
@@ -37,108 +24,119 @@ export interface AuthUser {
 /** 变量声明：通过 c.set('user', ...) 挂载 */
 type Vars = { user: AuthUser | null; db: Db };
 
-/** 复刻 Auth.js 的密钥派生（hkdf-sha256，salt = cookie 名，A256CBC-HS512 → 64 字节） */
-async function deriveAuthJsKey(secret: string, salt: string): Promise<Uint8Array> {
-  return await hkdf('sha256', secret, salt, `Auth.js Generated Encryption Key (${salt})`, 64);
+/**
+ * 从环境读取 Neon Auth 配置（进程环境；Workers 下由 index.ts fetch 入口注入）。
+ * 缺失/格式非法时按未登录处理（不抛错，避免把配置错误暴露给客户端）。
+ */
+function neonAuthEnv(): { baseUrl: string; jwksUrl: string } | null {
+  const baseUrl = process.env.NEON_AUTH_BASE_URL?.trim();
+  const jwksUrl = process.env.NEON_AUTH_JWKS_URL?.trim();
+  if (!baseUrl || !jwksUrl) return null;
+  try {
+    // eslint-disable-next-line no-new
+    new URL(baseUrl);
+    // eslint-disable-next-line no-new
+    new URL(jwksUrl);
+  } catch {
+    return null;
+  }
+  return { baseUrl, jwksUrl };
 }
 
-/** 从 Auth.js JWE token 解密出 payload */
-interface AuthJsPayload {
-  sub: string;
-  role: string;
-  ver?: number;
-  sessionId?: string;
+let jwksPromise: RemoteJWKSet | null = null;
+function getJwks(jwksUrl: string): RemoteJWKSet | null {
+  // createRemoteJWKSet 依赖 global fetch，仅运行时调用（本地/Workers 均有）
+  if (!jwksPromise) jwksPromise = createRemoteJWKSet(new URL(jwksUrl));
+  return jwksPromise;
 }
-async function decodeAuthJsToken(token: string): Promise<AuthJsPayload | null> {
+
+interface NeonJwtPayload {
+  sub?: string;
+  email?: string;
+}
+
+/** 首次登录时映射本地用户：按 email（存入 username 列）查找；不存在则创建默认 user 角色 */
+const UNAUTHENTICABLE_PASSWORD = 'neon-auth-managed:';
+
+/** username 列长度 50，email 超出时截断 + 确定性短哈希保证唯一且可复现 */
+function shortHash(s: string): string {
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+  return h.toString(36).padStart(8, '0').slice(0, 8);
+}
+
+function usernameFromEmail(email: string): string {
+  if (email.length <= 50) return email;
+  return `${email.slice(0, 40)}_${shortHash(email)}`;
+}
+
+async function findOrCreateUser(db: Db, payload: NeonJwtPayload): Promise<AuthUser | null> {
+  const email = payload.email?.trim().toLowerCase();
+  if (!email) return null;
+  const username = usernameFromEmail(email);
+
+  const [existing] = await db.select({ id: users.id, role: users.role, banned: users.banned })
+    .from(users)
+    .where(eq(users.username, username))
+    .limit(1);
+  if (existing) {
+    if (existing.banned) return null;
+    return { id: existing.id, role: existing.role };
+  }
+
+  // 首次登录：创建默认 user 角色（password_hash 用不可登录占位，绝不保存/校验 Neon 密码）
   try {
-    for (const salt of [AUTHJS_COOKIE, AUTHJS_SECURE_COOKIE]) {
-      try {
-        const key = await deriveAuthJsKey(getAuthJsSecret(), salt);
-        const { payload } = await jwtDecrypt(token, key, {
-          contentEncryptionAlgorithms: ['A256CBC-HS512', 'A256GCM'],
-          keyManagementAlgorithms: ['dir'],
-        });
-        if (payload?.sub) {
-          return {
-            sub: String(payload.sub),
-            role: String(payload.role ?? 'user'),
-            ver: typeof payload.ver === 'number' ? payload.ver : undefined,
-            sessionId: typeof payload.sessionId === 'string' ? payload.sessionId : undefined,
-          };
-        }
-      } catch {
-        // 该 salt 不匹配则试下一个
-      }
-    }
-    return null;
+    const [created] = await db.insert(users).values({
+      username,
+      passwordHash: UNAUTHENTICABLE_PASSWORD,
+      role: 'user',
+      displayName: payload.email?.split('@')[0]?.slice(0, 50) ?? null,
+    }).returning({ id: users.id, role: users.role, banned: users.banned });
+    if (created.banned) return null;
+    return { id: created.id, role: created.role };
   } catch {
+    // 并发首次登录唯一冲突：回读已创建的行
+    const [row] = await db.select({ id: users.id, role: users.role, banned: users.banned })
+      .from(users)
+      .where(eq(users.username, username))
+      .limit(1);
+    if (row && !row.banned) return { id: row.id, role: row.role };
     return null;
   }
 }
 
 /**
- * 解析认证 cookie 并挂载 user 到 context。
- * - 优先解析 Auth.js 的 authjs.session-token（JWE，共享 AUTH_SECRET）
- * - 兼容旧的自研 auth cookie（JWT，含 ver）
- * - 未登录或 token 无效时 user = null（不抛错，路由自行决定是否拦截）
- * - 校验 token 版本 + 封禁状态
+ * 解析 `Authorization: Bearer <Neon JWT>` 并挂载 user 到 context。
+ * - 无/token 无效 → user = null（不抛错，路由自行决定是否拦截）
+ * - JWT 有效但用户被封禁 → user = null（requireAuth 拒绝）
+ * - 首次登录自动创建本地映射用户（默认 user 角色）
  */
 export const authMiddleware = async (c: Context<{ Variables: Vars }>, next: Next) => {
-  // Auth.js cookie（本地 http 为 authjs.session-token；生产 https 前缀 __Secure-）
-  const authJsToken = getCookie(c, 'authjs.session-token') ?? getCookie(c, '__Secure-authjs.session-token');
-  if (authJsToken) {
-    const payload = await decodeAuthJsToken(authJsToken);
-    if (payload?.sub) {
-      const [dbUser] = await c.get('db').select({
-        tokenVersion: users.tokenVersion,
-        banned: users.banned,
-        role: users.role,
-      }).from(users).where(eq(users.id, payload.sub)).limit(1);
-      // 每次请求校验：用户存在、未封禁、tokenVersion 匹配（旧 token/改密/吊销后即失效）
-      if (dbUser && !dbUser.banned && (payload.ver ?? 1) === dbUser.tokenVersion) {
-        // 有 sessionId 时校验会话行是否仍存在/已删除；无 sessionId（旧 cookie）不伪造关联，仅靠 tokenVersion
-        let sessionAlive = true;
-        if (payload.sessionId) {
-          const [sess] = await c.get('db').select({ id: sessions.id })
-            .from(sessions)
-            .where(eq(sessions.id, payload.sessionId))
-            .limit(1);
-          sessionAlive = !!sess;
-        }
-        if (sessionAlive) {
-          // 角色以数据库当前值为准（管理员改角色立刻生效，旧 token 不带旧权限）
-          c.set('user', { id: payload.sub, role: dbUser.role });
-          await next();
-          return;
-        }
-      }
-    }
+  const authHeader = c.req.header('authorization');
+  const [scheme, token] = (authHeader ?? '').split(' ');
+  if (!token || scheme?.toLowerCase() !== 'bearer') {
     c.set('user', null);
     await next();
     return;
   }
 
-  // 旧自研 cookie 兼容
-  const token = getCookie(c, 'auth');
-  if (!token) {
+  const cfg = neonAuthEnv();
+  const jwks = cfg ? getJwks(cfg.jwksUrl) : null;
+  if (!cfg || !jwks) {
     c.set('user', null);
     await next();
     return;
   }
+
   try {
-    const payload = jwt.verify(token, getJWTSecret()) as { sub: string; role: string; ver?: number };
-    const [dbUser] = await c.get('db').select({
-      tokenVersion: users.tokenVersion,
-      banned: users.banned,
-      role: users.role,
-    }).from(users).where(eq(users.id, payload.sub)).limit(1);
-    if (!dbUser || dbUser.banned || (payload.ver ?? 1) !== dbUser.tokenVersion) {
-      c.set('user', null);
-      await next();
-      return;
-    }
-    c.set('user', { id: payload.sub, role: dbUser.role });
+    const { payload } = await jwtVerify(token, jwks, {
+      issuer: cfg.baseUrl,
+      algorithms: ['EdDSA'],
+    });
+    const user = await findOrCreateUser(c.get('db'), payload as NeonJwtPayload);
+    c.set('user', user);
   } catch {
+    // 验签失败 / token 过期 / 映射失败 → 未登录
     c.set('user', null);
   }
   await next();
@@ -164,52 +162,3 @@ export const requireAdmin = async (c: Context<{ Variables: Vars }>, next: Next) 
   }
   await next();
 };
-
-/** 签发 JWT 并写入 httpOnly cookie（ver = token 版本，用于会话管理） */
-export function issueAuthCookie(c: Context, userId: string, role: string, tokenVersion: number = 1) {
-  const token = jwt.sign({ sub: userId, role, ver: tokenVersion }, getJWTSecret(), { expiresIn: '7d' });
-  const isProd = process.env.NODE_ENV === 'production' || !!process.env.CF_PAGES;
-  setCookie(c, 'auth', token, {
-    httpOnly: true,
-    secure: isProd, // 生产（HTTPS）强制 secure；本地 HTTP 开发不设，否则 cookie 不生效
-    sameSite: 'Lax',
-    maxAge: 7 * 24 * 3600,
-    path: '/',
-  });
-}
-
-/**
- * 按 Auth.js 格式重签 cookie（与 @auth/core JWE 编码一致），用于 tokenVersion 提升后
- * 立即更新当前 Auth.js session，避免其因 ver 不匹配被 API 拒绝。
- * 无 AUTH_SECRET 时跳过（AUTH_SECRET 缺省回退到 JWT_SECRET 仍可解密，故仅当两者都缺失才跳过）。
- */
-export async function reissueAuthJsCookie(c: Context, userId: string, role: string, tokenVersion: number, sessionId?: string, name?: string) {
-  const secret = process.env.AUTH_SECRET || getJWTSecret();
-  if (!secret) return;
-  const isProd = process.env.NODE_ENV === 'production' || !!process.env.CF_PAGES;
-  const name2 = isProd ? AUTHJS_SECURE_COOKIE : AUTHJS_COOKIE;
-  const salt = name2;
-  const key = await deriveAuthJsKey(secret, salt);
-  const now = Math.floor(Date.now() / 1000);
-  const payload: Record<string, unknown> = { sub: userId, role, ver: tokenVersion };
-  if (sessionId) payload.sessionId = sessionId;
-  if (name) payload.name = name;
-  const token = await new EncryptJWT(payload)
-    .setProtectedHeader({ alg: 'dir', enc: 'A256CBC-HS512' })
-    .setIssuedAt(now)
-    .setExpirationTime(now + 30 * 24 * 3600)
-    .setJti(crypto.randomUUID())
-    .encrypt(key);
-  setCookie(c, name2, token, {
-    httpOnly: true,
-    secure: isProd,
-    sameSite: 'Lax',
-    maxAge: 30 * 24 * 3600,
-    path: '/',
-  });
-}
-
-/** 清除认证 cookie */
-export function clearAuthCookie(c: Context) {
-  deleteCookie(c, 'auth', { path: '/' });
-}

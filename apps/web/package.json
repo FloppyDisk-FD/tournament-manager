@@ -9,6 +9,7 @@
 		"preview": "vite preview",
 		"deploy": "vite build && wrangler pages deploy .svelte-kit/cloudflare --project-name=tournament-manager-web",
 		"dev:worker": "wrangler pages dev .svelte-kit/cloudflare --compatibility-flag=nodejs_compat",
+		"test:neon-auth": "node scripts/test-neon-auth.mjs",
 		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch"
@@ -27,8 +28,8 @@
 		"wrangler": "^3.114.17"
 	},
 	"dependencies": {
-		"@auth/sveltekit": "^1.11.3",
 		"@fontsource-variable/inter": "^5.3.0",
+		"@neon/auth": "^0.8.2",
 		"@tournament-manager/shared": "workspace:*",
 		"clsx": "^2.1.1",
 		"dompurify": "^3.4.12",

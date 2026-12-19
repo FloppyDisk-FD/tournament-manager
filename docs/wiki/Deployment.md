@@ -22,7 +22,7 @@ docker compose up -d postgres
 
 # 3. 配置环境变量
 cp apps/api/.env.example apps/api/.env
-# 编辑 apps/api/.env 设置 DATABASE_URL 和 JWT_SECRET
+# 编辑 apps/api/.env 设置 DATABASE_URL 与 Neon Auth 变量（NEON_AUTH_BASE_URL / NEON_AUTH_JWKS_URL）
 
 # 4. 数据库迁移
 pnpm db:generate
@@ -50,13 +50,15 @@ pnpm dev
 | 变量 | 必填 | 默认 | 说明 |
 |------|------|------|------|
 | `DATABASE_URL` | ✅ | - | PostgreSQL 连接字符串 |
-| `JWT_SECRET` | ✅ | - | JWT 签名密钥（生产环境必须改） |
+| `NEON_AUTH_BASE_URL` | ✅ | - | Neon Managed Auth 地址（issuer，含路径） |
+| `NEON_AUTH_JWKS_URL` | ✅ | - | Neon Managed Auth 远程 JWKS（验签 EdDSA 令牌） |
 | `PORT` | ❌ | 3001 | API 端口 |
 
 **示例**：
 ```env
 DATABASE_URL=postgres://postgres:postgres@localhost:5432/tournament_manager
-JWT_SECRET=your-super-secret-key-change-in-production
+NEON_AUTH_BASE_URL=https://<your-branch>-auth.<region>.neon.build
+NEON_AUTH_JWKS_URL=https://<your-branch>-auth.<region>.neon.build/.well-known/jwks.json
 PORT=3001
 ```
 
@@ -164,7 +166,8 @@ CMD ["bun", "run", "apps/api/src/index.ts"]
 ### 环境变量（生产）
 ```env
 DATABASE_URL=postgres://user:pass@ep.xxx.neon.tech/db?sslmode=require
-JWT_SECRET=<strong-random-string-at-least-32-chars>
+NEON_AUTH_BASE_URL=https://<your-branch>-auth.<region>.neon.build
+NEON_AUTH_JWKS_URL=https://<your-branch>-auth.<region>.neon.build/.well-known/jwks.json
 PORT=3001
 ```
 

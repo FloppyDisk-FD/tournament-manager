@@ -24,12 +24,12 @@ import { authMiddleware, requireAuth } from './middleware/auth';
 /**
  * Workers 绑定类型
  * - HYPERDRIVE: Cloudflare Hyperdrive 连接池绑定
- * - JWT_SECRET: 通过 `wrangler secret put JWT_SECRET` 设置
+ * - NEON_AUTH_BASE_URL / NEON_AUTH_JWKS_URL: Neon Managed Auth（JWT 验签 issuer / JWKS）
  */
 type Bindings = {
   HYPERDRIVE: { connectionString: string };
-  JWT_SECRET: string;
-  AUTH_SECRET?: string;
+  NEON_AUTH_BASE_URL: string;
+  NEON_AUTH_JWKS_URL: string;
   CORS_ORIGINS?: string;
   WAFFO_MERCHANT_ID?: string;
   WAFFO_PRIVATE_KEY?: string;
@@ -152,11 +152,11 @@ app.get('/api/v1/health', (c) => c.json({ status: 'ok' }));
 export default {
   port: Number(process.env.PORT) || 3001,
   async fetch(req: Request, env: Bindings): Promise<Response> {
-    if (env.JWT_SECRET) {
-      process.env.JWT_SECRET = env.JWT_SECRET;
+    if (env.NEON_AUTH_BASE_URL) {
+      process.env.NEON_AUTH_BASE_URL = env.NEON_AUTH_BASE_URL;
     }
-    if (env.AUTH_SECRET) {
-      process.env.AUTH_SECRET = env.AUTH_SECRET;
+    if (env.NEON_AUTH_JWKS_URL) {
+      process.env.NEON_AUTH_JWKS_URL = env.NEON_AUTH_JWKS_URL;
     }
     if (env.CORS_ORIGINS) {
       process.env.CORS_ORIGINS = env.CORS_ORIGINS;

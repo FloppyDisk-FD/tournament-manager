@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { Users, ClipboardList, Trophy } from 'lucide-svelte';
 	import { api } from '$lib/api/client';
-	import { getUser } from '$lib/stores/auth.svelte';
+	import { getUser, initAuth } from '$lib/stores/auth.svelte';
 	import Button from '$lib/components/Button.svelte';
 	import Input from '$lib/components/Input.svelte';
 	import Select from '$lib/components/Select.svelte';
@@ -59,7 +59,10 @@
 		}
 	}
 
-	onMount(loadDashboard);
+	onMount(async () => {
+		await initAuth();
+		await loadDashboard();
+	});
 
 	async function createTeam() {
 		if (!newTeamName.trim()) { error('请输入队名'); return; }
