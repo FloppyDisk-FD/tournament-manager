@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { api } from '$lib/api/client';
-	import { ArrowRight, ClipboardList } from 'lucide-svelte';
+	import { ArrowRight, ClipboardList, Copy, Radio } from 'lucide-svelte';
 	import Button from '$lib/components/Button.svelte';
 	import BackLink from '$lib/components/BackLink.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
@@ -18,11 +18,42 @@
 	let generating = $state(false);
 	let justCompleted = $state<string | null>(null);
 	let submitting = $state<string | null>(null);
+	let statusFilter = $state<'all' | 'pending' | 'completed'>('all');
+
+	const pendingCount = $derived(matches.filter((m: any) => m.status !== 'completed').length);
+	const completedCount = $derived(matches.filter((m: any) => m.status === 'completed').length);
+	const filteredMatches = $derived(
+		statusFilter === 'all'
+			? matches
+			: statusFilter === 'completed'
+				? matches.filter((m: any) => m.status === 'completed')
+				: matches.filter((m: any) => m.status !== 'completed')
+	);
+
+	const draftScoreSummary = $derived.by(() => {
+		let home = 0;
+		let away = 0;
+		for (const s of Object.values(gameScores)) {
+			if (s.home > s.away) home++;
+			else if (s.away > s.home) away++;
+		}
+		return { home, away };
+	});
+
+	async function copyMatchOverlay(matchId: string) {
+		const url = `${window.location.origin}/overlay/tournaments/${data.tournament.id}/scoreboard?matchId=${matchId}`;
+		try {
+			await navigator.clipboard.writeText(url);
+			success('已复制本场 OBS 比分条链接');
+		} catch {
+			error('复制失败，请手动复制');
+		}
+	}
 
 	let grouped = $derived(() => {
 		// 按 stage 分组，每个 stage 内再按 round 分组
 		const stageMap = new Map<string, { stageName: string; stageOrder: number; rounds: Map<number, any[]> }>();
-		for (const m of matches) {
+		for (const m of filteredMatches) {
 			const stageKey = m.stageId ?? 'main';
 			if (!stageMap.has(stageKey)) {
 				stageMap.set(stageKey, {
@@ -191,11 +222,36 @@
 	const t = $derived(data.tournament);
 </script>
 
+<svelte:head>
+	<title>{t.name} — 比赛管理 — Tournix</title>
+</svelte:head>
+
 <div class="animate-enter">
 	<div class="mb-6">
 		<BackLink href="/admin/tournaments/{t.id}">← 返回赛事</BackLink>
 	</div>
 	<PageHeader title="比赛管理" subtitle={t.name} />
+
+	{#if matches.length > 0}
+		<div class="flex flex-wrap items-center gap-1.5 mb-6" role="tablist" aria-label="比赛状态筛选">
+			{#each [
+				{ value: 'all', label: '全部', count: matches.length },
+				{ value: 'pending', label: '待录分', count: pendingCount },
+				{ value: 'completed', label: '已结束', count: completedCount },
+			] as opt}
+				<button
+					type="button"
+					role="tab"
+					aria-selected={statusFilter === opt.value}
+					onclick={() => (statusFilter = opt.value as 'all' | 'pending' | 'completed')}
+					class="px-3 py-1.5 text-xs font-black border transition-colors duration-150 {statusFilter === opt.value ? 'bg-black text-white border-black' : 'bg-white text-black border-black/30 hover:border-black hover:bg-neutral-50'}"
+				>
+					{opt.label}
+					<span class="ml-1 opacity-70 tabular-nums">{opt.count}</span>
+				</button>
+			{/each}
+		</div>
+	{/if}
 
 	{#if canGenerateNextRound}
 		<div class="mb-6 border border-black bg-neutral-50 p-4 flex items-center justify-between animate-enter-scale">
@@ -211,6 +267,8 @@
 
 	{#if matches.length === 0}
 		<EmptyState icon={ClipboardList} title="尚未生成赛程" description="请先返回赛事页面生成赛程" class="py-16 bg-neutral-50" />
+	{:else if filteredMatches.length === 0}
+		<EmptyState icon={ClipboardList} title="当前筛选下暂无比赛" description="切换到「全部」查看其他场次" class="py-12 bg-neutral-50" />
 	{:else}
 		{#each grouped() as group, gi}
 			<div class="mb-8 animate-enter" style="animation-delay:{gi * 60}ms">
@@ -240,7 +298,19 @@
 										{match.team2?.name ?? match.team2Name ?? 'TBD'}
 									</div>
 								</div>
-								<div class="ml-4 flex items-center gap-2">
+								<div class="ml-4 flex items-center gap-2 shrink-0 flex-wrap justify-end">
+								{#if teamId(match, 1) && teamId(match, 2)}
+									<button
+										type="button"
+										onclick={() => copyMatchOverlay(match.id)}
+										title="复制本场 OBS 比分条链接"
+										class="px-2 py-1 text-[11px] font-bold text-neutral-600 border border-black/25 hover:border-black hover:text-black inline-flex items-center gap-1 transition-colors duration-150"
+									>
+										<Radio size={11} class="text-accent shrink-0" aria-hidden="true" />
+										<Copy size={10} class="shrink-0" aria-hidden="true" />
+										OBS
+									</button>
+								{/if}
 								{#if match.status === 'completed'}
 									<span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400">已结束</span>
 								{:else if editingMatch === match.id}
@@ -270,20 +340,44 @@
 											{submitting === match.id ? '保存中...' : '保存时间'}
 										</Button>
 									</div>
-									<div class="space-y-2">
-										{#each Object.entries(gameScores) as [idx, score]}
-											<div class="flex items-center gap-4">
-												<span class="text-xs text-neutral-500 font-bold w-12">第 {Number(idx) + 1} 局</span>
-												<Input type="number" bind:value={gameScores[Number(idx)].home} min="0" class="w-16 px-2 py-1 text-center" />
-												<span class="text-xs text-neutral-500 font-bold">:</span>
-												<Input type="number" bind:value={gameScores[Number(idx)].away} min="0" class="w-16 px-2 py-1 text-center" />
+									<div class="space-y-2.5">
+										{#each Object.entries(gameScores) as [idx]}
+											{@const i = Number(idx)}
+											{@const t1Name = match.team1?.name ?? match.team1Name ?? '队伍1'}
+											{@const t2Name = match.team2?.name ?? match.team2Name ?? '队伍2'}
+											{@const pick = gameScores[i].home > gameScores[i].away ? 1 : gameScores[i].away > gameScores[i].home ? 2 : 0}
+											<div class="flex flex-col sm:flex-row sm:items-center gap-2">
+												<span class="text-xs text-neutral-500 font-black w-14 shrink-0">第 {i + 1} 局</span>
+												<div class="grid grid-cols-3 flex-1 max-w-md border border-black">
+													<button
+														type="button"
+														onclick={() => (gameScores[i] = { home: 1, away: 0 })}
+														class="px-2.5 py-1.5 text-xs font-bold truncate transition-colors duration-150 {pick === 1 ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-100'}"
+													>{t1Name} 胜</button>
+													<button
+														type="button"
+														onclick={() => (gameScores[i] = { home: 0, away: 0 })}
+														class="px-2.5 py-1.5 text-xs font-bold border-x border-black transition-colors duration-150 {pick === 0 ? 'bg-neutral-200 text-black' : 'bg-white text-neutral-500 hover:bg-neutral-100'}"
+													>未决</button>
+													<button
+														type="button"
+														onclick={() => (gameScores[i] = { home: 0, away: 1 })}
+														class="px-2.5 py-1.5 text-xs font-bold truncate transition-colors duration-150 {pick === 2 ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-100'}"
+													>{t2Name} 胜</button>
+												</div>
 											</div>
 										{/each}
 									</div>
-									<Button onclick={() => submitScore(match)} disabled={submitting === match.id} en="Submit" class="mt-4">
-									<ArrowRight size={14} class="shrink-0" aria-hidden="true" />
-									{submitting === match.id ? '提交中...' : '提交比分'}
-								</Button>
+									<div class="flex items-center justify-between gap-3 flex-wrap pt-2">
+										<div class="text-xs font-black text-neutral-600 tabular-nums">
+											当前总比分：
+											<span class="text-black">{match.team1?.name ?? match.team1Name ?? '队伍1'} {draftScoreSummary.home} : {draftScoreSummary.away} {match.team2?.name ?? match.team2Name ?? '队伍2'}</span>
+										</div>
+										<Button onclick={() => submitScore(match)} disabled={submitting === match.id} en="Submit">
+											<ArrowRight size={14} class="shrink-0" aria-hidden="true" />
+											{submitting === match.id ? '提交中...' : '提交比分'}
+										</Button>
+									</div>
 								</div>
 							{/if}
 						</div>

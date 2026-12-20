@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { api } from '$lib/api/client';
+	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
 	import { cn } from '$lib/utils';
 	import Button from '$lib/components/Button.svelte';
 	import BackLink from '$lib/components/BackLink.svelte';
@@ -11,7 +13,7 @@
 	import PanelHeader from '$lib/components/PanelHeader.svelte';
 	import TeamCheckinList from '$lib/components/TeamCheckinList.svelte';
 	import { FORMAT_MAP, TOURNAMENT_STATUS_MAP, REGISTRATION_STATUS_MAP } from '$lib/constants/tournament';
-	import { getUser } from '$lib/stores/auth.svelte';
+	import { getUser, refreshUser } from '$lib/stores/auth.svelte';
 	import { success, error } from '$lib/stores/toast.svelte';
 	import { resolveLiveEmbed, type LiveEmbed } from '$lib/utils/live';
 	import { renderMarkdown } from '$lib/utils/markdown';
@@ -53,7 +55,36 @@ import { ArrowRight, ChartLine, Share2, Swords, Trophy } from 'lucide-svelte';
 			: null;
 	});
 
-	let activeTab = $state('overview');
+	const validTabs = ['overview', 'timeline', 'bracket', 'standings'];
+	const initialTab = page.url.searchParams.get('tab') ?? 'overview';
+	let activeTab = $state(validTabs.includes(initialTab) ? initialTab : 'overview');
+	let failedTeamLogos = $state<Record<string, boolean>>({});
+	let switchingRole = $state(false);
+
+	function selectTab(tabId: string) {
+		activeTab = tabId;
+		if (typeof window !== 'undefined') {
+			const url = new URL(window.location.href);
+			if (tabId === 'overview') url.searchParams.delete('tab');
+			else url.searchParams.set('tab', tabId);
+			window.history.replaceState(window.history.state, '', url.pathname + url.search);
+		}
+	}
+
+	async function switchToTeamManager() {
+		if (switchingRole) return;
+		switchingRole = true;
+		try {
+			await api.post('/auth/role', { role: 'team_manager' });
+			await refreshUser();
+			success('已切换为队伍管理员');
+			goto('/dashboard');
+		} catch (e: any) {
+			error(e?.message || '切换身份失败，请前往账户设置切换');
+		} finally {
+			switchingRole = false;
+		}
+	}
 	let bracketData = $state<any>(null);
 	let standings = $state<any[]>([]);
 	let loadingBracket = $state(false);
@@ -628,7 +659,7 @@ import { ArrowRight, ChartLine, Share2, Swords, Trophy } from 'lucide-svelte';
 				<button
 					role="tab"
 					aria-selected={activeTab === tab.id}
-					onclick={() => activeTab = tab.id}
+					onclick={() => selectTab(tab.id)}
 					class={cn(
 						'flex-1 px-2 md:px-6 py-3 min-h-[44px] text-sm font-bold border-b-2 transition-colors duration-150 press text-center whitespace-nowrap',
 						activeTab === tab.id
@@ -696,7 +727,7 @@ import { ArrowRight, ChartLine, Share2, Swords, Trophy } from 'lucide-svelte';
 				{/each}
 			</div>
 
-			<div class="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-8">
+			<div class="grid grid-cols-1 {myEntryTeams.length > 0 ? 'lg:grid-cols-2' : ''} gap-4 mb-8">
 				{#if regOpen}
 					<div class="border border-black bg-white">
 					<div class="relative overflow-hidden flex items-center justify-between px-4 py-3 bg-black text-white">
@@ -748,7 +779,13 @@ import { ArrowRight, ChartLine, Share2, Swords, Trophy } from 'lucide-svelte';
 							{#if myTeams.length === 0}
 								<div class="flex items-center justify-between gap-3 flex-wrap">
 									<p class="text-sm text-neutral-500 font-bold">你还没有自己的队伍，报名需先创建队伍。</p>
-									<a href="/teams/new" class="text-sm font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150">去创建队伍 →</a>
+									{#if user?.role === 'team_manager' || user?.role === 'admin'}
+										<a href="/dashboard" class="text-sm font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150">前往我的后台创建队伍 →</a>
+									{:else}
+										<button type="button" onclick={switchToTeamManager} disabled={switchingRole} class="text-sm font-black border border-black px-3 py-1.5 bg-black text-white hover:bg-accent hover:border-accent disabled:opacity-50 transition-colors duration-150">
+											{switchingRole ? '切换中...' : '切换为队伍管理员并去建队 →'}
+										</button>
+									{/if}
 								</div>
 							{:else}
 								<div class="flex items-center gap-3 flex-wrap">
@@ -882,10 +919,10 @@ import { ArrowRight, ChartLine, Share2, Swords, Trophy } from 'lucide-svelte';
 							class="border-r border-b border-black bg-white px-3 py-2 text-sm flex items-center gap-2 animate-enter lift hover:bg-neutral-50 transition-colors duration-150"
 							style="animation-delay:{Math.min(i * 30, 300)}ms">
 							<span class="text-neutral-500 font-bold tabular-nums">#{team.seed ?? i + 1}</span>
-							{#if team.logo_url ?? team.logoUrl}
-								<img src={team.logo_url ?? team.logoUrl} alt={team.name} class="w-5 h-5 object-contain" />
+							{#if (team.logo_url ?? team.logoUrl) && !failedTeamLogos[team.id]}
+								<img src={team.logo_url ?? team.logoUrl} alt={team.name} onerror={() => (failedTeamLogos = { ...failedTeamLogos, [team.id]: true })} class="w-5 h-5 object-contain shrink-0" />
 							{:else if team.logo_emoji ?? team.logoEmoji}
-								<span class="text-lg" aria-hidden="true">{team.logo_emoji ?? team.logoEmoji}</span>
+								<span class="text-lg shrink-0" aria-hidden="true">{team.logo_emoji ?? team.logoEmoji}</span>
 							{/if}
 							<span class="font-bold truncate">{team.name}</span>
 						</a>

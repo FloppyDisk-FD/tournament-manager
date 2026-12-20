@@ -175,6 +175,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>队伍库 — 管理后台 — Tournix</title>
+</svelte:head>
+
 <div>
 	<PageHeader title="队伍库管理">
 		<Button onclick={() => (showCreate = !showCreate)} en="New Team">

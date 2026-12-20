@@ -60,6 +60,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>用户管理 — 管理后台 — Tournix</title>
+</svelte:head>
+
 <div class="animate-enter">
 	<PanelHeader title="用户管理" watermark="Users" meta={`${total} 位用户`} />
 

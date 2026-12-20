@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { ChevronDown } from 'lucide-svelte';
 	import { api } from '$lib/api/client';
 	import { goto } from '$app/navigation';
 	import Button from '$lib/components/Button.svelte';
@@ -23,6 +24,7 @@
 	let entryFee = $state(0);
 	let loading = $state(false);
 	let selectedTemplate = $state<string | null>(null);
+	let advancedOpen = $state(false);
 
 	const formats = [
 		{ value: 'single_elim', label: '单败淘汰' },
@@ -44,6 +46,10 @@
 	}
 
 	async function createTournament() {
+		if (!name.trim()) {
+			error('请输入赛事名称');
+			return;
+		}
 		loading = true;
 		try {
 			const tournament = await api.post<any>('/tournaments', {
@@ -132,31 +138,46 @@
 				class="border border-black" />
 			<label for="thirdPlace" class="text-sm font-bold">启用三四名决赛</label>
 		</div>
-		<div>
-			<label for="description" class="block text-sm font-bold text-black mb-1">描述</label>
-			<textarea id="description" bind:value={description} rows="3"
-				class="w-full border border-black font-sans px-3 py-2 text-sm bg-white focus:outline-none focus:border-accent"></textarea>
-		</div>
-		<div>
-			<Label for="coverImage">Banner 图片 URL（可选）</Label>
-			<Input id="coverImage" type="url" bind:value={coverImage} placeholder="https://..." />
-			{#if coverImage}
-				<div class="mt-2 border border-black overflow-hidden">
-					<img src={coverImage} alt="banner preview" class="w-full h-32 object-cover" />
+		<div class="border border-black bg-white">
+			<button
+				type="button"
+				onclick={() => (advancedOpen = !advancedOpen)}
+				aria-expanded={advancedOpen}
+				class="w-full flex items-center justify-between px-4 py-3 text-sm font-black text-black hover:bg-neutral-50 transition-colors duration-150"
+			>
+				<span>更多设置（描述、封面、报名费、直播链接）</span>
+				<ChevronDown size={16} class="shrink-0 transition-transform duration-150 {advancedOpen ? 'rotate-180' : ''}" aria-hidden="true" />
+			</button>
+			{#if advancedOpen}
+				<div class="p-4 pt-3 border-t border-black space-y-4">
+					<div>
+						<label for="description" class="block text-sm font-bold text-black mb-1">描述</label>
+						<textarea id="description" bind:value={description} rows="3"
+							class="w-full border border-black font-sans px-3 py-2 text-sm bg-white focus:outline-none focus:border-accent"></textarea>
+					</div>
+					<div>
+						<Label for="coverImage">Banner 图片 URL（可选）</Label>
+						<Input id="coverImage" type="url" bind:value={coverImage} placeholder="https://..." />
+						{#if coverImage}
+							<div class="mt-2 border border-black overflow-hidden">
+								<img src={coverImage} alt="banner preview" class="w-full h-32 object-cover" />
+							</div>
+						{/if}
+					</div>
+					<div>
+						<Label for="entryFee">报名费（元，0 = 免费）</Label>
+						<Input id="entryFee" type="number" bind:value={entryFee} min="0" />
+						<p class="text-xs text-neutral-500 mt-1 font-bold">报名时生成支付订单，支付成功后才可审核通过</p>
+					</div>
+					<div>
+						<Label for="liveUrl">直播地址（可选）</Label>
+						<Input id="liveUrl" type="url" bind:value={liveUrl} placeholder="https://live.bilibili.com/... 或 YouTube/Twitch 链接" />
+						<p class="text-xs text-neutral-500 mt-1 font-bold">支持 YouTube / Twitch 页内嵌入；B 站等受限平台将显示为外链按钮</p>
+					</div>
 				</div>
 			{/if}
 		</div>
-		<div>
-			<Label for="entryFee">报名费（元，0 = 免费）</Label>
-			<Input id="entryFee" type="number" bind:value={entryFee} min="0" />
-			<p class="text-xs text-neutral-500 mt-1 font-bold">报名时生成支付订单，支付成功后才可审核通过</p>
-		</div>
-		<div>
-			<Label for="liveUrl">直播地址（可选）</Label>
-			<Input id="liveUrl" type="url" bind:value={liveUrl} placeholder="https://live.bilibili.com/... 或 YouTube/Twitch 链接" />
-			<p class="text-xs text-neutral-500 mt-1 font-bold">支持 YouTube / Twitch 页内嵌入；B 站等受限平台将显示为外链按钮</p>
-		</div>
-		<Button onclick={createTournament} disabled={loading || !name} en="Create Tournament" class="px-6">
+		<Button onclick={createTournament} disabled={loading || !name.trim()} en="Create Tournament" class="px-6">
 			{loading ? '创建中...' : '创建赛事 →'}
 		</Button>
 	</div>

@@ -26,6 +26,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>赛事管理 — 管理后台 — Tournix</title>
+</svelte:head>
+
 <div class="animate-enter">
 	<div class="flex items-center justify-between mb-6 flex-wrap gap-3">
 		<div class="flex items-baseline gap-3">

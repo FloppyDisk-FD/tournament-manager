@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { User, Monitor, KeyRound, Bell, Trash2, Upload } from 'lucide-svelte';
 	import { api } from '$lib/api/client';
-	import { getUser, initAuth, isAuthReady } from '$lib/stores/auth.svelte';
+	import { getUser, initAuth, isAuthReady, refreshUser } from '$lib/stores/auth.svelte';
 	import { getNeonAuth } from '$lib/neon-auth';
 	import Button from '$lib/components/Button.svelte';
 	import Input from '$lib/components/Input.svelte';
@@ -15,7 +15,30 @@
 	let profile = $state<any>(null);
 	let loaded = $state(false);
 	let saving = $state(false);
+	let switchingRole = $state(false);
 	const handle = $derived(profile?.username ?? getUser()?.username ?? '');
+	const currentRole = $derived(profile?.role ?? getUser()?.role ?? 'user');
+	const roleOptions: { value: 'user' | 'team_manager' | 'tournament_manager'; label: string; desc: string }[] = [
+		{ value: 'user', label: '普通用户', desc: '浏览赛事、参与竞猜与报名' },
+		{ value: 'team_manager', label: '队伍管理员', desc: '创建并管理自己的队伍与队员' },
+		{ value: 'tournament_manager', label: '赛事管理者', desc: '创建并管理自己的赛事与赛程' },
+	];
+
+	async function switchRole(nextRole: 'user' | 'team_manager' | 'tournament_manager') {
+		if (switchingRole || currentRole === 'admin' || currentRole === nextRole) return;
+		switchingRole = true;
+		try {
+			const updated = await api.post<any>('/auth/role', { role: nextRole });
+			profile = { ...(profile ?? {}), ...updated };
+			await refreshUser();
+			const label = roleOptions.find((r) => r.value === nextRole)?.label ?? nextRole;
+			success(`身份已切换为「${label}」`);
+		} catch (e: any) {
+			error(e?.message || '切换身份失败');
+		} finally {
+			switchingRole = false;
+		}
+	}
 
 	let avatarUrl = $state('');
 	let displayName = $state('');
@@ -346,6 +369,35 @@
 							{saving ? '保存中...' : '保存资料'}
 						</Button>
 					</div>
+				</div>
+			</div>
+
+			<!-- 我的身份 -->
+			<div class="border border-black bg-white mt-6">
+				<PanelHeader title="我的身份" watermark="Role" />
+				<div class="p-4">
+					{#if currentRole === 'admin'}
+						<div class="flex items-center justify-between gap-3 flex-wrap">
+							<span class="px-2.5 py-1 text-xs font-black bg-black text-white">系统管理员 (Admin)</span>
+							<p class="text-xs font-bold text-neutral-500">系统管理员权限由 Neon Auth / 平台管理员统一管理</p>
+						</div>
+					{:else}
+						<p class="text-xs font-bold text-neutral-500 mb-3">根据需要随时切换身份，立即解锁建队或办赛权限。</p>
+						<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+							{#each roleOptions as opt}
+								<button
+									type="button"
+									disabled={switchingRole}
+									aria-pressed={currentRole === opt.value}
+									onclick={() => switchRole(opt.value)}
+									class="border border-black p-3 text-left transition-colors duration-150 disabled:opacity-60 {currentRole === opt.value ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-50'}"
+								>
+									<div class="text-sm font-black">{opt.label}</div>
+									<div class="text-[11px] font-bold mt-1 leading-snug {currentRole === opt.value ? 'text-white/70' : 'text-neutral-500'}">{opt.desc}</div>
+								</button>
+							{/each}
+						</div>
+					{/if}
 				</div>
 			</div>
 		{:else if activeTab === 'security'}

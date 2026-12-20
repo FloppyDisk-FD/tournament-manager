@@ -203,6 +203,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>{t.name} — 队伍管理 — Tournix</title>
+</svelte:head>
+
 <div>
 	<BackLink href="/admin/tournaments/{t.id}">← 返回赛事</BackLink>
 	<PageHeader title="队伍管理" subtitle={t.name}>
