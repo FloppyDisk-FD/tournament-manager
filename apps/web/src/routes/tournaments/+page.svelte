@@ -6,7 +6,7 @@
 	import Input from '$lib/components/Input.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import { FORMAT_MAP } from '$lib/constants/tournament';
-	import { Search, ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-svelte';
+	import { Search, ArrowRight, ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-svelte';
 	import TournamentCard from '$lib/components/TournamentCard.svelte';
 	import HeroHeader from '$lib/components/HeroHeader.svelte';
 	import type { PageData } from './$types';
@@ -148,23 +148,32 @@
 			<label class="block">
 				<span class="block text-xs font-black uppercase tracking-widest text-neutral-400 mb-1">状态</span>
 				<span class="sr-only">按状态</span>
-				<select value={searchStatus} onchange={(e: Event) => applyFilter('status', (e.target as HTMLSelectElement).value)} class="block w-auto min-w-[120px] border border-black font-sans font-medium tracking-normal normal-case text-black px-3 py-1.5 text-sm bg-white whitespace-nowrap focus:outline-none focus:border-accent">
-					{#each STATUS_OPTIONS as o}<option value={o.value}>{o.label}</option>{/each}
-				</select>
+				<div class="relative">
+					<select value={searchStatus} onchange={(e: Event) => applyFilter('status', (e.target as HTMLSelectElement).value)} class="appearance-none block w-auto min-w-[120px] h-9 border border-black font-sans font-medium tracking-normal normal-case text-black pl-3 pr-8 text-sm leading-none bg-white whitespace-nowrap focus:outline-none focus:border-accent">
+						{#each STATUS_OPTIONS as o}<option value={o.value}>{o.label}</option>{/each}
+					</select>
+					<ChevronDown size={14} class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-black" aria-hidden="true" />
+				</div>
 			</label>
 			<label class="block">
 				<span class="block text-xs font-black uppercase tracking-widest text-neutral-400 mb-1">赛制</span>
 				<span class="sr-only">按赛制</span>
-				<select value={searchFormat} onchange={(e: Event) => applyFilter('format', (e.target as HTMLSelectElement).value)} class="block w-auto min-w-[120px] border border-black font-sans font-medium tracking-normal normal-case text-black px-3 py-1.5 text-sm bg-white whitespace-nowrap focus:outline-none focus:border-accent">
-					{#each FORMAT_OPTIONS as o}<option value={o.value}>{o.label}</option>{/each}
-				</select>
+				<div class="relative">
+					<select value={searchFormat} onchange={(e: Event) => applyFilter('format', (e.target as HTMLSelectElement).value)} class="appearance-none block w-auto min-w-[120px] h-9 border border-black font-sans font-medium tracking-normal normal-case text-black pl-3 pr-8 text-sm leading-none bg-white whitespace-nowrap focus:outline-none focus:border-accent">
+						{#each FORMAT_OPTIONS as o}<option value={o.value}>{o.label}</option>{/each}
+					</select>
+					<ChevronDown size={14} class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-black" aria-hidden="true" />
+				</div>
 			</label>
 			<label class="block">
 				<span class="block text-xs font-black uppercase tracking-widest text-neutral-400 mb-1">费用</span>
 				<span class="sr-only">按费用</span>
-				<select value={searchFee} onchange={(e: Event) => applyFilter('fee', (e.target as HTMLSelectElement).value)} class="block w-auto min-w-[120px] border border-black font-sans font-medium tracking-normal normal-case text-black px-3 py-1.5 text-sm bg-white whitespace-nowrap focus:outline-none focus:border-accent">
-					{#each FEE_OPTIONS as o}<option value={o.value}>{o.label}</option>{/each}
-				</select>
+				<div class="relative">
+					<select value={searchFee} onchange={(e: Event) => applyFilter('fee', (e.target as HTMLSelectElement).value)} class="appearance-none block w-auto min-w-[120px] h-9 border border-black font-sans font-medium tracking-normal normal-case text-black pl-3 pr-8 text-sm leading-none bg-white whitespace-nowrap focus:outline-none focus:border-accent">
+						{#each FEE_OPTIONS as o}<option value={o.value}>{o.label}</option>{/each}
+					</select>
+					<ChevronDown size={14} class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-black" aria-hidden="true" />
+				</div>
 			</label>
 			<a href="/tournaments/archived" class="text-xs font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150 inline-flex items-center gap-1">已结束赛事 <ArrowRight size={11} class="shrink-0" aria-hidden="true" /></a>
 			{#if (searchQ || searchStatus || searchFormat || searchFee)}
