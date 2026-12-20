@@ -239,6 +239,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>{data.tournament.name} — 赛程图 — Tournix</title>
+</svelte:head>
+
 <div class="min-h-screen bg-neutral-100 font-sans">
 	<div
 		class="sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b-2 border-black px-4 md:px-6 py-3 flex items-center justify-between"
@@ -301,12 +305,14 @@
 		{@const t2Win = !!(winner && m.team2 && winner.id === m.team2.id)}
 		{@const decided = t1Win || t2Win}
 		{@const isHoverTarget =
-			hoveredTeam?.id === m.team1?.id ||
-			hoveredTeam?.id === m.team2?.id ||
-			hoverLoadingId === m.team1?.id ||
-			hoverLoadingId === m.team2?.id}
+			(!!m.team1?.id && (hoveredTeam?.id === m.team1.id || hoverLoadingId === m.team1.id)) ||
+			(!!m.team2?.id && (hoveredTeam?.id === m.team2.id || hoverLoadingId === m.team2.id))}
 		{@const hoverSeed =
-			hoveredTeam?.id === m.team1?.id ? m.team1?.seed : hoveredTeam?.id === m.team2?.id ? m.team2?.seed : null}
+			hoveredTeam?.id && hoveredTeam.id === m.team1?.id
+				? m.team1?.seed
+				: hoveredTeam?.id && hoveredTeam.id === m.team2?.id
+					? m.team2?.seed
+					: null}
 		<div
 			class="match-card relative bg-white border border-black rounded-none font-sans {isFinal
 				? 'border-2 min-w-[240px]'

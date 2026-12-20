@@ -84,7 +84,7 @@
 		<div class="p-3 flex flex-col flex-1">
 			<div class="font-black text-base tracking-tight truncate">{t.name}</div>
 			<div class="flex items-center gap-2 mt-1 text-xs text-neutral-500 font-bold">
-				<span class="truncate">{t.game ?? '综合'}</span>
+				<span class="truncate">{t.game || '综合'}</span>
 				{#if formatLabel}
 					<span class="shrink-0">· {formatLabel}</span>
 				{/if}

@@ -262,11 +262,17 @@
 	}
 </script>
 
+<svelte:head>
+	<title>账户设置 — Tournix</title>
+</svelte:head>
+
 <div class="max-w-3xl mx-auto px-4 md:px-8 py-8 md:py-12 animate-enter">
 	<div class="flex items-baseline justify-between mb-8 flex-wrap gap-2">
 		<div>
 			<h1 class="font-black text-2xl md:text-4xl tracking-tight text-black">账户设置</h1>
-			<p class="text-sm text-neutral-600 mt-1">@{profile?.username ?? getUser()?.username ?? ''}</p>
+			{#if profile?.username ?? getUser()?.username}
+				<p class="text-sm text-neutral-600 mt-1">@{profile?.username ?? getUser()?.username}</p>
+			{/if}
 		</div>
 		<span class="text-xs font-bold uppercase tracking-widest text-neutral-500">Account</span>
 	</div>

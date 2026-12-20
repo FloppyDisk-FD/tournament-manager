@@ -147,19 +147,19 @@
 		<div class="flex flex-wrap gap-2 items-center">
 			<label class="text-xs font-black uppercase tracking-widest text-neutral-400">状态
 				<span class="sr-only">按状态</span>
-				<select value={searchStatus} onchange={(e: Event) => applyFilter('status', (e.target as HTMLSelectElement).value)} class="block border border-black font-sans px-2 py-1.5 text-sm bg-white focus:outline-none mt-1">
+				<select value={searchStatus} onchange={(e: Event) => applyFilter('status', (e.target as HTMLSelectElement).value)} class="block min-w-[112px] border border-black font-sans px-2 py-1.5 text-sm bg-white focus:outline-none mt-1">
 					{#each STATUS_OPTIONS as o}<option value={o.value}>{o.label}</option>{/each}
 				</select>
 			</label>
 			<label class="text-xs font-black uppercase tracking-widest text-neutral-400">赛制
 				<span class="sr-only">按赛制</span>
-				<select value={searchFormat} onchange={(e: Event) => applyFilter('format', (e.target as HTMLSelectElement).value)} class="block border border-black font-sans px-2 py-1.5 text-sm bg-white focus:outline-none mt-1">
+				<select value={searchFormat} onchange={(e: Event) => applyFilter('format', (e.target as HTMLSelectElement).value)} class="block min-w-[112px] border border-black font-sans px-2 py-1.5 text-sm bg-white focus:outline-none mt-1">
 					{#each FORMAT_OPTIONS as o}<option value={o.value}>{o.label}</option>{/each}
 				</select>
 			</label>
 			<label class="text-xs font-black uppercase tracking-widest text-neutral-400">费用
 				<span class="sr-only">按费用</span>
-				<select value={searchFee} onchange={(e: Event) => applyFilter('fee', (e.target as HTMLSelectElement).value)} class="block border border-black font-sans px-2 py-1.5 text-sm bg-white focus:outline-none mt-1">
+				<select value={searchFee} onchange={(e: Event) => applyFilter('fee', (e.target as HTMLSelectElement).value)} class="block min-w-[112px] border border-black font-sans px-2 py-1.5 text-sm bg-white focus:outline-none mt-1">
 					{#each FEE_OPTIONS as o}<option value={o.value}>{o.label}</option>{/each}
 				</select>
 			</label>

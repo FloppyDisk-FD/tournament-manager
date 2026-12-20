@@ -83,18 +83,22 @@ export async function getAuthToken(): Promise<string | null> {
 	if (Date.now() < noSessionUntil) return null;
 	try {
 		const auth = getNeonAuth();
+		// 先检查会话：未登录时不要直接调 token()，避免匿名访问产生 401 噪音
+		const session = await auth.getSession();
+		if (!session?.data?.user) {
+			noSessionUntil = Date.now() + 5_000;
+			return null;
+		}
+		const fromSession = pickToken(session.data);
+		if (fromSession) {
+			noSessionUntil = 0;
+			return fromSession;
+		}
 		const res = await auth.token();
 		const fromToken = pickToken(res?.data);
 		if (fromToken) {
 			noSessionUntil = 0;
 			return fromToken;
-		}
-		// 会话缓存命中时 token() 可能直接返回 getSession 数据；再取一次会话确认
-		const session = await auth.getSession();
-		const fromSession = pickToken(session?.data);
-		if (fromSession) {
-			noSessionUntil = 0;
-			return fromSession;
 		}
 		noSessionUntil = Date.now() + 5_000;
 		return null;

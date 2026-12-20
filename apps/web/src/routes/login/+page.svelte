@@ -95,6 +95,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>登录 / 注册 — Tournix</title>
+</svelte:head>
+
 <div class="min-h-screen flex items-center justify-center px-4 md:px-8">
 	<div class="w-full max-w-md">
 		<div class="relative border-2 border-black bg-white p-6 md:p-8">

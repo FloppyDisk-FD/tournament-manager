@@ -116,6 +116,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>我的后台 — Tournix</title>
+</svelte:head>
+
 <div class="max-w-5xl mx-auto px-4 md:px-8 py-8 md:py-12 animate-enter">
 	<div class="flex items-baseline justify-between mb-8 flex-wrap gap-2">
 		<div>

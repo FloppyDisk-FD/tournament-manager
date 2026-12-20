@@ -28,25 +28,28 @@ type Vars = { user: AuthUser | null; db: Db };
  * 从环境读取 Neon Auth 配置（进程环境；Workers 下由 index.ts fetch 入口注入）。
  * 缺失/格式非法时按未登录处理（不抛错，避免把配置错误暴露给客户端）。
  */
-function neonAuthEnv(): { baseUrl: string; jwksUrl: string } | null {
-  const baseUrl = process.env.NEON_AUTH_BASE_URL?.trim();
+function neonAuthEnv(): { baseUrl: string; origin: string; jwksUrl: string } | null {
+  const baseUrl = process.env.NEON_AUTH_BASE_URL?.trim().replace(/\/+$/, '');
   const jwksUrl = process.env.NEON_AUTH_JWKS_URL?.trim();
   if (!baseUrl || !jwksUrl) return null;
   try {
-    // eslint-disable-next-line no-new
-    new URL(baseUrl);
+    const parsedBase = new URL(baseUrl);
     // eslint-disable-next-line no-new
     new URL(jwksUrl);
+    return { baseUrl, origin: parsedBase.origin, jwksUrl };
   } catch {
     return null;
   }
-  return { baseUrl, jwksUrl };
 }
 
+let cachedJwksUrl = '';
 let jwksPromise: RemoteJWKSet | null = null;
 function getJwks(jwksUrl: string): RemoteJWKSet | null {
   // createRemoteJWKSet 依赖 global fetch，仅运行时调用（本地/Workers 均有）
-  if (!jwksPromise) jwksPromise = createRemoteJWKSet(new URL(jwksUrl));
+  if (!jwksPromise || cachedJwksUrl !== jwksUrl) {
+    cachedJwksUrl = jwksUrl;
+    jwksPromise = createRemoteJWKSet(new URL(jwksUrl));
+  }
   return jwksPromise;
 }
 
@@ -130,7 +133,7 @@ export const authMiddleware = async (c: Context<{ Variables: Vars }>, next: Next
 
   try {
     const { payload } = await jwtVerify(token, jwks, {
-      issuer: cfg.baseUrl,
+      issuer: [cfg.origin, cfg.baseUrl],
       algorithms: ['EdDSA'],
     });
     const user = await findOrCreateUser(c.get('db'), payload as NeonJwtPayload);

@@ -131,17 +131,17 @@
 	<div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
 		<!-- 左侧：品牌 + 搜索 -->
 		<div>
-			<div class="animate-enter" style="animation-delay:50ms">
+			<div>
 				<span class="inline-block text-xs font-bold uppercase tracking-widest text-neutral-500 mb-4">Tournix</span>
 			</div>
-			<h1 class="font-black text-4xl md:text-6xl leading-tight tracking-tight text-black mb-4 animate-enter" style="animation-delay:100ms">
+			<h1 class="font-black text-4xl md:text-6xl leading-tight tracking-tight text-black mb-4">
 				电竞赛事<br />管理平台
 			</h1>
-			<p class="text-sm md:text-base text-neutral-600 max-w-xl mb-6 md:mb-8 animate-enter" style="animation-delay:150ms">
+			<p class="text-sm md:text-base text-neutral-600 max-w-xl mb-6 md:mb-8">
 				创建和管理你的电竞赛事。支持单败淘汰、双败淘汰、循环联赛、瑞士轮四种赛制。
 			</p>
 
-			<div class="flex flex-wrap gap-3 animate-enter" style="animation-delay:250ms">
+			<div class="flex flex-wrap gap-3">
 				<a
 					href="#tournaments"
 					class="inline-flex items-center justify-center gap-2 text-sm md:text-base font-black border-2 border-black px-4 md:px-6 py-3 bg-black text-white hover:bg-accent hover:border-accent transition-colors duration-150"
@@ -167,8 +167,7 @@
 
 		<!-- 右侧：封面滚动图 -->
 		<div
-			class="relative border-2 border-black bg-white animate-enter"
-			style="animation-delay:200ms"
+			class="relative border-2 border-black bg-white"
 			role="group"
 			aria-roledescription="轮播"
 			aria-label="赛事封面轮播"

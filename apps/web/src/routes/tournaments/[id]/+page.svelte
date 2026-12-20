@@ -57,22 +57,33 @@ import { ArrowRight, ChartLine, Trophy } from 'lucide-svelte';
 
 	const user = $derived(getUser());
 
-	async function loadTimeline() {
-		if (loadingTimeline && timelineMatches.length > 0) return;
-		loadingTimeline = true;
+	async function loadPredictionData() {
+		if (!user) {
+			predictionStats = {};
+			leaderboard = null;
+			return;
+		}
 		try {
-			const [m, p] = await Promise.all([
-				api.get<any[]>(`/tournaments/${data.tournament.id}/matches`),
-				api.get<any>(`/tournaments/${data.tournament.id}/predictions`).catch(() => ({}))
-			]);
-			timelineMatches = Array.isArray(m) ? m : [];
+			const p = await api.get<any>(`/tournaments/${data.tournament.id}/predictions`).catch(() => ({}));
 			predictionStats = p ?? {};
-			// 排行榜需要登录，未登录时为 null（展示引导）
 			api.get<any>(`/tournaments/${data.tournament.id}/predictions/leaderboard`).then((lb) => {
 				leaderboard = lb;
 			}).catch(() => {
 				leaderboard = null;
 			});
+		} catch {
+			predictionStats = {};
+			leaderboard = null;
+		}
+	}
+
+	async function loadTimeline() {
+		if (loadingTimeline && timelineMatches.length > 0) return;
+		loadingTimeline = true;
+		try {
+			const m = await api.get<any[]>(`/tournaments/${data.tournament.id}/matches`);
+			timelineMatches = Array.isArray(m) ? m : [];
+			await loadPredictionData();
 		} catch (e) {
 			console.error(e);
 		} finally {
@@ -82,22 +93,21 @@ import { ArrowRight, ChartLine, Trophy } from 'lucide-svelte';
 
 	let pollTimer: ReturnType<typeof setInterval> | undefined;
 	$effect(() => {
+		const loggedIn = !!user;
 		if (activeTab === 'timeline') {
-			if (timelineMatches.length === 0 && !loadingTimeline) loadTimeline();
+			if (timelineMatches.length === 0 && !loadingTimeline) {
+				loadTimeline();
+			} else if (loggedIn) {
+				loadPredictionData();
+			}
 			pollTimer = setInterval(async () => {
 				// 实时比分：仅刷新比分/状态，避免覆盖正在进行的预测交互
 				try {
-					const [m, p] = await Promise.all([
-						api.get<any[]>(`/tournaments/${data.tournament.id}/matches`),
-						api.get<any>(`/tournaments/${data.tournament.id}/predictions`).catch(() => ({}))
-					]);
+					const m = await api.get<any[]>(`/tournaments/${data.tournament.id}/matches`);
 					timelineMatches = Array.isArray(m) ? m : [];
-					predictionStats = p ?? {};
-					api.get<any>(`/tournaments/${data.tournament.id}/predictions/leaderboard`).then((lb) => {
-						leaderboard = lb;
-					}).catch(() => {
-						leaderboard = null;
-					});
+					if (user) {
+						await loadPredictionData();
+					}
 				} catch (e) {
 					console.error(e);
 				}
