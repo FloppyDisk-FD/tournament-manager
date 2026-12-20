@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { api } from '$lib/api/client';
-	import { ArrowRight, ClipboardList, Copy, Radio } from 'lucide-svelte';
+	import { ArrowRight, ClipboardList, Copy, Flag, Radio, RotateCcw } from 'lucide-svelte';
 	import Button from '$lib/components/Button.svelte';
 	import BackLink from '$lib/components/BackLink.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
@@ -20,14 +20,14 @@
 	let submitting = $state<string | null>(null);
 	let statusFilter = $state<'all' | 'pending' | 'completed'>('all');
 
-	const pendingCount = $derived(matches.filter((m: any) => m.status !== 'completed').length);
-	const completedCount = $derived(matches.filter((m: any) => m.status === 'completed').length);
+	const pendingCount = $derived(matches.filter((m: any) => m.status !== 'completed' && m.status !== 'walkthrough').length);
+	const completedCount = $derived(matches.filter((m: any) => m.status === 'completed' || m.status === 'walkthrough').length);
 	const filteredMatches = $derived(
 		statusFilter === 'all'
 			? matches
 			: statusFilter === 'completed'
-				? matches.filter((m: any) => m.status === 'completed')
-				: matches.filter((m: any) => m.status !== 'completed')
+				? matches.filter((m: any) => m.status === 'completed' || m.status === 'walkthrough')
+				: matches.filter((m: any) => m.status !== 'completed' && m.status !== 'walkthrough')
 	);
 
 	const draftScoreSummary = $derived.by(() => {
@@ -90,14 +90,51 @@
 		matches.every(m => m.status === 'completed')
 	);
 
-	// 判断哪一方是胜者（基于比分）
+	// 判断哪一方是胜者（基于比分或判负记录）
 	function winnerSide(match: any): 0 | 1 | 2 | null {
-		if (match.status !== 'completed') return null;
+		if (match.status !== 'completed' && match.status !== 'walkthrough') return null;
+		const wid = match.winnerId ?? match.winner_id;
+		const t1 = teamId(match, 1);
+		const t2 = teamId(match, 2);
+		if (wid && wid === t1) return 1;
+		if (wid && wid === t2) return 2;
 		const s1 = match.team1Score ?? match.team1_score ?? 0;
 		const s2 = match.team2Score ?? match.team2_score ?? 0;
 		if (s1 > s2) return 1;
 		if (s2 > s1) return 2;
 		return null;
+	}
+
+	async function forfeitMatch(match: any, winnerId: string, winnerName: string) {
+		if (!confirm(`确定判「${winnerName}」直接获胜（对方弃权/判负）？`)) return;
+		submitting = match.id;
+		try {
+			await api.post(`/matches/${match.id}/forfeit`, { winner_id: winnerId });
+			matches = await api.get<any[]>(`/tournaments/${data.tournament.id}/matches`).then(r => Array.isArray(r) ? r : []);
+			editingMatch = null;
+			justCompleted = match.id;
+			success('已判负并更新赛程');
+			setTimeout(() => { justCompleted = null; }, 800);
+		} catch (e: any) {
+			error(e?.message || '判负操作失败');
+		} finally {
+			submitting = null;
+		}
+	}
+
+	async function resetMatch(match: any) {
+		if (!confirm('确定撤销本场比分？下游尚未开打的晋级槽位也将同步退回。')) return;
+		submitting = match.id;
+		try {
+			await api.post(`/matches/${match.id}/reset`);
+			matches = await api.get<any[]>(`/tournaments/${data.tournament.id}/matches`).then(r => Array.isArray(r) ? r : []);
+			editingMatch = null;
+			success('比分已撤销，可重新录入');
+		} catch (e: any) {
+			error(e?.message || '撤销失败');
+		} finally {
+			submitting = null;
+		}
 	}
 
 	/** 兼容扁平字段与嵌套对象（API 返回 team1_id / team1.name） */
@@ -311,8 +348,21 @@
 										OBS
 									</button>
 								{/if}
-								{#if match.status === 'completed'}
-									<span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400">已结束</span>
+								{#if match.status === 'completed' || match.status === 'walkthrough'}
+									<span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+										{match.status === 'walkthrough' ? '判负/轮空' : '已结束'}
+									</span>
+									{#if t.status !== 'cancelled'}
+										<button
+											type="button"
+											onclick={() => resetMatch(match)}
+											disabled={submitting === match.id}
+											class="px-2.5 py-1 text-xs font-bold text-accent border border-accent hover:bg-accent hover:text-white disabled:opacity-50 inline-flex items-center gap-1 transition-colors duration-150"
+										>
+											<RotateCcw size={11} class="shrink-0" aria-hidden="true" />
+											撤销 / 重录
+										</button>
+									{/if}
 								{:else if editingMatch === match.id}
 									<button onclick={() => editingMatch = null} class="text-sm font-bold text-neutral-500 border-b border-neutral-500 hover:text-black hover:border-black transition-colors duration-150">
 										← 取消
@@ -373,11 +423,49 @@
 											当前总比分：
 											<span class="text-black">{match.team1?.name ?? match.team1Name ?? '队伍1'} {draftScoreSummary.home} : {draftScoreSummary.away} {match.team2?.name ?? match.team2Name ?? '队伍2'}</span>
 										</div>
-										<Button onclick={() => submitScore(match)} disabled={submitting === match.id} en="Submit">
-											<ArrowRight size={14} class="shrink-0" aria-hidden="true" />
-											{submitting === match.id ? '提交中...' : '提交比分'}
-										</Button>
+										<div class="flex items-center gap-2 flex-wrap">
+											{#if match.status === 'in_progress'}
+												<button
+													type="button"
+													onclick={() => resetMatch(match)}
+													disabled={submitting === match.id}
+													class="px-3 py-2 text-xs font-bold text-neutral-600 border border-black/30 hover:border-black hover:text-black inline-flex items-center gap-1 transition-colors duration-150"
+												>
+													<RotateCcw size={12} aria-hidden="true" />
+													清空比分
+												</button>
+											{/if}
+											<Button onclick={() => submitScore(match)} disabled={submitting === match.id} en="Submit">
+												<ArrowRight size={14} class="shrink-0" aria-hidden="true" />
+												{submitting === match.id ? '提交中...' : '提交比分'}
+											</Button>
+										</div>
 									</div>
+									<!-- 快速判负（弃权 W/O） -->
+									{#if teamId(match, 1) && teamId(match, 2)}
+										{@const t1Id = teamId(match, 1)!}
+										{@const t2Id = teamId(match, 2)!}
+										{@const t1Name = match.team1?.name ?? match.team1Name ?? '队伍1'}
+										{@const t2Name = match.team2?.name ?? match.team2Name ?? '队伍2'}
+										<div class="pt-3 border-t border-black/10 flex flex-wrap items-center gap-2">
+											<span class="inline-flex items-center gap-1 text-[11px] font-black text-neutral-500 mr-1">
+												<Flag size={12} class="text-accent shrink-0" aria-hidden="true" />
+												快速判负 (W/O)
+											</span>
+											<button
+												type="button"
+												onclick={() => forfeitMatch(match, t1Id, t1Name)}
+												disabled={submitting === match.id}
+												class="px-2.5 py-1 text-xs font-bold border border-accent text-accent hover:bg-accent hover:text-white disabled:opacity-50 transition-colors duration-150"
+											>判 {t1Name} 胜</button>
+											<button
+												type="button"
+												onclick={() => forfeitMatch(match, t2Id, t2Name)}
+												disabled={submitting === match.id}
+												class="px-2.5 py-1 text-xs font-bold border border-accent text-accent hover:bg-accent hover:text-white disabled:opacity-50 transition-colors duration-150"
+											>判 {t2Name} 胜</button>
+										</div>
+									{/if}
 								</div>
 							{/if}
 						</div>

@@ -21,6 +21,10 @@ interface NeonTokenResult {
 }
 export interface NeonAuthClient extends VanillaBetterAuthClient {
 	token(): Promise<NeonTokenResult>;
+	emailOtp: {
+		sendVerificationOtp(input: { email: string; type: 'sign-in' | 'email-verification' | 'forget-password' | 'change-email' }): Promise<{ data: unknown; error: unknown }>;
+		resetPassword(input: { email: string; otp: string; password: string }): Promise<{ data: unknown; error: unknown }>;
+	};
 }
 
 let cached: NeonAuthClient | null = null;

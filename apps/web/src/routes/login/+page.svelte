@@ -20,6 +20,12 @@
 	let error = $state('');
 	let loading = $state(false);
 	let isRegister = $state(false);
+	let isForgot = $state(false);
+	let resetStep = $state<'email' | 'code'>('email');
+	let resetOtp = $state('');
+	let resendCooldown = $state(0);
+	let resetTimer: ReturnType<typeof setInterval> | undefined;
+	let resetMessage = $state('');
 	let registered = $state(false);
 	let showPassword = $state(false);
 
@@ -122,14 +128,116 @@
 		}
 	}
 
+	function startCooldown() {
+		clearInterval(resetTimer);
+		resendCooldown = 60;
+		resetTimer = setInterval(() => {
+			if (resendCooldown <= 1) {
+				resendCooldown = 0;
+				clearInterval(resetTimer);
+			} else {
+				resendCooldown -= 1;
+			}
+		}, 1000);
+	}
+
 	function setMode(register: boolean) {
+		isForgot = false;
 		if (isRegister === register) return;
 		isRegister = register;
 		error = '';
 		registered = false;
+		resetMessage = '';
 		password = '';
 		showPassword = false;
 	}
+
+	function openForgot() {
+		isForgot = true;
+		isRegister = false;
+		resetStep = 'email';
+		resetOtp = '';
+		error = '';
+		registered = false;
+		resetMessage = '';
+		password = '';
+		showPassword = false;
+	}
+
+	function backToLogin() {
+		isForgot = false;
+		isRegister = false;
+		error = '';
+		password = '';
+		showPassword = false;
+	}
+
+	async function sendResetOtp() {
+		error = '';
+		resetMessage = '';
+		const addr = email.trim();
+		if (!addr || !addr.includes('@')) {
+			error = '请输入有效的注册邮箱';
+			return;
+		}
+		loading = true;
+		try {
+			const auth = getNeonAuth();
+			const res = await auth.emailOtp.sendVerificationOtp({ email: addr, type: 'forget-password' });
+			if (res?.error) {
+				error = '验证码发送失败，请确认邮箱格式并稍后重试';
+				return;
+			}
+			resetStep = 'code';
+			resetMessage = '如果该邮箱已注册，6 位验证码已发送，请查收邮件（含垃圾箱）';
+			startCooldown();
+		} catch {
+			error = '验证码发送失败，请稍后重试';
+		} finally {
+			loading = false;
+		}
+	}
+
+	async function confirmResetPassword() {
+		error = '';
+		resetMessage = '';
+		const addr = email.trim();
+		const code = resetOtp.trim();
+		if (!addr || !code) {
+			error = '请输入邮箱和验证码';
+			return;
+		}
+		if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+			error = '新密码至少 8 位，且需包含字母和数字';
+			return;
+		}
+		loading = true;
+		try {
+			const auth = getNeonAuth();
+			const res = await auth.emailOtp.resetPassword({ email: addr, otp: code, password });
+			if (res?.error) {
+				error = '验证码错误或已过期，请核对后重试';
+				return;
+			}
+			clearInterval(resetTimer);
+			resendCooldown = 0;
+			isForgot = false;
+			isRegister = false;
+			resetStep = 'email';
+			resetOtp = '';
+			password = '';
+			showPassword = false;
+			resetMessage = '密码已重置，请使用新密码登录';
+		} catch {
+			error = '密码重置失败，请稍后重试';
+		} finally {
+			loading = false;
+		}
+	}
+
+	$effect(() => {
+		return () => clearInterval(resetTimer);
+	});
 
 	function toggleMode() {
 		setMode(!isRegister);
@@ -147,42 +255,124 @@
 			<span class="pointer-events-none absolute top-0 right-0 w-2 h-2 bg-accent" aria-hidden="true"></span>
 			<span class="pointer-events-none absolute -bottom-3 right-2 text-5xl leading-none font-black uppercase tracking-widest whitespace-nowrap select-none text-black/10"
 				style="-webkit-mask-image: linear-gradient(to right, transparent, black); mask-image: linear-gradient(to right, transparent, black)"
-				aria-hidden="true">{isRegister ? 'Join' : 'Login'}</span>
+				aria-hidden="true">{isForgot ? 'Reset' : isRegister ? 'Join' : 'Login'}</span>
 
 			<h1 class="font-black text-2xl md:text-3xl tracking-tight text-black mb-1 flex items-center gap-2">
 				<span class="inline-block w-1.5 h-1.5 bg-accent shrink-0" aria-hidden="true"></span>
-				{isRegister ? '创建账号' : '欢迎回来'}
+				{isForgot ? '重置密码' : isRegister ? '创建账号' : '欢迎回来'}
 			</h1>
-			<p class="text-sm text-neutral-600 mb-5">Tournix — 参赛报名与赛事管理</p>
+			<p class="text-sm text-neutral-600 mb-5">
+				{isForgot ? '通过注册邮箱验证码重置登录密码' : 'Tournix — 参赛报名与赛事管理'}
+			</p>
 
-			<div class="grid grid-cols-2 border-2 border-black mb-5" role="tablist" aria-label="登录或注册">
-				<button
-					type="button"
-					role="tab"
-					aria-selected={!isRegister}
-					onclick={() => setMode(false)}
-					class="py-2 text-sm font-black transition-colors duration-150 {!isRegister ? 'bg-black text-white' : 'bg-white text-neutral-600 hover:text-black hover:bg-neutral-50'}"
-				>
-					登录
-				</button>
-				<button
-					type="button"
-					role="tab"
-					aria-selected={isRegister}
-					onclick={() => setMode(true)}
-					class="py-2 text-sm font-black border-l-2 border-black transition-colors duration-150 {isRegister ? 'bg-black text-white' : 'bg-white text-neutral-600 hover:text-black hover:bg-neutral-50'}"
-				>
-					注册
-				</button>
-			</div>
+			{#if !isForgot}
+				<div class="grid grid-cols-2 border-2 border-black mb-5" role="tablist" aria-label="登录或注册">
+					<button
+						type="button"
+						role="tab"
+						aria-selected={!isRegister}
+						onclick={() => setMode(false)}
+						class="py-2 text-sm font-black transition-colors duration-150 {!isRegister ? 'bg-black text-white' : 'bg-white text-neutral-600 hover:text-black hover:bg-neutral-50'}"
+					>
+						登录
+					</button>
+					<button
+						type="button"
+						role="tab"
+						aria-selected={isRegister}
+						onclick={() => setMode(true)}
+						class="py-2 text-sm font-black border-l-2 border-black transition-colors duration-150 {isRegister ? 'bg-black text-white' : 'bg-white text-neutral-600 hover:text-black hover:bg-neutral-50'}"
+					>
+						注册
+					</button>
+				</div>
+			{/if}
 
 			{#if error}
 				<div role="alert" aria-live="assertive" class="border border-accent bg-accent/10 text-accent text-sm p-3 mb-4 font-bold">{error}</div>
+			{/if}
+			{#if resetMessage}
+				<div role="status" aria-live="polite" class="border border-black bg-neutral-100 text-black text-sm p-3 mb-4 font-bold">{resetMessage}</div>
 			{/if}
 			{#if registered}
 				<div role="status" aria-live="polite" class="border border-black bg-black text-white text-sm p-3 mb-4 font-bold">注册成功，正在登录…</div>
 			{/if}
 
+			{#if isForgot}
+				{#if resetStep === 'email'}
+					<form onsubmit={(e) => { e.preventDefault(); sendResetOtp(); }} class="space-y-4" novalidate>
+						<div>
+							<Label for="reset-email">注册邮箱</Label>
+							<Input id="reset-email" name="email" type="email" bind:value={email} autocomplete="email" placeholder="请输入注册时使用的邮箱" class="md:px-4 md:py-3" />
+						</div>
+						<Button type="submit" disabled={loading} en="Send Code" class="w-full md:px-6 md:py-3">
+							{loading ? '发送中...' : '发送验证码 →'}
+						</Button>
+					</form>
+				{:else}
+					<form onsubmit={(e) => { e.preventDefault(); confirmResetPassword(); }} class="space-y-4" novalidate>
+						<div class="text-xs font-bold text-neutral-500">
+							目标邮箱：<span class="text-black">{email}</span>
+						</div>
+						<div>
+							<Label for="reset-otp">6 位验证码</Label>
+							<Input id="reset-otp" name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" bind:value={resetOtp} placeholder="请输入邮件中的验证码" class="md:px-4 md:py-3 tracking-widest tabular-nums" />
+						</div>
+						<div>
+							<Label for="reset-password">新密码</Label>
+							<div class="relative">
+								<Input id="reset-password" name="password" type={showPassword ? 'text' : 'password'} bind:value={password}
+									autocomplete="new-password"
+									placeholder="至少 8 位，含字母和数字" class="md:px-4 md:py-3 pr-11" />
+								<button
+									type="button"
+									onclick={() => (showPassword = !showPassword)}
+									aria-label={showPassword ? '隐藏密码' : '显示密码'}
+									class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 inline-flex items-center justify-center text-neutral-500 hover:text-black transition-colors duration-150"
+								>
+									{#if showPassword}
+										<EyeOff size={16} class="shrink-0" aria-hidden="true" />
+									{:else}
+										<Eye size={16} class="shrink-0" aria-hidden="true" />
+									{/if}
+								</button>
+							</div>
+							<ul class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs font-bold" aria-live="polite">
+								<li class="inline-flex items-center gap-1 transition-colors duration-150 {pwLen ? 'text-black' : 'text-neutral-400'}">
+									<Check size={12} class="shrink-0 {pwLen ? 'text-accent' : 'text-neutral-300'}" aria-hidden="true" />
+									至少 8 位
+								</li>
+								<li class="inline-flex items-center gap-1 transition-colors duration-150 {pwLetter ? 'text-black' : 'text-neutral-400'}">
+									<Check size={12} class="shrink-0 {pwLetter ? 'text-accent' : 'text-neutral-300'}" aria-hidden="true" />
+									包含字母
+								</li>
+								<li class="inline-flex items-center gap-1 transition-colors duration-150 {pwDigit ? 'text-black' : 'text-neutral-400'}">
+									<Check size={12} class="shrink-0 {pwDigit ? 'text-accent' : 'text-neutral-300'}" aria-hidden="true" />
+									包含数字
+								</li>
+							</ul>
+						</div>
+						<Button type="submit" disabled={loading} en="Reset" class="w-full md:px-6 md:py-3">
+							{loading ? '重置中...' : '确认重置密码 →'}
+						</Button>
+						<div class="flex items-center justify-between text-xs font-bold pt-1">
+							<button type="button" onclick={() => { resetStep = 'email'; error = ''; }} class="text-neutral-500 hover:text-black">更换邮箱</button>
+							<button
+								type="button"
+								onclick={sendResetOtp}
+								disabled={loading || resendCooldown > 0}
+								class="text-black border-b border-black hover:text-accent hover:border-accent disabled:text-neutral-400 disabled:border-neutral-300 disabled:cursor-not-allowed transition-colors duration-150"
+							>
+								{resendCooldown > 0 ? `重新发送 (${resendCooldown}s)` : '重新发送验证码'}
+							</button>
+						</div>
+					</form>
+				{/if}
+
+				<div class="mt-6 pt-4 border-t border-black/20 text-center text-sm">
+					<button type="button" onclick={backToLogin} class="font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150">← 返回登录</button>
+				</div>
+			{:else}
 			<form onsubmit={(e) => { e.preventDefault(); submit(); }} class="space-y-4" novalidate>
 				{#if isRegister}
 					<div>
@@ -211,7 +401,12 @@
 					<Input id="email" name="email" type="email" bind:value={email} autocomplete="email" class="md:px-4 md:py-3" />
 				</div>
 				<div>
-					<Label for="password">密码</Label>
+					<div class="flex items-center justify-between mb-1">
+						<Label for="password" class="mb-0">密码</Label>
+						{#if !isRegister}
+							<button type="button" onclick={openForgot} class="text-xs font-bold text-neutral-500 hover:text-accent transition-colors duration-150">忘记密码？</button>
+						{/if}
+					</div>
 					<div class="relative">
 						<Input id="password" name="password" type={showPassword ? 'text' : 'password'} bind:value={password}
 							autocomplete={isRegister ? 'new-password' : 'current-password'}
@@ -260,6 +455,7 @@
 					<button type="button" onclick={toggleMode} class="font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150">去注册 →</button>
 				{/if}
 			</div>
+			{/if}
 		</div>
 	</div>
 </div>

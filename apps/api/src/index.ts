@@ -98,7 +98,7 @@ app.onError((err, c) => {
     return c.json({ error: { code: err.code, message: err.message } });
   }
   c.status(500);
-  return c.json({ error: { code: 'INTERNAL_ERROR', message: err?.message ?? 'Internal server error' } });
+  return c.json({ error: { code: 'INTERNAL_ERROR', message: '服务器内部错误，请稍后重试' } });
 });
 
 // 404 处理

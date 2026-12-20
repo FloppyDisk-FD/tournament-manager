@@ -25,6 +25,36 @@ async function checkTournamentComplete(db: Tx, tournamentId: string) {
   }
 }
 
+/** 推进胜者（及双败败者）到下游比赛的空槽位，避免重复占位 */
+async function advanceMatchTeams(
+  tx: Tx,
+  locked: typeof matches.$inferSelect,
+  winnerId: string | null,
+  loserId: string | null,
+) {
+  if (locked.nextMatchId && winnerId) {
+    const [nextMatch] = await tx.select().from(matches).where(eq(matches.id, locked.nextMatchId)).limit(1);
+    if (nextMatch && nextMatch.team1Id !== winnerId && nextMatch.team2Id !== winnerId) {
+      if (!nextMatch.team1Id) {
+        await tx.update(matches).set({ team1Id: winnerId }).where(eq(matches.id, nextMatch.id));
+      } else if (!nextMatch.team2Id) {
+        await tx.update(matches).set({ team2Id: winnerId }).where(eq(matches.id, nextMatch.id));
+      }
+    }
+  }
+
+  if (locked.nextLosersMatchId && loserId) {
+    const [losersMatch] = await tx.select().from(matches).where(eq(matches.id, locked.nextLosersMatchId)).limit(1);
+    if (losersMatch && losersMatch.team1Id !== loserId && losersMatch.team2Id !== loserId) {
+      if (!losersMatch.team1Id) {
+        await tx.update(matches).set({ team1Id: loserId }).where(eq(matches.id, losersMatch.id));
+      } else if (!losersMatch.team2Id) {
+        await tx.update(matches).set({ team2Id: loserId }).where(eq(matches.id, losersMatch.id));
+      }
+    }
+  }
+}
+
 export const matchRoutes = new Hono<{ Variables: { user: any | null; db: Db } }>();
 matchRoutes.use('*', authMiddleware);
 
@@ -118,29 +148,7 @@ matchRoutes.put('/:id/score', async (c) => {
       updates.loserId = loserId;
       updates.status = 'completed';
 
-      // 推进胜者到下一轮
-      if (locked.nextMatchId) {
-        const [nextMatch] = await tx.select().from(matches).where(eq(matches.id, locked.nextMatchId)).limit(1);
-        if (nextMatch) {
-          if (!nextMatch.team1Id) {
-            await tx.update(matches).set({ team1Id: winnerId }).where(eq(matches.id, nextMatch.id));
-          } else if (!nextMatch.team2Id) {
-            await tx.update(matches).set({ team2Id: winnerId }).where(eq(matches.id, nextMatch.id));
-          }
-        }
-      }
-
-      // 双败：败者降入败者组
-      if (locked.nextLosersMatchId) {
-        const [losersMatch] = await tx.select().from(matches).where(eq(matches.id, locked.nextLosersMatchId)).limit(1);
-        if (losersMatch) {
-          if (!losersMatch.team1Id) {
-            await tx.update(matches).set({ team1Id: loserId }).where(eq(matches.id, losersMatch.id));
-          } else if (!losersMatch.team2Id) {
-            await tx.update(matches).set({ team2Id: loserId }).where(eq(matches.id, losersMatch.id));
-          }
-        }
-      }
+      await advanceMatchTeams(tx, locked, winnerId, loserId);
 
       // 更新积分榜（M5：仅循环赛/瑞士轮有积分榜，避免单败/双败数据污染）
       if (tournament.format === 'round_robin' || tournament.format === 'swiss') {
@@ -169,4 +177,126 @@ matchRoutes.put('/:id/schedule', async (c) => {
   const data = await c.req.json() as { scheduled_at: string };
   await c.get('db').update(matches).set({ scheduledAt: new Date(data.scheduled_at) }).where(eq(matches.id, id));
   return c.json({ message: '比赛时间已设置' });
+});
+
+// 一键判负 / 弃权（W/O）：指定胜方，自动按 BO 所需胜场计分并推进下游
+matchRoutes.post('/:id/forfeit', async (c) => {
+  const id = c.req.param('id');
+  const body = await c.req.json().catch(() => ({})) as { winner_id?: string };
+  const winnerId = body.winner_id;
+
+  await c.get('db').transaction(async (tx) => {
+    const [locked] = await tx.select().from(matches).where(eq(matches.id, id)).for('update').limit(1);
+    if (!locked) throw new AppError('NOT_FOUND', '比赛不存在', 404);
+    if (locked.status === 'completed' || locked.status === 'walkthrough') {
+      throw new AppError('MATCH_COMPLETED', '比赛已结束，如需调整请先撤销', 400);
+    }
+
+    const [stage] = await tx.select().from(stages).where(eq(stages.id, locked.stageId)).limit(1);
+    if (!stage) throw new AppError('NOT_FOUND', '阶段不存在', 404);
+    const [tournament] = await tx.select().from(tournaments).where(eq(tournaments.id, stage.tournamentId)).limit(1);
+    if (!tournament) throw new AppError('NOT_FOUND', '赛事不存在', 404);
+    if (tournament.status === 'cancelled' || tournament.status === 'completed') {
+      throw new AppError('TOURNAMENT_CLOSED', '赛事已关闭，无法判负', 400);
+    }
+
+    if (!locked.team1Id || !locked.team2Id) {
+      throw new AppError('INVALID_WINNER', '对阵双方未就绪，无法判负', 400);
+    }
+    if (!winnerId || (winnerId !== locked.team1Id && winnerId !== locked.team2Id)) {
+      throw new AppError('INVALID_WINNER', '胜方必须是本场比赛的参赛队伍之一', 400);
+    }
+
+    const loserId = winnerId === locked.team1Id ? locked.team2Id : locked.team1Id;
+    const winsNeeded = Math.ceil(tournament.boCount / 2);
+
+    await tx.update(matches).set({
+      team1Score: winnerId === locked.team1Id ? winsNeeded : 0,
+      team2Score: winnerId === locked.team2Id ? winsNeeded : 0,
+      winnerId,
+      loserId,
+      status: 'walkthrough',
+    }).where(eq(matches.id, id));
+
+    await advanceMatchTeams(tx, locked, winnerId, loserId);
+
+    if (tournament.format === 'round_robin' || tournament.format === 'swiss') {
+      await updateStandings(tx as unknown as Db, tournament.id, locked.stageId);
+    }
+
+    await checkTournamentComplete(tx, tournament.id);
+  });
+
+  return c.json({ message: '已判负并晋级胜方', winner_id: winnerId });
+});
+
+// 撤销 / 重置比分：清零本场赛果并安全回退尚未开打的下游晋级槽位
+matchRoutes.post('/:id/reset', async (c) => {
+  const id = c.req.param('id');
+
+  await c.get('db').transaction(async (tx) => {
+    const [locked] = await tx.select().from(matches).where(eq(matches.id, id)).for('update').limit(1);
+    if (!locked) throw new AppError('NOT_FOUND', '比赛不存在', 404);
+    if (locked.status === 'pending' && locked.team1Score === 0 && locked.team2Score === 0 && !locked.winnerId) {
+      throw new AppError('NOTHING_TO_RESET', '本场比赛尚未录入比分，无需撤销', 400);
+    }
+
+    const [stage] = await tx.select().from(stages).where(eq(stages.id, locked.stageId)).limit(1);
+    if (!stage) throw new AppError('NOT_FOUND', '阶段不存在', 404);
+    const [tournament] = await tx.select().from(tournaments).where(eq(tournaments.id, stage.tournamentId)).limit(1);
+    if (!tournament) throw new AppError('NOT_FOUND', '赛事不存在', 404);
+    if (tournament.status === 'cancelled') {
+      throw new AppError('TOURNAMENT_CLOSED', '赛事已取消，无法撤销比分', 400);
+    }
+
+    // 下游安全校验：若下一轮或败者组下游已开打/结束，先拒绝回滚避免破坏赛程
+    if (locked.nextMatchId && locked.winnerId) {
+      const [nextMatch] = await tx.select().from(matches).where(eq(matches.id, locked.nextMatchId)).for('update').limit(1);
+      if (nextMatch) {
+        if (nextMatch.status !== 'pending') {
+          throw new AppError('DOWNSTREAM_DECIDED', '下一轮比赛已开打或已结束，请先撤销下一轮比赛', 409);
+        }
+        const patch: Partial<typeof matches.$inferInsert> = {};
+        if (nextMatch.team1Id === locked.winnerId) patch.team1Id = null;
+        if (nextMatch.team2Id === locked.winnerId) patch.team2Id = null;
+        if (Object.keys(patch).length > 0) {
+          await tx.update(matches).set(patch).where(eq(matches.id, nextMatch.id));
+        }
+      }
+    }
+
+    if (locked.nextLosersMatchId && locked.loserId) {
+      const [losersMatch] = await tx.select().from(matches).where(eq(matches.id, locked.nextLosersMatchId)).for('update').limit(1);
+      if (losersMatch) {
+        if (losersMatch.status !== 'pending') {
+          throw new AppError('DOWNSTREAM_DECIDED', '败者组下游比赛已开打或已结束，请先撤销下游比赛', 409);
+        }
+        const patch: Partial<typeof matches.$inferInsert> = {};
+        if (losersMatch.team1Id === locked.loserId) patch.team1Id = null;
+        if (losersMatch.team2Id === locked.loserId) patch.team2Id = null;
+        if (Object.keys(patch).length > 0) {
+          await tx.update(matches).set(patch).where(eq(matches.id, losersMatch.id));
+        }
+      }
+    }
+
+    await tx.delete(games).where(eq(games.matchId, id));
+    await tx.update(matches).set({
+      status: 'pending',
+      team1Score: 0,
+      team2Score: 0,
+      winnerId: null,
+      loserId: null,
+    }).where(eq(matches.id, id));
+
+    if (tournament.status === 'completed') {
+      await tx.update(tournaments).set({ status: 'ongoing' }).where(eq(tournaments.id, tournament.id));
+    }
+
+    if (tournament.format === 'round_robin' || tournament.format === 'swiss') {
+      await updateStandings(tx as unknown as Db, tournament.id, locked.stageId);
+    }
+  });
+
+  return c.json({ message: '比分已撤销，可重新录入' });
 });
