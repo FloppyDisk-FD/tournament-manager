@@ -1,5 +1,7 @@
 import { Hono } from 'hono';
 import { eq } from 'drizzle-orm';
+import { z } from 'zod';
+import { zValidator } from '@hono/zod-validator';
 import type { Db } from '../db';
 import { users, teams, teamPlayers, tournamentTeams, registrations, payments, tournaments, stages } from '../db/schema';
 import { AppError } from '../middleware/error';
@@ -31,6 +33,37 @@ auth.get('/me', async (c) => {
     throw new AppError('NOT_FOUND', '用户不存在', 404);
   }
   return c.json(dbUser);
+});
+
+const selfRoleSchema = z.object({
+  role: z.enum(['user', 'team_manager', 'tournament_manager']),
+  display_name: z.string().trim().min(1).max(50).optional(),
+});
+
+// 注册后自助选择身份（仅允许 user / team_manager / tournament_manager，严禁提权为 admin，且不降级已有 admin）
+auth.post('/role', zValidator('json', selfRoleSchema), async (c) => {
+  const user = c.get('user')!;
+  const body = c.req.valid('json');
+  const patch: { role?: 'user' | 'team_manager' | 'tournament_manager'; displayName?: string } = {};
+  if (user.role !== 'admin') {
+    patch.role = body.role;
+  }
+  if (body.display_name) {
+    patch.displayName = body.display_name;
+  }
+  if (Object.keys(patch).length > 0) {
+    await c.get('db').update(users).set(patch).where(eq(users.id, user.id));
+  }
+  const [updated] = await c.get('db').select({
+    id: users.id,
+    username: users.username,
+    role: users.role,
+    displayName: users.displayName,
+  }).from(users).where(eq(users.id, user.id)).limit(1);
+  if (!updated) {
+    throw new AppError('NOT_FOUND', '用户不存在', 404);
+  }
+  return c.json(updated);
 });
 
 // 更新个人资料（登录用户）

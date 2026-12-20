@@ -78,6 +78,11 @@ function pickToken(value: unknown): string | null {
  */
 let noSessionUntil = 0;
 
+/** 注册/登录后清除无会话负缓存，确保立刻可换取最新 JWT */
+export function resetAuthTokenCache(): void {
+	noSessionUntil = 0;
+}
+
 export async function getAuthToken(): Promise<string | null> {
 	if (!browser) return null;
 	if (Date.now() < noSessionUntil) return null;

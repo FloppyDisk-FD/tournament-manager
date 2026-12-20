@@ -159,7 +159,8 @@
 			<div class="relative flex-1 min-w-0">
 				<input
 					id="discover-q"
-					type="search"
+					type="text"
+					inputmode="search"
 					bind:value={qInput}
 					oninput={onSearchInput}
 					onkeydown={(e: KeyboardEvent) => e.key === 'Enter' && applySearch()}

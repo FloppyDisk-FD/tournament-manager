@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Eye, EyeOff, Check } from 'lucide-svelte';
-	import { getNeonAuth } from '$lib/neon-auth';
+	import { getAuthToken, getNeonAuth, resetAuthTokenCache } from '$lib/neon-auth';
 	import { page } from '$app/state';
 	import Button from '$lib/components/Button.svelte';
 	import Input from '$lib/components/Input.svelte';
@@ -12,14 +12,22 @@
 	 * - 注册：signUp.email({ email, password, name })，成功后自动读回当前用户
 	 * 不打印密码/token/cookie/URL，也不展示原始错误对象。
 	 */
+	type RegisterRole = 'user' | 'team_manager' | 'tournament_manager';
 	let name = $state('');
 	let email = $state('');
 	let password = $state('');
+	let regRole = $state<RegisterRole>('user');
 	let error = $state('');
 	let loading = $state(false);
 	let isRegister = $state(false);
 	let registered = $state(false);
 	let showPassword = $state(false);
+
+	const roleOptions: { value: RegisterRole; label: string; desc: string }[] = [
+		{ value: 'user', label: '普通用户', desc: '浏览赛事与报名参赛' },
+		{ value: 'team_manager', label: '队伍管理员', desc: '创建并管理自己的队伍与队员' },
+		{ value: 'tournament_manager', label: '赛事管理者', desc: '创建并管理自己的赛事与赛程' },
+	];
 
 	const pwLen = $derived(password.length >= 8);
 	const pwLetter = $derived(/[A-Za-z]/.test(password));
@@ -81,7 +89,28 @@
 				error = isRegister ? '注册失败，请重试' : '登录失败，请重试';
 				return;
 			}
-			if (isRegister) registered = true;
+			if (isRegister) {
+				// 注册成功后立即同步所选身份与昵称到本地 users 表（后端严禁提权为 admin）
+				resetAuthTokenCache();
+				const token = await getAuthToken();
+				if (!token) {
+					error = '账号已创建，但获取登录令牌失败，请重新登录';
+					return;
+				}
+				const roleRes = await fetch('/api/v1/auth/role', {
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json',
+						Authorization: `Bearer ${token}`,
+					},
+					body: JSON.stringify({ role: regRole, display_name: name.trim() }),
+				});
+				if (!roleRes.ok) {
+					error = '账号已创建，但设置身份失败，请登录后重试';
+					return;
+				}
+				registered = true;
+			}
 			// 整页跳转：新会话下重建全部内存状态（登录态/通知/权限），并读取本地映射用户
 			setTimeout(() => {
 				window.location.href = safeRedirect();
@@ -156,6 +185,22 @@
 
 			<form onsubmit={(e) => { e.preventDefault(); submit(); }} class="space-y-4" novalidate>
 				{#if isRegister}
+					<div>
+						<Label>选择身份</Label>
+						<div class="space-y-2">
+							{#each roleOptions as opt}
+								<label
+									class="flex items-start gap-3 border border-black px-3 py-2.5 cursor-pointer transition-colors duration-150 {regRole === opt.value ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-50'}"
+								>
+									<input type="radio" name="role" value={opt.value} bind:group={regRole} class="mt-0.5 accent-accent" />
+									<div class="min-w-0">
+										<div class="text-sm font-bold leading-snug">{opt.label}</div>
+										<div class="text-xs leading-snug {regRole === opt.value ? 'text-white/70' : 'text-neutral-500'}">{opt.desc}</div>
+									</div>
+								</label>
+							{/each}
+						</div>
+					</div>
 					<div>
 						<Label for="name">昵称</Label>
 						<Input id="name" name="name" type="text" bind:value={name} autocomplete="nickname" class="md:px-4 md:py-3" />

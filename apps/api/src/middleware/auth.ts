@@ -1,5 +1,5 @@
 import type { Context, Next } from 'hono';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { createRemoteJWKSet, jwtVerify, type RemoteJWKSet } from 'jose';
 import { AppError } from './error';
 import type { Db } from '../db';
@@ -56,10 +56,35 @@ function getJwks(jwksUrl: string): RemoteJWKSet | null {
 interface NeonJwtPayload {
   sub?: string;
   email?: string;
+  name?: string | null;
+  role?: string | null;
+  banned?: boolean | null;
 }
 
 /** 首次登录时映射本地用户：按 email（存入 username 列）查找；不存在则创建默认 user 角色 */
 const UNAUTHENTICABLE_PASSWORD = 'neon-auth-managed:';
+
+/** 读取 Neon Managed Auth 的 neon_auth."user" 表（用于同步在 Neon 后台授予的 admin 角色与封禁态） */
+async function readNeonAuthUser(db: Db, email: string): Promise<{ role: string | null; banned: boolean } | null> {
+  try {
+    const res = await db.execute(
+      sql`SELECT role, banned FROM neon_auth."user" WHERE lower(email) = ${email} LIMIT 1`,
+    );
+    const rows = (Array.isArray(res) ? res : (res as { rows?: unknown[] })?.rows ?? []) as Array<{
+      role?: string | null;
+      banned?: boolean | null;
+    }>;
+    const row = rows[0];
+    if (!row) return null;
+    return {
+      role: typeof row.role === 'string' ? row.role : null,
+      banned: row.banned === true,
+    };
+  } catch {
+    // 本地开发库可能没有 neon_auth schema，静默降级为仅看 JWT 声明
+    return null;
+  }
+}
 
 /** username 列长度 50，email 超出时截断 + 确定性短哈希保证唯一且可复现 */
 function shortHash(s: string): string {
@@ -78,22 +103,32 @@ async function findOrCreateUser(db: Db, payload: NeonJwtPayload): Promise<AuthUs
   if (!email) return null;
   const username = usernameFromEmail(email);
 
+  const neonUser = await readNeonAuthUser(db, email);
+  if (payload.banned === true || neonUser?.banned === true) return null;
+  const isNeonAdmin = payload.role === 'admin' || neonUser?.role === 'admin';
+
   const [existing] = await db.select({ id: users.id, role: users.role, banned: users.banned })
     .from(users)
     .where(eq(users.username, username))
     .limit(1);
   if (existing) {
     if (existing.banned) return null;
+    if (isNeonAdmin && existing.role !== 'admin') {
+      await db.update(users).set({ role: 'admin' }).where(eq(users.id, existing.id));
+      return { id: existing.id, role: 'admin' };
+    }
     return { id: existing.id, role: existing.role };
   }
 
-  // 首次登录：创建默认 user 角色（password_hash 用不可登录占位，绝不保存/校验 Neon 密码）
+  // 首次登录：若 Neon Auth 已授予 admin 则同步为 admin，否则默认 user（password_hash 用不可登录占位）
+  const initialRole = isNeonAdmin ? 'admin' : 'user';
+  const displayName = payload.name?.trim().slice(0, 50) || email.split('@')[0]?.slice(0, 50) || null;
   try {
     const [created] = await db.insert(users).values({
       username,
       passwordHash: UNAUTHENTICABLE_PASSWORD,
-      role: 'user',
-      displayName: payload.email?.split('@')[0]?.slice(0, 50) ?? null,
+      role: initialRole,
+      displayName,
     }).returning({ id: users.id, role: users.role, banned: users.banned });
     if (created.banned) return null;
     return { id: created.id, role: created.role };
@@ -103,8 +138,12 @@ async function findOrCreateUser(db: Db, payload: NeonJwtPayload): Promise<AuthUs
       .from(users)
       .where(eq(users.username, username))
       .limit(1);
-    if (row && !row.banned) return { id: row.id, role: row.role };
-    return null;
+    if (!row || row.banned) return null;
+    if (isNeonAdmin && row.role !== 'admin') {
+      await db.update(users).set({ role: 'admin' }).where(eq(users.id, row.id));
+      return { id: row.id, role: 'admin' };
+    }
+    return { id: row.id, role: row.role };
   }
 }
 
