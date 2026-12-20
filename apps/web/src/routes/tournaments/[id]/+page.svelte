@@ -18,6 +18,7 @@
 	import { resolveLiveEmbed, type LiveEmbed } from '$lib/utils/live';
 	import { renderMarkdown } from '$lib/utils/markdown';
 	import SharePosterModal from '$lib/components/SharePosterModal.svelte';
+	import BracketCanvas from '$lib/components/BracketCanvas.svelte';
 import { ArrowRight, ChartLine, Share2, Swords, Trophy } from 'lucide-svelte';
 
 	let { data } = $props();
@@ -1117,34 +1118,7 @@ import { ArrowRight, ChartLine, Share2, Swords, Trophy } from 'lucide-svelte';
 					{/each}
 				</div>
 			{:else if bracketData?.stages?.length > 0}
-				<div class="overflow-x-auto">
-					{#each bracketData.stages as stage}
-						<div class="mb-8">
-							<h3 class="font-black text-lg md:text-xl tracking-tight mb-4">{stage.name}</h3>
-							<div class="flex gap-8">
-								{#each stage.rounds as round}
-									<div class="flex flex-col gap-2">
-										<div class="text-xs text-neutral-500 font-bold mb-1 uppercase tracking-wider">第 {round.round} 轮</div>
-										{#each round.matches as match}
-											{@const t1Win = match.status === 'completed' && match.team1_score > match.team2_score}
-											{@const t2Win = match.status === 'completed' && match.team2_score > match.team1_score}
-											<div class="border border-black bg-white min-w-[200px] text-sm overflow-hidden">
-												<div class="flex justify-between items-center px-3 py-1.5 {t1Win ? 'bg-black text-white' : ''}">
-													<span class="font-bold truncate">{match.team1?.name ?? 'TBD'}</span>
-													<span class="font-black tabular-nums ml-2">{match.team1_score ?? 0}</span>
-												</div>
-												<div class="flex justify-between items-center px-3 py-1.5 {t2Win ? 'bg-black text-white' : ''} border-t border-black/10">
-													<span class="font-bold truncate">{match.team2?.name ?? 'TBD'}</span>
-													<span class="font-black tabular-nums ml-2">{match.team2_score ?? 0}</span>
-												</div>
-											</div>
-										{/each}
-									</div>
-								{/each}
-							</div>
-						</div>
-					{/each}
-				</div>
+				<BracketCanvas tournament={t} stages={bracketData.stages} embedded={true} />
 			{:else}
 				<EmptyState title="暂无赛程数据" class="bg-neutral-50 py-12" />
 			{/if}
