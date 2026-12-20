@@ -6,7 +6,7 @@
 	import Input from '$lib/components/Input.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import { FORMAT_MAP } from '$lib/constants/tournament';
-	import { Search, ArrowRight, ChevronDown, ChevronLeft, ChevronRight, X } from 'lucide-svelte';
+	import { Search, ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-svelte';
 	import TournamentCard from '$lib/components/TournamentCard.svelte';
 	import HeroHeader from '$lib/components/HeroHeader.svelte';
 	import type { PageData } from './$types';
@@ -61,19 +61,19 @@
 	}
 
 	const STATUS_OPTIONS = [
-		{ value: '', label: '全部状态' },
+		{ value: '', label: '全部' },
 		{ value: 'draft', label: '报名中' },
 		{ value: 'ongoing', label: '进行中' },
 	];
 	const FORMAT_OPTIONS = [
-		{ value: '', label: '全部赛制' },
+		{ value: '', label: '全部' },
 		{ value: 'single_elim', label: '单败淘汰' },
 		{ value: 'double_elim', label: '双败淘汰' },
 		{ value: 'round_robin', label: '循环联赛' },
 		{ value: 'swiss', label: '瑞士轮' },
 	];
 	const FEE_OPTIONS = [
-		{ value: '', label: '全部费用' },
+		{ value: '', label: '全部' },
 		{ value: 'free', label: '免费' },
 		{ value: 'paid', label: '付费' },
 	];
@@ -144,41 +144,46 @@
 				搜索
 			</button>
 		</div>
-		<div class="flex flex-wrap gap-2 items-center">
-			<label class="block">
-				<span class="block text-xs font-black uppercase tracking-widest text-neutral-400 mb-1">状态</span>
-				<span class="sr-only">按状态</span>
-				<div class="relative">
-					<select value={searchStatus} onchange={(e: Event) => applyFilter('status', (e.target as HTMLSelectElement).value)} class="appearance-none block w-auto min-w-[120px] h-9 border border-black font-sans font-medium tracking-normal normal-case text-black pl-3 pr-8 text-sm leading-none bg-white whitespace-nowrap focus:outline-none focus:border-accent">
-						{#each STATUS_OPTIONS as o}<option value={o.value}>{o.label}</option>{/each}
-					</select>
-					<ChevronDown size={14} class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-black" aria-hidden="true" />
-				</div>
-			</label>
-			<label class="block">
-				<span class="block text-xs font-black uppercase tracking-widest text-neutral-400 mb-1">赛制</span>
-				<span class="sr-only">按赛制</span>
-				<div class="relative">
-					<select value={searchFormat} onchange={(e: Event) => applyFilter('format', (e.target as HTMLSelectElement).value)} class="appearance-none block w-auto min-w-[120px] h-9 border border-black font-sans font-medium tracking-normal normal-case text-black pl-3 pr-8 text-sm leading-none bg-white whitespace-nowrap focus:outline-none focus:border-accent">
-						{#each FORMAT_OPTIONS as o}<option value={o.value}>{o.label}</option>{/each}
-					</select>
-					<ChevronDown size={14} class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-black" aria-hidden="true" />
-				</div>
-			</label>
-			<label class="block">
-				<span class="block text-xs font-black uppercase tracking-widest text-neutral-400 mb-1">费用</span>
-				<span class="sr-only">按费用</span>
-				<div class="relative">
-					<select value={searchFee} onchange={(e: Event) => applyFilter('fee', (e.target as HTMLSelectElement).value)} class="appearance-none block w-auto min-w-[120px] h-9 border border-black font-sans font-medium tracking-normal normal-case text-black pl-3 pr-8 text-sm leading-none bg-white whitespace-nowrap focus:outline-none focus:border-accent">
-						{#each FEE_OPTIONS as o}<option value={o.value}>{o.label}</option>{/each}
-					</select>
-					<ChevronDown size={14} class="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-black" aria-hidden="true" />
-				</div>
-			</label>
-			<a href="/tournaments/archived" class="text-xs font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150 inline-flex items-center gap-1">已结束赛事 <ArrowRight size={11} class="shrink-0" aria-hidden="true" /></a>
-			{#if (searchQ || searchStatus || searchFormat || searchFee)}
-				<button type="button" onclick={clearFilters} class="text-xs font-bold text-accent border-b border-accent hover:opacity-70 transition-opacity duration-150">清除筛选</button>
-			{/if}
+		<div class="flex flex-wrap gap-x-5 gap-y-2.5 items-center">
+			<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="按状态筛选">
+				<span class="text-xs font-black uppercase tracking-widest text-neutral-400 mr-0.5">状态</span>
+				{#each STATUS_OPTIONS as o}
+					<button
+						type="button"
+						aria-pressed={searchStatus === o.value}
+						onclick={() => applyFilter('status', o.value)}
+						class="px-2.5 py-1 text-xs font-bold border transition-colors duration-150 whitespace-nowrap {searchStatus === o.value ? 'bg-black text-white border-black' : 'bg-white text-black border-black/25 hover:border-black hover:bg-neutral-100'}"
+					>{o.label}</button>
+				{/each}
+			</div>
+			<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="按赛制筛选">
+				<span class="text-xs font-black uppercase tracking-widest text-neutral-400 mr-0.5">赛制</span>
+				{#each FORMAT_OPTIONS as o}
+					<button
+						type="button"
+						aria-pressed={searchFormat === o.value}
+						onclick={() => applyFilter('format', o.value)}
+						class="px-2.5 py-1 text-xs font-bold border transition-colors duration-150 whitespace-nowrap {searchFormat === o.value ? 'bg-black text-white border-black' : 'bg-white text-black border-black/25 hover:border-black hover:bg-neutral-100'}"
+					>{o.label}</button>
+				{/each}
+			</div>
+			<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="按费用筛选">
+				<span class="text-xs font-black uppercase tracking-widest text-neutral-400 mr-0.5">费用</span>
+				{#each FEE_OPTIONS as o}
+					<button
+						type="button"
+						aria-pressed={searchFee === o.value}
+						onclick={() => applyFilter('fee', o.value)}
+						class="px-2.5 py-1 text-xs font-bold border transition-colors duration-150 whitespace-nowrap {searchFee === o.value ? 'bg-black text-white border-black' : 'bg-white text-black border-black/25 hover:border-black hover:bg-neutral-100'}"
+					>{o.label}</button>
+				{/each}
+			</div>
+			<div class="flex items-center gap-3 ml-auto">
+				<a href="/tournaments/archived" class="text-xs font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150 inline-flex items-center gap-1 whitespace-nowrap">已结束赛事 <ArrowRight size={11} class="shrink-0" aria-hidden="true" /></a>
+				{#if (searchQ || searchStatus || searchFormat || searchFee)}
+					<button type="button" onclick={clearFilters} class="text-xs font-bold text-accent border-b border-accent hover:opacity-70 transition-opacity duration-150 whitespace-nowrap">清除筛选</button>
+				{/if}
+			</div>
 		</div>
 	</div>
 
