@@ -19,7 +19,7 @@
 	import { renderMarkdown } from '$lib/utils/markdown';
 	import SharePosterModal from '$lib/components/SharePosterModal.svelte';
 	import BracketCanvas from '$lib/components/BracketCanvas.svelte';
-import { ArrowRight, ChartLine, Share2, Swords, Trophy } from 'lucide-svelte';
+import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'lucide-svelte';
 
 	let { data } = $props();
 
@@ -36,11 +36,13 @@ import { ArrowRight, ChartLine, Share2, Swords, Trophy } from 'lucide-svelte';
 	});
 	const showBanner = $derived(Boolean(bannerUrlValue) && !failedBanner);
 	const sponsorList = $derived(
-		(data.tournament?.sponsors ?? []).map((s: any) => ({
-			name: s?.name ?? '',
-			logoUrl: s?.logoUrl ?? s?.logo_url ?? '',
-			url: s?.url ?? '',
-		})) as { name: string; logoUrl: string; url: string }[]
+		(data.tournament?.sponsors ?? [])
+			.map((s: any) => ({
+				name: String(s?.name ?? '').trim(),
+				logoUrl: String(s?.logoUrl ?? s?.logo_url ?? '').trim(),
+				url: String(s?.url ?? '').trim(),
+			}))
+			.filter((s: { name: string }) => s.name.length > 0) as { name: string; logoUrl: string; url: string }[]
 	);
 	const bannerLink = $derived(sponsorList.find((s) => s.url)?.url ?? bannerUrlValue);
 	const rulesHtml = $derived(renderMarkdown(data.tournament?.rules ?? ''));
@@ -549,51 +551,6 @@ import { ArrowRight, ChartLine, Share2, Swords, Trophy } from 'lucide-svelte';
 		</div>
 	{/if}
 
-	{#if showBanner || sponsorList.length > 0}
-		<div class="grid grid-cols-1 gap-6 mb-6 {showBanner && sponsorList.length > 0 ? 'md:grid-cols-2' : ''}">
-			{#if showBanner}
-				<div class="border border-black overflow-hidden">
-					<a href={bannerLink} target="_blank" rel="noopener noreferrer" class="block h-full" aria-label="赛事广告横幅">
-						<img src={bannerUrlValue} alt="赛事广告" onerror={() => (failedBanner = true)} class="w-full h-full min-h-[120px] object-cover" />
-					</a>
-				</div>
-			{/if}
-			{#if sponsorList.length > 0}
-				<div class="border border-black bg-white">
-					<div class="flex items-center justify-between px-4 py-3 border-b border-black">
-						<div class="flex items-center gap-2">
-							<span class="inline-block w-1 h-1 bg-accent"></span>
-							<span class="font-black text-sm tracking-tight">赞助商</span>
-						</div>
-						<span class="text-xs text-neutral-400 font-bold">{sponsorList.length} 家</span>
-					</div>
-					<div class="p-4 flex flex-wrap items-center gap-3">
-						{#each sponsorList as s, i}
-							{#if s.url}
-								<a href={s.url} target="_blank" rel="noopener noreferrer"
-									class="border border-black bg-white px-4 py-3 flex items-center gap-2 hover:bg-neutral-100 transition-colors duration-150 min-w-[120px] justify-center">
-									{#if s.logoUrl && !failedSponsorLogos[i]}
-										<img src={s.logoUrl} alt={s.name} onerror={() => (failedSponsorLogos = { ...failedSponsorLogos, [i]: true })} class="h-8 w-auto max-w-[120px] object-contain" loading="lazy" />
-									{:else}
-										<span class="font-black text-sm text-black">{s.name}</span>
-									{/if}
-								</a>
-							{:else}
-								<div class="border border-black bg-white px-4 py-3 flex items-center gap-2 min-w-[120px] justify-center">
-									{#if s.logoUrl && !failedSponsorLogos[i]}
-										<img src={s.logoUrl} alt={s.name} onerror={() => (failedSponsorLogos = { ...failedSponsorLogos, [i]: true })} class="h-8 w-auto max-w-[120px] object-contain" loading="lazy" />
-									{:else}
-										<span class="font-black text-sm text-black">{s.name}</span>
-									{/if}
-								</div>
-							{/if}
-						{/each}
-					</div>
-				</div>
-			{/if}
-		</div>
-	{/if}
-
 		<div class="flex items-start justify-between mb-6 flex-wrap gap-4">
 		<div class="min-w-0 flex-1">
 			<div class="flex items-center gap-3 mb-1 flex-wrap">
@@ -649,6 +606,72 @@ import { ArrowRight, ChartLine, Share2, Swords, Trophy } from 'lucide-svelte';
 				<a href="/tournaments/{t.id}/bracket" class="px-3.5 py-2 text-xs font-black bg-white text-black border border-white hover:bg-neutral-200 transition-colors duration-150 whitespace-nowrap">
 					查看赛程图
 				</a>
+			</div>
+		</div>
+	{/if}
+
+	{#if showBanner}
+		<div class="relative border-2 border-black overflow-hidden mb-4 bg-neutral-100">
+			<a href={bannerLink} target="_blank" rel="noopener noreferrer" class="block" aria-label="赛事合作横幅">
+				<img src={bannerUrlValue} alt="赛事合作横幅" onerror={() => (failedBanner = true)} class="w-full h-24 md:h-32 object-cover" />
+			</a>
+			<span class="absolute top-2 left-2 px-2 py-0.5 bg-black text-white text-[10px] font-black uppercase tracking-widest pointer-events-none">
+				SPONSORED · 赛事合作
+			</span>
+		</div>
+	{/if}
+
+	{#if sponsorList.length > 0}
+		<div class="border-2 border-black bg-white mb-6 flex flex-col sm:flex-row sm:items-stretch overflow-hidden">
+			<div class="bg-black text-white px-4 py-2.5 flex items-center gap-2 shrink-0">
+				<span class="w-1 h-4 bg-accent shrink-0" aria-hidden="true"></span>
+				<span class="font-black text-xs tracking-wider whitespace-nowrap">赛事赞助</span>
+				<span class="text-[10px] font-bold text-white/45 uppercase tracking-widest whitespace-nowrap">Partners</span>
+			</div>
+			<div class="flex-1 px-3 py-2.5 bg-neutral-50 flex flex-wrap items-center gap-2">
+				{#each sponsorList as s, i}
+					{#if s.url}
+						<a
+							href={s.url}
+							target="_blank"
+							rel="noopener noreferrer"
+							class="group h-10 px-3 bg-white border border-black/25 hover:border-black hover:shadow-[2px_2px_0_0_#000] transition-all duration-150 inline-flex items-center gap-2"
+						>
+							{#if s.logoUrl && !failedSponsorLogos[i]}
+								<img
+									src={s.logoUrl}
+									alt={s.name}
+									onerror={() => (failedSponsorLogos = { ...failedSponsorLogos, [i]: true })}
+									class="h-5 w-auto max-w-[88px] object-contain shrink-0"
+									loading="lazy"
+								/>
+							{:else}
+								<span class="w-6 h-6 bg-black text-white text-[11px] font-black flex items-center justify-center shrink-0 uppercase">
+									{s.name.slice(0, 1)}
+								</span>
+							{/if}
+							<span class="text-xs font-black text-black whitespace-nowrap">{s.name}</span>
+							<ArrowUpRight size={12} class="text-neutral-400 group-hover:text-accent transition-colors shrink-0" aria-hidden="true" />
+						</a>
+					{:else}
+						<div class="h-10 px-3 bg-white border border-black/25 inline-flex items-center gap-2">
+							{#if s.logoUrl && !failedSponsorLogos[i]}
+								<img
+									src={s.logoUrl}
+									alt={s.name}
+									onerror={() => (failedSponsorLogos = { ...failedSponsorLogos, [i]: true })}
+									class="h-5 w-auto max-w-[88px] object-contain shrink-0"
+									loading="lazy"
+								/>
+							{:else}
+								<span class="w-6 h-6 bg-black text-white text-[11px] font-black flex items-center justify-center shrink-0 uppercase">
+									{s.name.slice(0, 1)}
+								</span>
+							{/if}
+							<span class="text-xs font-black text-black whitespace-nowrap">{s.name}</span>
+						</div>
+					{/if}
+				{/each}
 			</div>
 		</div>
 	{/if}

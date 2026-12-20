@@ -240,6 +240,12 @@
 	interface SponsorItem { name: string; logoUrl: string; url: string }
 	let sponsorPanelOpen = $state(false);
 	let bannerInput = $state(untrack(() => data.tournament?.bannerUrl ?? data.tournament?.banner_url ?? ''));
+	let bannerPreviewError = $state(false);
+	let brokenSponsorPreviews = $state<Record<string, boolean>>({});
+	$effect(() => {
+		bannerInput;
+		bannerPreviewError = false;
+	});
 	const bannerUrlValue = $derived(data.tournament?.bannerUrl ?? data.tournament?.banner_url ?? '');
 	let sponsorsInput = $state<SponsorItem[]>(
 		untrack(() => (data.tournament?.sponsors ?? []).map((s: any) => ({ name: s?.name ?? '', logoUrl: s?.logoUrl ?? s?.logo_url ?? '', url: s?.url ?? '' })))
@@ -380,10 +386,13 @@
 		}
 	});
 
+	let overlayShowSponsor = $state(true);
+
 	const scoreboardOverlayUrl = $derived.by(() => {
 		const params = new URLSearchParams();
 		if (overlayTheme !== 'transparent') params.set('theme', overlayTheme);
 		if (overlayMatchId) params.set('matchId', overlayMatchId);
+		if (!overlayShowSponsor) params.set('sponsor', '0');
 		const qs = params.toString();
 		return `${siteOrigin}/overlay/tournaments/${data.tournament.id}/scoreboard${qs ? `?${qs}` : ''}`;
 	});
@@ -462,6 +471,18 @@
 							class="px-2.5 py-1 text-xs font-bold border transition-colors duration-150 {overlayTheme === opt.value ? 'bg-black text-white border-black' : 'bg-white text-black border-black/30 hover:border-black'}"
 						>{opt.label}</button>
 					{/each}
+					<span class="w-px h-4 bg-black/20 mx-1" aria-hidden="true"></span>
+					<span class="text-xs font-black text-neutral-500 mr-1">赞助商条</span>
+					<button
+						type="button"
+						onclick={() => (overlayShowSponsor = true)}
+						class="px-2.5 py-1 text-xs font-bold border transition-colors duration-150 {overlayShowSponsor ? 'bg-black text-white border-black' : 'bg-white text-black border-black/30 hover:border-black'}"
+					>显示</button>
+					<button
+						type="button"
+						onclick={() => (overlayShowSponsor = false)}
+						class="px-2.5 py-1 text-xs font-bold border transition-colors duration-150 {!overlayShowSponsor ? 'bg-black text-white border-black' : 'bg-white text-black border-black/30 hover:border-black'}"
+					>隐藏</button>
 				</div>
 				<button
 					type="button"
@@ -740,9 +761,15 @@
 							<label for="bannerInput" class="block text-sm font-bold text-black mb-2">Banner 广告位图片 URL</label>
 							<Input id="bannerInput" type="url" bind:value={bannerInput} placeholder="https://... 赛事页顶部展示的横幅图" />
 							{#if bannerInput}
-								<div class="mt-2 border border-black overflow-hidden">
-									<img src={bannerInput} alt="banner preview" class="w-full h-28 object-cover" />
-								</div>
+								{#if bannerPreviewError}
+									<div class="mt-2 border border-dashed border-accent bg-accent/5 px-3 py-3 text-xs font-bold text-accent">
+										横幅图片加载失败，请检查 URL 是否可公开访问（前台将自动隐藏避免出现裂图）。
+									</div>
+								{:else}
+									<div class="mt-2 border border-black overflow-hidden">
+										<img src={bannerInput} alt="banner preview" onerror={() => (bannerPreviewError = true)} class="w-full h-28 object-cover" />
+									</div>
+								{/if}
 							{/if}
 						</div>
 						<div>
@@ -758,7 +785,21 @@
 							{:else}
 								<div class="space-y-2">
 									{#each sponsorsInput as s, i}
-										<div class="border border-black p-2.5 flex flex-col md:flex-row gap-2">
+										<div class="border border-black p-2.5 flex flex-col md:flex-row md:items-center gap-2">
+											<div class="w-10 h-10 shrink-0 border border-black/25 bg-neutral-50 flex items-center justify-center overflow-hidden" title={s.logoUrl && brokenSponsorPreviews[s.logoUrl] ? 'Logo 加载失败，前台将使用首字母徽章' : 'Logo 预览'}>
+												{#if s.logoUrl.trim() && !brokenSponsorPreviews[s.logoUrl.trim()]}
+													<img
+														src={s.logoUrl.trim()}
+														alt={s.name || 'logo'}
+														class="w-full h-full object-contain p-1"
+														onerror={() => { brokenSponsorPreviews = { ...brokenSponsorPreviews, [s.logoUrl.trim()]: true }; }}
+													/>
+												{:else}
+													<span class="w-7 h-7 bg-black text-white text-xs font-black flex items-center justify-center uppercase">
+														{(s.name.trim() || '?').slice(0, 1)}
+													</span>
+												{/if}
+											</div>
 											<Input type="text" bind:value={s.name} placeholder="赞助商名称" class="flex-1" />
 											<Input type="url" bind:value={s.logoUrl} placeholder="Logo 图片 URL" class="flex-1" />
 											<Input type="url" bind:value={s.url} placeholder="官网链接（可选）" class="flex-1" />
