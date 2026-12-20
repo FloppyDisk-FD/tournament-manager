@@ -444,9 +444,9 @@ import { ArrowRight, ChartLine, Trophy } from 'lucide-svelte';
 
 <svelte:head>
 	<title>{t.name} — Tournix</title>
-	<meta name="description" content="{t.game ?? ''} · {FORMAT_MAP[t.format] ?? ''} · {teams.length}/{t.maxTeams} 队 · {TOURNAMENT_STATUS_MAP[t.status]?.label ?? t.status}" />
+	<meta name="description" content={[t.game, FORMAT_MAP[t.format], `${teams.length}/${t.maxTeams} 队`, TOURNAMENT_STATUS_MAP[t.status]?.label ?? t.status].filter(Boolean).join(' · ')} />
 	<meta property="og:title" content="{t.name} — Tournix" />
-	<meta property="og:description" content="{t.game ?? ''} · {FORMAT_MAP[t.format] ?? ''} · {teams.length}/{t.maxTeams} 队" />
+	<meta property="og:description" content={[t.game, FORMAT_MAP[t.format], `${teams.length}/${t.maxTeams} 队`].filter(Boolean).join(' · ')} />
 	<meta property="og:type" content="website" />
 </svelte:head>
 
@@ -520,7 +520,7 @@ import { ArrowRight, ChartLine, Trophy } from 'lucide-svelte';
 				<h1 class="font-black text-2xl md:text-4xl tracking-tight text-black">{t.name}</h1>
 				<StatusBadge status={t.status} />
 			</div>
-			<p class="text-sm text-neutral-600">{t.game} · {FORMAT_MAP[t.format]} · {teams.length}/{t.maxTeams} 队</p>
+			<p class="text-sm text-neutral-600">{[t.game, FORMAT_MAP[t.format], `${teams.length}/${t.maxTeams} 队`].filter(Boolean).join(' · ')}</p>
 		</div>
 		<div class="flex items-center gap-3 shrink-0">
 			{#if t.status === 'completed'}

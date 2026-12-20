@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { Users, ClipboardList, Trophy } from 'lucide-svelte';
 	import { api } from '$lib/api/client';
-	import { getUser, initAuth } from '$lib/stores/auth.svelte';
+	import { getUser, initAuth, isAuthReady } from '$lib/stores/auth.svelte';
 	import Button from '$lib/components/Button.svelte';
 	import Input from '$lib/components/Input.svelte';
 	import Select from '$lib/components/Select.svelte';
@@ -125,7 +125,7 @@
 		<div>
 			<h1 class="font-black text-2xl md:text-4xl tracking-tight text-black">我的后台</h1>
 			<p class="text-sm text-neutral-600 mt-1 flex items-center gap-2 flex-wrap">
-				<span>{getUser()?.username ?? '未登录'}</span>
+				<span>{getUser()?.username ?? (isAuthReady() ? '未登录' : '')}</span>
 				{#if userRole}
 					<span class="text-[10px] font-black bg-black text-white px-1.5 py-0.5">{roleLabel}</span>
 				{/if}
@@ -134,15 +134,15 @@
 		<span class="text-xs font-bold uppercase tracking-widest text-neutral-500">Dashboard</span>
 	</div>
 
-	{#if !getUser()}
-		<div class="border border-black bg-white text-center py-16">
-			<p class="text-sm text-neutral-500 font-bold mb-3">请先登录</p>
-			<a href="/login" class="text-sm font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150">去登录 →</a>
-		</div>
-	{:else if !loaded}
+	{#if !isAuthReady() || (getUser() && !loaded)}
 		<div class="space-y-3">
 			<div class="skeleton h-16 w-full" aria-hidden="true"></div>
 			<div class="skeleton h-16 w-full" aria-hidden="true"></div>
+		</div>
+	{:else if !getUser()}
+		<div class="border border-black bg-white text-center py-16">
+			<p class="text-sm text-neutral-500 font-bold mb-3">请先登录</p>
+			<a href="/login" class="text-sm font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150">去登录 →</a>
 		</div>
 	{:else}
 		<!-- 我的队伍 -->

@@ -2,7 +2,7 @@
 	import { onMount } from 'svelte';
 	import { User, Monitor, KeyRound, Bell, Trash2, Upload } from 'lucide-svelte';
 	import { api } from '$lib/api/client';
-	import { getUser, initAuth } from '$lib/stores/auth.svelte';
+	import { getUser, initAuth, isAuthReady } from '$lib/stores/auth.svelte';
 	import { getNeonAuth } from '$lib/neon-auth';
 	import Button from '$lib/components/Button.svelte';
 	import Input from '$lib/components/Input.svelte';
@@ -15,6 +15,7 @@
 	let profile = $state<any>(null);
 	let loaded = $state(false);
 	let saving = $state(false);
+	const handle = $derived(profile?.username ?? getUser()?.username ?? '');
 
 	let avatarUrl = $state('');
 	let displayName = $state('');
@@ -270,20 +271,20 @@
 	<div class="flex items-baseline justify-between mb-8 flex-wrap gap-2">
 		<div>
 			<h1 class="font-black text-2xl md:text-4xl tracking-tight text-black">账户设置</h1>
-			{#if profile?.username ?? getUser()?.username}
-				<p class="text-sm text-neutral-600 mt-1">@{profile?.username ?? getUser()?.username}</p>
+			{#if handle}
+				<p class="text-sm text-neutral-600 mt-1">{handle.includes('@') ? handle : `@${handle}`}</p>
 			{/if}
 		</div>
 		<span class="text-xs font-bold uppercase tracking-widest text-neutral-500">Account</span>
 	</div>
 
-	{#if !getUser()}
+	{#if !isAuthReady() || (getUser() && !loaded)}
+		<div class="skeleton h-16 w-full" aria-hidden="true"></div>
+	{:else if !getUser()}
 		<div class="border border-black bg-white text-center py-16">
 			<p class="text-sm text-neutral-500 font-bold mb-3">请先登录</p>
 			<a href="/login" class="text-sm font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150">去登录 →</a>
 		</div>
-	{:else if !loaded}
-		<div class="skeleton h-16 w-full" aria-hidden="true"></div>
 	{:else}
 		<!-- Tab 切换 -->
 		<div class="border-b-2 border-black mb-6">
