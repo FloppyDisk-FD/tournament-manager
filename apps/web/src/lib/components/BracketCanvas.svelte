@@ -329,7 +329,7 @@
 		y1: number;
 		x2: number;
 		y2: number;
-		kind: 'undecided' | 'decided' | 'highlighted';
+		kind: 'undecided' | 'decided' | 'potential' | 'highlighted';
 		key: string;
 	};
 
@@ -422,7 +422,10 @@
 
 		// 构建连线
 		const edges: BracketEdge[] = [];
-		const edgeKindFor = (src: any, dst: any | null): 'undecided' | 'decided' | 'highlighted' => {
+		const edgeKindFor = (
+			src: any,
+			dst: any | null
+		): 'undecided' | 'decided' | 'potential' | 'highlighted' => {
 			const w = getWinner(src);
 			if (activeTeamId) {
 				if (w && w.id === activeTeamId) return 'highlighted';
@@ -432,6 +435,12 @@
 					(dst.team1?.id === activeTeamId || dst.team2?.id === activeTeamId)
 				) {
 					return 'highlighted';
+				}
+				if (
+					!w &&
+					(src.team1?.id === activeTeamId || src.team2?.id === activeTeamId)
+				) {
+					return 'potential';
 				}
 			}
 			return w ? 'decided' : 'undecided';
@@ -707,27 +716,28 @@
 		}
 	}
 
-	// —— 监听尺寸与 Ctrl/Meta 滚轮缩放 ——
-	onMount(() => {
-		const ro = new ResizeObserver((entries) => {
-			for (const entry of entries) {
-				if (entry.target === contentEl) {
-					contentW = contentEl.scrollWidth || entry.contentRect.width;
-					contentH = contentEl.scrollHeight || entry.contentRect.height;
-				}
-				if (entry.target === viewportEl) {
-					viewportW = entry.contentRect.width;
-				}
-			}
+	// —— 监听尺寸与 Ctrl/Meta 滚轮缩放（响应式绑定，兼容异步 stages） ——
+	$effect(() => {
+		const vp = viewportEl;
+		const ct = contentEl;
+		if (!vp || !ct) return;
+
+		const measure = () => {
+			contentW = ct.scrollWidth || ct.getBoundingClientRect().width;
+			contentH = ct.scrollHeight || ct.getBoundingClientRect().height;
+			viewportW = vp.clientWidth;
 			if (!didInitialFit && contentW > 0 && viewportW > 0) {
 				didInitialFit = true;
 				if (contentW + 48 > viewportW) {
 					fitToScreen(0.72);
 				}
 			}
-		});
-		if (contentEl) ro.observe(contentEl);
-		if (viewportEl) ro.observe(viewportEl);
+		};
+
+		const ro = new ResizeObserver(measure);
+		ro.observe(ct);
+		ro.observe(vp);
+		requestAnimationFrame(measure);
 
 		const onWheel = (e: WheelEvent) => {
 			if (!e.ctrlKey && !e.metaKey) return;
@@ -735,17 +745,23 @@
 			const step = e.deltaY < 0 ? 0.1 : -0.1;
 			setScale(scale + step);
 		};
+		vp.addEventListener('wheel', onWheel, { passive: false });
+
+		return () => {
+			ro.disconnect();
+			vp.removeEventListener('wheel', onWheel);
+		};
+	});
+
+	onMount(() => {
 		const onDocClick = (e: MouseEvent) => {
 			if (searchOpen && searchWrapEl && !searchWrapEl.contains(e.target as Node)) {
 				searchOpen = false;
 			}
 		};
-		viewportEl?.addEventListener('wheel', onWheel, { passive: false });
 		document.addEventListener('click', onDocClick);
 
 		return () => {
-			ro.disconnect();
-			viewportEl?.removeEventListener('wheel', onWheel);
 			document.removeEventListener('click', onDocClick);
 			clearTimeout(showTimer);
 			clearTimeout(hideTimer);
@@ -1040,6 +1056,7 @@
 	{@const hasHighlight = !!activeTeamId}
 	{@const edgesUndecided = layout.edges.filter((e) => e.kind === 'undecided')}
 	{@const edgesDecided = layout.edges.filter((e) => e.kind === 'decided')}
+	{@const edgesPotential = layout.edges.filter((e) => e.kind === 'potential')}
 	{@const edgesHighlighted = layout.edges.filter((e) => e.kind === 'highlighted')}
 	<div class="flex flex-col shrink-0 {stage.type === 'losers_bracket' ? 'bg-neutral-50 border border-black/20 p-4' : ''}">
 		<div class="mb-3 border-b-2 border-black pb-1.5 flex items-center gap-2">
@@ -1110,6 +1127,17 @@
 						stroke-width="2"
 						opacity={hasHighlight ? 0.2 : 1}
 					/>
+				{/each}
+				<!-- Layer 2.5: 待赛潜在晋级路线（红色虚线） -->
+				{#each edgesPotential as edge (edge.key)}
+					<path
+						d={edge.d}
+						fill="none"
+						stroke="#dc2626"
+						stroke-width="2"
+						stroke-dasharray="5 3"
+					/>
+					<rect x={edge.x1 - 2} y={edge.y1 - 2} width="4" height="4" fill="#dc2626" />
 				{/each}
 				<!-- Layer 3: 高亮追踪路径（红线置顶 + 方点） -->
 				{#each edgesHighlighted as edge (edge.key)}

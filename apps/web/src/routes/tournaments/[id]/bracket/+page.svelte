@@ -10,12 +10,14 @@
 	let canvasRef: BracketCanvas | undefined = $state();
 	let exporting = $state(false);
 
-	// 实时刷新状态
-	let bracketState = $state<any>({ stages: [] });
+	// 实时刷新状态（避免 $effect 初始空闪烁，直接用 $derived 默认回退）
+	let liveBracket = $state<any | null>(null);
+	const stages: any[] = $derived((liveBracket ?? data.bracket)?.stages ?? []);
+
 	$effect(() => {
-		bracketState = data.bracket ?? { stages: [] };
+		data.tournament?.id;
+		liveBracket = null;
 	});
-	const stages: any[] = $derived(bracketState?.stages ?? []);
 
 	let refreshing = $state(false);
 	let autoRefresh = $state(false);
@@ -34,7 +36,7 @@
 		try {
 			const res = await api.get<any>(`/tournaments/${data.tournament.id}/bracket`);
 			if (res && Array.isArray(res.stages)) {
-				bracketState = res;
+				liveBracket = res;
 				const now = new Date();
 				lastUpdated = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
 			}

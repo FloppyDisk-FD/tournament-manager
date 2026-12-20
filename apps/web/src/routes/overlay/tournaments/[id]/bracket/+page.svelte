@@ -222,10 +222,13 @@
 
 {#snippet overlayMatchCard(m: any, isFinal: boolean, width: number)}
 	{@const winner = getWinner(m)}
-	{@const t1Win = !!(winner && m.team1 && winner.id === m.team1.id)}
-	{@const t2Win = !!(winner && m.team2 && winner.id === m.team2.id)}
+	{@const t1 = m.team1?.id ? m.team1 : null}
+	{@const t2 = m.team2?.id ? m.team2 : null}
+	{@const t1Win = !!(winner && t1 && winner.id === t1.id)}
+	{@const t2Win = !!(winner && t2 && winner.id === t2.id)}
 	{@const live = m.status === 'in_progress'}
-	{@const isForfeit = m.status === 'walkthrough' && !!m.team1 && !!m.team2}
+	{@const isForfeit = m.status === 'walkthrough' && !!t1 && !!t2}
+	{@const scoreEmpty = !live && m.status === 'pending' && (m.team1_score ?? 0) === 0 && (m.team2_score ?? 0) === 0}
 	<div
 		class="relative border-2 {live ? 'border-accent shadow-[0_0_0_1px_#dc2626]' : 'border-black'} {isLight ? 'bg-white text-black' : 'bg-neutral-950/95 text-white'} flex flex-col justify-center overflow-hidden"
 		style="width:{width}px; height:{CARD_H}px;"
@@ -233,31 +236,31 @@
 		<div class="flex items-center h-1/2 border-b {isLight ? 'border-black/15' : 'border-white/15'} {t1Win ? 'font-black' : t2Win ? 'opacity-45 font-medium' : 'font-bold'}">
 			<span class="w-[3px] h-full shrink-0 {t1Win ? (live ? 'bg-accent' : isLight ? 'bg-black' : 'bg-white') : ''}"></span>
 			<div class="flex-1 min-w-0 flex items-center gap-1.5 px-2">
-				<span class="w-5 text-[10px] tabular-nums {isLight ? 'text-neutral-400' : 'text-white/40'} shrink-0">{m.team1?.seed != null ? `#${m.team1.seed}` : ''}</span>
-				{#if logoUrlOf(m.team1)}
-					<img src={logoUrlOf(m.team1)} alt="" class="w-4 h-4 object-contain shrink-0 bg-white" />
-				{:else if logoEmojiOf(m.team1)}
-					<span class="text-xs leading-none shrink-0" aria-hidden="true">{logoEmojiOf(m.team1)}</span>
+				<span class="w-5 text-[10px] tabular-nums {isLight ? 'text-neutral-400' : 'text-white/40'} shrink-0">{t1?.seed != null ? `#${t1.seed}` : ''}</span>
+				{#if logoUrlOf(t1)}
+					<img src={logoUrlOf(t1)} alt="" class="w-4 h-4 object-contain shrink-0 bg-white" />
+				{:else if logoEmojiOf(t1)}
+					<span class="text-xs leading-none shrink-0" aria-hidden="true">{logoEmojiOf(t1)}</span>
 				{/if}
-				<span class="flex-1 min-w-0 truncate text-xs">{m.team1 ? m.team1.name : 'TBD'}</span>
+				<span class="flex-1 min-w-0 truncate text-xs {!t1 ? (isLight ? 'italic font-normal text-neutral-400' : 'italic font-normal text-white/35') : ''}">{t1 ? t1.name : 'TBD'}</span>
 			</div>
-			<span class="w-8 h-full flex items-center justify-center border-l {isLight ? 'border-black/15' : 'border-white/15'} text-sm font-black tabular-nums shrink-0 {t1Win ? (isLight ? 'bg-black text-white' : 'bg-white text-black') : live ? 'text-accent' : ''}">
-				{isForfeit && t1Win ? 'W' : m.team1_score ?? 0}
+			<span class="w-8 h-full flex items-center justify-center border-l {isLight ? 'border-black/15' : 'border-white/15'} text-sm font-black tabular-nums shrink-0 {t1Win ? (isLight ? 'bg-black text-white' : 'bg-white text-black') : live ? 'text-accent' : scoreEmpty ? (isLight ? 'text-neutral-300' : 'text-white/25') : ''}">
+				{isForfeit && t1Win ? 'W' : scoreEmpty ? '—' : m.team1_score ?? 0}
 			</span>
 		</div>
 		<div class="flex items-center h-1/2 {t2Win ? 'font-black' : t1Win ? 'opacity-45 font-medium' : 'font-bold'}">
 			<span class="w-[3px] h-full shrink-0 {t2Win ? (live ? 'bg-accent' : isLight ? 'bg-black' : 'bg-white') : ''}"></span>
 			<div class="flex-1 min-w-0 flex items-center gap-1.5 px-2">
-				<span class="w-5 text-[10px] tabular-nums {isLight ? 'text-neutral-400' : 'text-white/40'} shrink-0">{m.team2?.seed != null ? `#${m.team2.seed}` : ''}</span>
-				{#if logoUrlOf(m.team2)}
-					<img src={logoUrlOf(m.team2)} alt="" class="w-4 h-4 object-contain shrink-0 bg-white" />
-				{:else if logoEmojiOf(m.team2)}
-					<span class="text-xs leading-none shrink-0" aria-hidden="true">{logoEmojiOf(m.team2)}</span>
+				<span class="w-5 text-[10px] tabular-nums {isLight ? 'text-neutral-400' : 'text-white/40'} shrink-0">{t2?.seed != null ? `#${t2.seed}` : ''}</span>
+				{#if logoUrlOf(t2)}
+					<img src={logoUrlOf(t2)} alt="" class="w-4 h-4 object-contain shrink-0 bg-white" />
+				{:else if logoEmojiOf(t2)}
+					<span class="text-xs leading-none shrink-0" aria-hidden="true">{logoEmojiOf(t2)}</span>
 				{/if}
-				<span class="flex-1 min-w-0 truncate text-xs">{m.team2 ? m.team2.name : 'TBD'}</span>
+				<span class="flex-1 min-w-0 truncate text-xs {!t2 ? (isLight ? 'italic font-normal text-neutral-400' : 'italic font-normal text-white/35') : ''}">{t2 ? t2.name : 'TBD'}</span>
 			</div>
-			<span class="w-8 h-full flex items-center justify-center border-l {isLight ? 'border-black/15' : 'border-white/15'} text-sm font-black tabular-nums shrink-0 {t2Win ? (isLight ? 'bg-black text-white' : 'bg-white text-black') : live ? 'text-accent' : ''}">
-				{isForfeit && t2Win ? 'W' : m.team2_score ?? 0}
+			<span class="w-8 h-full flex items-center justify-center border-l {isLight ? 'border-black/15' : 'border-white/15'} text-sm font-black tabular-nums shrink-0 {t2Win ? (isLight ? 'bg-black text-white' : 'bg-white text-black') : live ? 'text-accent' : scoreEmpty ? (isLight ? 'text-neutral-300' : 'text-white/25') : ''}">
+				{isForfeit && t2Win ? 'W' : scoreEmpty ? '—' : m.team2_score ?? 0}
 			</span>
 		</div>
 	</div>
