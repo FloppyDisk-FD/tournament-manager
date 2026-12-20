@@ -21,6 +21,16 @@ import { ArrowRight, ChartLine, Trophy } from 'lucide-svelte';
 
 	const liveUrlValue = $derived(data.tournament?.liveUrl ?? data.tournament?.live_url ?? '');
 	const bannerUrlValue = $derived(data.tournament?.bannerUrl ?? data.tournament?.banner_url ?? '');
+	let failedCover = $state(false);
+	let failedBanner = $state(false);
+	let failedSponsorLogos = $state<Record<number, boolean>>({});
+	$effect(() => {
+		data.tournament?.id;
+		failedCover = false;
+		failedBanner = false;
+		failedSponsorLogos = {};
+	});
+	const showBanner = $derived(Boolean(bannerUrlValue) && !failedBanner);
 	const sponsorList = $derived(
 		(data.tournament?.sponsors ?? []).map((s: any) => ({
 			name: s?.name ?? '',
@@ -463,18 +473,18 @@ import { ArrowRight, ChartLine, Trophy } from 'lucide-svelte';
 		</nav>
 	</div>
 
-	{#if t.coverImage ?? t.cover_image}
+	{#if (t.coverImage ?? t.cover_image) && !failedCover}
 		<div class="border border-black overflow-hidden mb-6 lift">
-			<img src={t.coverImage ?? t.cover_image} alt={t.name} class="w-full h-40 md:h-56 object-cover" />
+			<img src={t.coverImage ?? t.cover_image} alt={t.name} onerror={() => (failedCover = true)} class="w-full h-40 md:h-56 object-cover" />
 		</div>
 	{/if}
 
-	{#if bannerUrlValue || sponsorList.length > 0}
-		<div class="grid grid-cols-1 gap-6 mb-6 {bannerUrlValue && sponsorList.length > 0 ? 'md:grid-cols-2' : ''}">
-			{#if bannerUrlValue}
+	{#if showBanner || sponsorList.length > 0}
+		<div class="grid grid-cols-1 gap-6 mb-6 {showBanner && sponsorList.length > 0 ? 'md:grid-cols-2' : ''}">
+			{#if showBanner}
 				<div class="border border-black overflow-hidden">
 					<a href={bannerLink} target="_blank" rel="noopener noreferrer" class="block h-full" aria-label="赛事广告横幅">
-						<img src={bannerUrlValue} alt="赛事广告" class="w-full h-full min-h-[120px] object-cover" />
+						<img src={bannerUrlValue} alt="赛事广告" onerror={() => (failedBanner = true)} class="w-full h-full min-h-[120px] object-cover" />
 					</a>
 				</div>
 			{/if}
@@ -488,20 +498,20 @@ import { ArrowRight, ChartLine, Trophy } from 'lucide-svelte';
 						<span class="text-xs text-neutral-400 font-bold">{sponsorList.length} 家</span>
 					</div>
 					<div class="p-4 flex flex-wrap items-center gap-3">
-						{#each sponsorList as s}
+						{#each sponsorList as s, i}
 							{#if s.url}
 								<a href={s.url} target="_blank" rel="noopener noreferrer"
 									class="border border-black bg-white px-4 py-3 flex items-center gap-2 hover:bg-neutral-100 transition-colors duration-150 min-w-[120px] justify-center">
-									{#if s.logoUrl}
-										<img src={s.logoUrl} alt={s.name} class="h-8 w-auto max-w-[120px] object-contain" loading="lazy" />
+									{#if s.logoUrl && !failedSponsorLogos[i]}
+										<img src={s.logoUrl} alt={s.name} onerror={() => (failedSponsorLogos = { ...failedSponsorLogos, [i]: true })} class="h-8 w-auto max-w-[120px] object-contain" loading="lazy" />
 									{:else}
 										<span class="font-black text-sm text-black">{s.name}</span>
 									{/if}
 								</a>
 							{:else}
 								<div class="border border-black bg-white px-4 py-3 flex items-center gap-2 min-w-[120px] justify-center">
-									{#if s.logoUrl}
-										<img src={s.logoUrl} alt={s.name} class="h-8 w-auto max-w-[120px] object-contain" loading="lazy" />
+									{#if s.logoUrl && !failedSponsorLogos[i]}
+										<img src={s.logoUrl} alt={s.name} onerror={() => (failedSponsorLogos = { ...failedSponsorLogos, [i]: true })} class="h-8 w-auto max-w-[120px] object-contain" loading="lazy" />
 									{:else}
 										<span class="font-black text-sm text-black">{s.name}</span>
 									{/if}

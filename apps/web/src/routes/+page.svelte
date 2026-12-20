@@ -47,6 +47,11 @@
 			})
 			.slice(0, 6),
 	);
+	const ongoingCount = $derived(allTournaments.filter((t) => t.status === 'ongoing').length);
+	const openCount = $derived(allTournaments.filter((t) => t.status === 'draft').length);
+	const featuredTournament = $derived(overview[0] ?? allTournaments[0] ?? null);
+	let failedCovers = $state<Record<string, boolean>>({});
+
 	const carouselItems = $derived(allTournaments.filter((t) => t.coverImage ?? t.cover_image));
 	let carouselIndex = $state(0);
 	let carouselTimer: ReturnType<typeof setInterval> | undefined;
@@ -186,11 +191,11 @@
 			{#if carouselItem}
 				<a href="/tournaments/{carouselItem.id}" class="block relative h-56 md:h-72 overflow-hidden group">
 				{#key carouselIndex}
-					{#if carouselCover}
-						<img src={carouselCover} alt={carouselItem.name} class="w-full h-full object-cover transition-opacity duration-150 group-hover:opacity-90" transition:fade={{ duration: reducedMotion() ? 0 : 300 }} />
+					{#if carouselCover && !failedCovers[carouselItem.id]}
+						<img src={carouselCover} alt={carouselItem.name} onerror={() => (failedCovers = { ...failedCovers, [carouselItem.id]: true })} class="w-full h-full object-cover transition-opacity duration-150 group-hover:opacity-90" transition:fade={{ duration: reducedMotion() ? 0 : 300 }} />
 					{:else}
-						<div class="w-full h-full flex items-center justify-center bg-black text-white text-6xl" transition:fade={{ duration: reducedMotion() ? 0 : 300 }}>
-							<Trophy size={64} class="text-white/20" aria-hidden="true" />
+						<div class="w-full h-full flex items-center justify-center bg-neutral-950 text-white" style="background-image: linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px); background-size: 20px 20px;" transition:fade={{ duration: reducedMotion() ? 0 : 300 }}>
+							<Trophy size={64} class="text-white/25" aria-hidden="true" />
 						</div>
 					{/if}
 				{/key}
@@ -261,12 +266,58 @@
 					</div>
 				{/if}
 			{:else}
-				<div class="h-56 md:h-72 flex flex-col items-center justify-center gap-3 bg-black text-white p-6 text-center">
-					<Trophy size={48} class="text-white/20" aria-hidden="true" />
-					<p class="text-sm font-bold text-white/60">暂无赛事封面</p>
-					<a href="/admin/tournaments/new" class="text-xs font-black border border-white/50 px-3 py-1.5 hover:bg-white hover:text-black transition-colors duration-150">
-						创建第一场赛事
-					</a>
+				<div class="flex flex-col bg-white">
+					<div class="flex items-center justify-between bg-black text-white px-4 py-2.5">
+						<span class="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-widest">
+							<span class="inline-block w-2 h-2 bg-accent status-dot" aria-hidden="true"></span>
+							Live Snapshot
+						</span>
+						<span class="text-[10px] font-bold uppercase tracking-widest text-white/50">Tournix</span>
+					</div>
+					<div class="grid grid-cols-3 border-b-2 border-black divide-x divide-black">
+						<div class="px-4 py-4">
+							<div class="text-2xl md:text-3xl font-black text-black tabular-nums leading-none">{allTournaments.length}</div>
+							<div class="text-[11px] font-bold text-neutral-500 mt-1.5">公开赛事</div>
+						</div>
+						<div class="px-4 py-4">
+							<div class="text-2xl md:text-3xl font-black text-accent tabular-nums leading-none">{ongoingCount}</div>
+							<div class="text-[11px] font-bold text-neutral-500 mt-1.5">进行中</div>
+						</div>
+						<div class="px-4 py-4">
+							<div class="text-2xl md:text-3xl font-black text-black tabular-nums leading-none">{openCount}</div>
+							<div class="text-[11px] font-bold text-neutral-500 mt-1.5">报名中</div>
+						</div>
+					</div>
+					{#if featuredTournament}
+						<div class="p-5 flex flex-col justify-between gap-4 bg-neutral-50">
+							<div>
+								<div class="flex items-center gap-2 mb-2">
+									<StatusBadge status={featuredTournament.status} />
+									<span class="text-xs font-bold text-neutral-500">{FORMAT_MAP[featuredTournament.format] ?? featuredTournament.format}</span>
+									{#if featuredTournament.maxTeams}
+										<span class="text-xs font-bold text-neutral-400 tabular-nums ml-auto">{featuredTournament.maxTeams} 队规模</span>
+									{/if}
+								</div>
+								<h3 class="font-black text-xl md:text-2xl tracking-tight text-black truncate">{featuredTournament.name}</h3>
+								<p class="text-xs font-bold text-neutral-500 mt-1">{featuredTournament.game || '综合电竞赛事'}</p>
+							</div>
+							<a
+								href="/tournaments/{featuredTournament.id}"
+								class="inline-flex items-center justify-center gap-2 w-full py-2.5 text-sm font-black bg-black text-white border-2 border-black hover:bg-accent hover:border-accent transition-colors duration-150"
+							>
+								查看焦点赛事
+								<ArrowRight size={15} class="shrink-0" aria-hidden="true" />
+							</a>
+						</div>
+					{:else}
+						<div class="p-6 flex flex-col items-center justify-center gap-3 text-center bg-neutral-50">
+							<Trophy size={40} class="text-neutral-300" aria-hidden="true" />
+							<p class="text-sm font-bold text-neutral-500">当前暂无公开赛事</p>
+							<a href="/tournaments" class="text-xs font-black border-2 border-black px-4 py-2 bg-black text-white hover:bg-accent hover:border-accent transition-colors duration-150">
+								前往发现页 →
+							</a>
+						</div>
+					{/if}
 				</div>
 			{/if}
 		</div>

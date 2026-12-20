@@ -1,17 +1,26 @@
 <script lang="ts">
 	import '../app.css';
 	import { onMount } from 'svelte';
-	import { Trophy, LayoutDashboard, LogOut, Bell, User, LayoutGrid, Menu, X } from 'lucide-svelte';
+	import { Trophy, LayoutDashboard, LogOut, Bell, User, LayoutGrid, Menu, X, Compass, Users, Archive } from 'lucide-svelte';
 	import { api } from '$lib/api/client';
-	import { getUser, logout, initAuth } from '$lib/stores/auth.svelte';
+	import { getUser, logout, initAuth, isAuthReady } from '$lib/stores/auth.svelte';
 	import Toast from '$lib/components/Toast.svelte';
 	import CookieConsent from '$lib/components/CookieConsent.svelte';
 	import { success, error, info } from '$lib/stores/toast.svelte';
 	import { isPushSupported, getPushSubscription, enablePush, disablePush } from '$lib/push';
 	import { beforeNavigate, afterNavigate } from '$app/navigation';
+	import { page } from '$app/state';
 	import { detectLang, setLang, translate, type Lang, type TKey } from '$lib/stores/i18n.svelte';
 
 	let { children } = $props();
+
+	const pathname = $derived(page.url.pathname);
+	function isNavActive(href: string): boolean {
+		if (href === '/tournaments') {
+			return pathname === '/tournaments' || (pathname.startsWith('/tournaments/') && !pathname.startsWith('/tournaments/archived'));
+		}
+		return pathname === href || pathname.startsWith(href + '/');
+	}
 
 	// 多语言
 	let lang = $state<Lang>(detectLang());
@@ -199,13 +208,43 @@
 		</div>
 	{/if}
 	<a href="#main-content" class="skip-link">跳到主内容</a>
-	<nav class="bg-black/75 backdrop-blur-md border-b-2 border-black px-4 md:px-8 h-14 flex items-center justify-between sticky top-0 z-50" aria-label="主导航">
-		<a href="/" class="font-black text-lg md:text-xl tracking-tight text-white press inline-flex items-center gap-2" aria-label="返回首页">
-			<Trophy size={20} strokeWidth={2} class="shrink-0" aria-hidden="true" />
-			Tournix
-		</a>
+	<nav class="bg-black/90 backdrop-blur-md border-b-2 border-black px-4 md:px-8 h-14 flex items-center justify-between sticky top-0 z-50" aria-label="主导航">
+		<div class="flex items-center gap-6 min-w-0">
+			<a href="/" class="font-black text-lg md:text-xl tracking-tight text-white press inline-flex items-center gap-2 shrink-0" aria-label="返回首页">
+				<Trophy size={20} strokeWidth={2} class="shrink-0" aria-hidden="true" />
+				Tournix
+			</a>
+			<div class="hidden md:flex items-center gap-5">
+				<a
+					href="/tournaments"
+					aria-current={isNavActive('/tournaments') ? 'page' : undefined}
+					class="py-1.5 text-sm font-bold border-b-2 transition-colors duration-150 inline-flex items-center gap-1.5 whitespace-nowrap {isNavActive('/tournaments') ? 'text-white border-accent' : 'text-white/75 border-transparent hover:text-white'}"
+				>
+					<Compass size={14} class="shrink-0" aria-hidden="true" />
+					发现赛事
+				</a>
+				<a
+					href="/teams"
+					aria-current={isNavActive('/teams') ? 'page' : undefined}
+					class="py-1.5 text-sm font-bold border-b-2 transition-colors duration-150 inline-flex items-center gap-1.5 whitespace-nowrap {isNavActive('/teams') ? 'text-white border-accent' : 'text-white/75 border-transparent hover:text-white'}"
+				>
+					<Users size={14} class="shrink-0" aria-hidden="true" />
+					队伍库
+				</a>
+				<a
+					href="/tournaments/archived"
+					aria-current={isNavActive('/tournaments/archived') ? 'page' : undefined}
+					class="py-1.5 text-sm font-bold border-b-2 transition-colors duration-150 inline-flex items-center gap-1.5 whitespace-nowrap {isNavActive('/tournaments/archived') ? 'text-white border-accent' : 'text-white/75 border-transparent hover:text-white'}"
+				>
+					<Archive size={14} class="shrink-0" aria-hidden="true" />
+					历史归档
+				</a>
+			</div>
+		</div>
 		<div class="flex items-center gap-1 md:gap-5">
-			{#if getUser()}
+			{#if !isAuthReady()}
+				<div class="hidden md:block w-20 h-7 bg-white/10 animate-pulse" aria-hidden="true"></div>
+			{:else if getUser()}
 				<div class="relative">
 					<button
 						id="notif-trigger"
@@ -302,58 +341,92 @@
 						</div>
 					{/if}
 				</div>
-				<a href="/profile" class="hidden md:inline-flex py-2 text-sm font-bold text-white border-b-2 border-white hover:text-accent hover:border-accent transition-colors duration-150 link-underline items-center gap-1.5">
+				<a
+					href="/profile"
+					aria-current={isNavActive('/profile') ? 'page' : undefined}
+					class="hidden md:inline-flex py-1.5 text-sm font-bold border-b-2 transition-colors duration-150 items-center gap-1.5 whitespace-nowrap {isNavActive('/profile') ? 'text-white border-accent' : 'text-white/80 border-transparent hover:text-white'}"
+				>
 					<User size={15} class="shrink-0" aria-hidden="true" />
 					{t('nav.profile')}
 				</a>
 				{#if canDashboard}
-					<a href="/dashboard" class="hidden md:inline-flex py-2 text-sm font-bold text-white border-b-2 border-white hover:text-accent hover:border-accent transition-colors duration-150 link-underline items-center gap-1.5">
+					<a
+						href="/dashboard"
+						aria-current={isNavActive('/dashboard') ? 'page' : undefined}
+						class="hidden md:inline-flex py-1.5 text-sm font-bold border-b-2 transition-colors duration-150 items-center gap-1.5 whitespace-nowrap {isNavActive('/dashboard') ? 'text-white border-accent' : 'text-white/80 border-transparent hover:text-white'}"
+					>
 						<LayoutGrid size={15} class="shrink-0" aria-hidden="true" />
 						{t('nav.dashboard')}
 					</a>
 				{/if}
 				{#if canAdmin}
-					<a href="/admin" class="hidden md:inline-flex py-2 text-sm font-bold text-white border-b-2 border-white hover:text-accent hover:border-accent transition-colors duration-150 link-underline items-center gap-1.5">
+					<a
+						href="/admin"
+						aria-current={isNavActive('/admin') ? 'page' : undefined}
+						class="hidden md:inline-flex py-1.5 text-sm font-bold border-b-2 transition-colors duration-150 items-center gap-1.5 whitespace-nowrap {isNavActive('/admin') ? 'text-white border-accent' : 'text-white/80 border-transparent hover:text-white'}"
+					>
 						<LayoutDashboard size={15} class="shrink-0" aria-hidden="true" />
 						{t('nav.admin')}
 					</a>
 				{/if}
-				<button onclick={logout} class="hidden md:inline-flex py-2 text-sm font-bold text-neutral-400 hover:text-accent transition-colors duration-150 press items-center gap-1.5" aria-label={t('nav.logout')}>
+				<button onclick={logout} class="hidden md:inline-flex py-1.5 text-sm font-bold text-neutral-400 hover:text-accent transition-colors duration-150 press items-center gap-1.5 whitespace-nowrap" aria-label={t('nav.logout')}>
 					<LogOut size={15} class="shrink-0" aria-hidden="true" />
 					{t('nav.logout')}
 				</button>
-				<!-- 移动端菜单 -->
-				<div class="md:hidden">
-					<button
-						id="mobile-trigger"
-						type="button"
-						onclick={() => (mobileOpen = !mobileOpen)}
-						class="min-h-11 min-w-11 press text-white inline-flex items-center justify-center"
-						aria-expanded={mobileOpen}
-						aria-controls="mobile-menu"
-						aria-label={mobileOpen ? '关闭菜单' : '打开菜单'}
-					>
-						{#if mobileOpen}
-							<X size={20} class="shrink-0" aria-hidden="true" />
-						{:else}
-							<Menu size={20} class="shrink-0" aria-hidden="true" />
-						{/if}
-					</button>
+			{:else}
+				<a
+					href="/login"
+					class="hidden md:inline-flex px-3.5 py-1.5 text-xs font-black bg-white text-black border border-white hover:bg-accent hover:text-white hover:border-accent transition-colors duration-150 items-center gap-1.5 whitespace-nowrap"
+				>
+					<User size={14} class="shrink-0" aria-hidden="true" />
+					{t('nav.login')}
+				</a>
+			{/if}
+			<!-- 移动端菜单（登录与未登录均可展开） -->
+			<div class="md:hidden">
+				<button
+					id="mobile-trigger"
+					type="button"
+					onclick={() => (mobileOpen = !mobileOpen)}
+					class="min-h-11 min-w-11 press text-white inline-flex items-center justify-center"
+					aria-expanded={mobileOpen}
+					aria-controls="mobile-menu"
+					aria-label={mobileOpen ? '关闭菜单' : '打开菜单'}
+				>
 					{#if mobileOpen}
-						<div id="mobile-menu" class="absolute left-0 right-0 top-full bg-black border-b-2 border-black shadow-none">
-							<div class="px-4 py-2 flex flex-col">
-								<a href="/profile" onclick={() => (mobileOpen = false)} class="min-h-11 inline-flex items-center gap-2 text-sm font-bold text-white hover:text-accent transition-colors duration-150 border-b border-white/10">
+						<X size={20} class="shrink-0" aria-hidden="true" />
+					{:else}
+						<Menu size={20} class="shrink-0" aria-hidden="true" />
+					{/if}
+				</button>
+				{#if mobileOpen}
+					<div id="mobile-menu" class="absolute left-0 right-0 top-full bg-black border-b-2 border-black shadow-none">
+						<div class="px-4 py-2 flex flex-col">
+							<a href="/tournaments" onclick={() => (mobileOpen = false)} class="min-h-11 inline-flex items-center gap-2 text-sm font-bold transition-colors duration-150 border-b border-white/10 {isNavActive('/tournaments') ? 'text-accent' : 'text-white hover:text-accent'}">
+								<Compass size={15} class="shrink-0" aria-hidden="true" />
+								发现赛事
+							</a>
+							<a href="/teams" onclick={() => (mobileOpen = false)} class="min-h-11 inline-flex items-center gap-2 text-sm font-bold transition-colors duration-150 border-b border-white/10 {isNavActive('/teams') ? 'text-accent' : 'text-white hover:text-accent'}">
+								<Users size={15} class="shrink-0" aria-hidden="true" />
+								队伍库
+							</a>
+							<a href="/tournaments/archived" onclick={() => (mobileOpen = false)} class="min-h-11 inline-flex items-center gap-2 text-sm font-bold transition-colors duration-150 border-b border-white/10 {isNavActive('/tournaments/archived') ? 'text-accent' : 'text-white hover:text-accent'}">
+								<Archive size={15} class="shrink-0" aria-hidden="true" />
+								历史归档
+							</a>
+							{#if getUser()}
+								<a href="/profile" onclick={() => (mobileOpen = false)} class="min-h-11 inline-flex items-center gap-2 text-sm font-bold transition-colors duration-150 border-b border-white/10 {isNavActive('/profile') ? 'text-accent' : 'text-white hover:text-accent'}">
 									<User size={15} class="shrink-0" aria-hidden="true" />
 									{t('nav.profile')}
 								</a>
 								{#if canDashboard}
-									<a href="/dashboard" onclick={() => (mobileOpen = false)} class="min-h-11 inline-flex items-center gap-2 text-sm font-bold text-white hover:text-accent transition-colors duration-150 border-b border-white/10">
+									<a href="/dashboard" onclick={() => (mobileOpen = false)} class="min-h-11 inline-flex items-center gap-2 text-sm font-bold transition-colors duration-150 border-b border-white/10 {isNavActive('/dashboard') ? 'text-accent' : 'text-white hover:text-accent'}">
 										<LayoutGrid size={15} class="shrink-0" aria-hidden="true" />
 										{t('nav.dashboard')}
 									</a>
 								{/if}
 								{#if canAdmin}
-									<a href="/admin" onclick={() => (mobileOpen = false)} class="min-h-11 inline-flex items-center gap-2 text-sm font-bold text-white hover:text-accent transition-colors duration-150 border-b border-white/10">
+									<a href="/admin" onclick={() => (mobileOpen = false)} class="min-h-11 inline-flex items-center gap-2 text-sm font-bold transition-colors duration-150 border-b border-white/10 {isNavActive('/admin') ? 'text-accent' : 'text-white hover:text-accent'}">
 										<LayoutDashboard size={15} class="shrink-0" aria-hidden="true" />
 										{t('nav.admin')}
 									</a>
@@ -362,16 +435,16 @@
 									<LogOut size={15} class="shrink-0" aria-hidden="true" />
 									{t('nav.logout')}
 								</button>
-							</div>
+							{:else if isAuthReady()}
+								<a href="/login" onclick={() => (mobileOpen = false)} class="min-h-11 inline-flex items-center gap-2 text-sm font-black text-white hover:text-accent transition-colors duration-150">
+									<User size={15} class="shrink-0" aria-hidden="true" />
+									{t('nav.login')}
+								</a>
+							{/if}
 						</div>
-					{/if}
-				</div>
-			{:else}
-				<a href="/login" class="min-h-11 inline-flex items-center py-2 text-sm font-bold text-white border-b-2 border-white hover:text-accent hover:border-accent transition-colors duration-150 link-underline gap-1.5">
-					<User size={15} class="shrink-0" aria-hidden="true" />
-					{t('nav.login')}
-				</a>
-			{/if}
+					</div>
+				{/if}
+			</div>
 		</div>
 	</nav>
 	<main id="main-content" class="flex-1" tabindex="-1">

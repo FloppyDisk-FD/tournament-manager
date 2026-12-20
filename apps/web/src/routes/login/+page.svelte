@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Eye, EyeOff, Check } from 'lucide-svelte';
 	import { getNeonAuth } from '$lib/neon-auth';
 	import { page } from '$app/state';
 	import Button from '$lib/components/Button.svelte';
@@ -18,6 +19,11 @@
 	let loading = $state(false);
 	let isRegister = $state(false);
 	let registered = $state(false);
+	let showPassword = $state(false);
+
+	const pwLen = $derived(password.length >= 8);
+	const pwLetter = $derived(/[A-Za-z]/.test(password));
+	const pwDigit = $derived(/\d/.test(password));
 
 	/** 仅允许站内回跳，防开放重定向 */
 	function safeRedirect(): string {
@@ -87,11 +93,17 @@
 		}
 	}
 
-	function toggleMode() {
-		isRegister = !isRegister;
+	function setMode(register: boolean) {
+		if (isRegister === register) return;
+		isRegister = register;
 		error = '';
 		registered = false;
 		password = '';
+		showPassword = false;
+	}
+
+	function toggleMode() {
+		setMode(!isRegister);
 	}
 </script>
 
@@ -108,11 +120,32 @@
 				style="-webkit-mask-image: linear-gradient(to right, transparent, black); mask-image: linear-gradient(to right, transparent, black)"
 				aria-hidden="true">{isRegister ? 'Join' : 'Login'}</span>
 
-			<h1 class="font-black text-2xl md:text-3xl tracking-tight text-black mb-2 flex items-center gap-2">
-				<span class="inline-block w-1 h-1 bg-accent shrink-0" aria-hidden="true"></span>
-				{isRegister ? '注册' : '登录'}
+			<h1 class="font-black text-2xl md:text-3xl tracking-tight text-black mb-1 flex items-center gap-2">
+				<span class="inline-block w-1.5 h-1.5 bg-accent shrink-0" aria-hidden="true"></span>
+				{isRegister ? '创建账号' : '欢迎回来'}
 			</h1>
-			<p class="text-sm text-neutral-600 mb-6">Tournix — 管理后台</p>
+			<p class="text-sm text-neutral-600 mb-5">Tournix — 参赛报名与赛事管理</p>
+
+			<div class="grid grid-cols-2 border-2 border-black mb-5" role="tablist" aria-label="登录或注册">
+				<button
+					type="button"
+					role="tab"
+					aria-selected={!isRegister}
+					onclick={() => setMode(false)}
+					class="py-2 text-sm font-black transition-colors duration-150 {!isRegister ? 'bg-black text-white' : 'bg-white text-neutral-600 hover:text-black hover:bg-neutral-50'}"
+				>
+					登录
+				</button>
+				<button
+					type="button"
+					role="tab"
+					aria-selected={isRegister}
+					onclick={() => setMode(true)}
+					class="py-2 text-sm font-black border-l-2 border-black transition-colors duration-150 {isRegister ? 'bg-black text-white' : 'bg-white text-neutral-600 hover:text-black hover:bg-neutral-50'}"
+				>
+					注册
+				</button>
+			</div>
 
 			{#if error}
 				<div role="alert" aria-live="assertive" class="border border-accent bg-accent/10 text-accent text-sm p-3 mb-4 font-bold">{error}</div>
@@ -134,11 +167,38 @@
 				</div>
 				<div>
 					<Label for="password">密码</Label>
-					<Input id="password" name="password" type="password" bind:value={password}
-						autocomplete={isRegister ? 'new-password' : 'current-password'}
-						placeholder={isRegister ? '至少 8 位，含字母和数字' : ''} class="md:px-4 md:py-3" />
+					<div class="relative">
+						<Input id="password" name="password" type={showPassword ? 'text' : 'password'} bind:value={password}
+							autocomplete={isRegister ? 'new-password' : 'current-password'}
+							placeholder={isRegister ? '至少 8 位，含字母和数字' : ''} class="md:px-4 md:py-3 pr-11" />
+						<button
+							type="button"
+							onclick={() => (showPassword = !showPassword)}
+							aria-label={showPassword ? '隐藏密码' : '显示密码'}
+							class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 inline-flex items-center justify-center text-neutral-500 hover:text-black transition-colors duration-150"
+						>
+							{#if showPassword}
+								<EyeOff size={16} class="shrink-0" aria-hidden="true" />
+							{:else}
+								<Eye size={16} class="shrink-0" aria-hidden="true" />
+							{/if}
+						</button>
+					</div>
 					{#if isRegister}
-						<p class="text-xs text-neutral-400 mt-1">至少 8 位，需包含字母和数字</p>
+						<ul class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs font-bold" aria-live="polite">
+							<li class="inline-flex items-center gap-1 transition-colors duration-150 {pwLen ? 'text-black' : 'text-neutral-400'}">
+								<Check size={12} class="shrink-0 {pwLen ? 'text-accent' : 'text-neutral-300'}" aria-hidden="true" />
+								至少 8 位
+							</li>
+							<li class="inline-flex items-center gap-1 transition-colors duration-150 {pwLetter ? 'text-black' : 'text-neutral-400'}">
+								<Check size={12} class="shrink-0 {pwLetter ? 'text-accent' : 'text-neutral-300'}" aria-hidden="true" />
+								包含字母
+							</li>
+							<li class="inline-flex items-center gap-1 transition-colors duration-150 {pwDigit ? 'text-black' : 'text-neutral-400'}">
+								<Check size={12} class="shrink-0 {pwDigit ? 'text-accent' : 'text-neutral-300'}" aria-hidden="true" />
+								包含数字
+							</li>
+						</ul>
 					{/if}
 				</div>
 				<Button type="submit" disabled={loading} en={isRegister ? 'Register' : 'Sign In'} class="w-full md:px-6 md:py-3">

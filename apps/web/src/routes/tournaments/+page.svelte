@@ -35,23 +35,43 @@
 	const pageNum = $derived(Math.max(1, Number(sp.get('page')) || 1));
 	const PER_PAGE = 12;
 
-	/** 本地输入缓冲（搜索框打字用，回车/失焦才写入 URL） */
+	/** 本地输入缓冲（支持 250ms 防抖即时搜索，回车/点击按钮立即应用） */
 	let qInput = $state(untrack(() => searchQ));
+	let searchDebounce: ReturnType<typeof setTimeout> | undefined;
 	$effect(() => { qInput = searchQ; });
 
 	/** 更新 URL 查询参数（触发 load 重跑，深链接保留） */
-	function updateQuery(patch: Record<string, string>, resetPage = false) {
+	function updateQuery(
+		patch: Record<string, string>,
+		resetPage = false,
+		navOpts?: { replaceState?: boolean; keepFocus?: boolean; noScroll?: boolean }
+	) {
 		const url = new URL(page.url);
 		for (const [k, v] of Object.entries(patch)) {
 			if (v) url.searchParams.set(k, v);
 			else url.searchParams.delete(k);
 		}
 		if (resetPage) url.searchParams.delete('page');
-		goto(url.pathname + url.search);
+		goto(url.pathname + url.search, navOpts);
+	}
+	function onSearchInput() {
+		clearTimeout(searchDebounce);
+		searchDebounce = setTimeout(() => {
+			updateQuery({ q: qInput.trim() }, true, { replaceState: true, keepFocus: true, noScroll: true });
+		}, 250);
 	}
 	function applySearch() {
+		clearTimeout(searchDebounce);
 		updateQuery({ q: qInput.trim() }, true);
 	}
+	function clearSearch() {
+		clearTimeout(searchDebounce);
+		qInput = '';
+		updateQuery({ q: '' }, true, { replaceState: true, keepFocus: true, noScroll: true });
+	}
+	$effect(() => {
+		return () => clearTimeout(searchDebounce);
+	});
 	function applyFilter(kind: 'status' | 'format' | 'fee', v: string) {
 		updateQuery({ [kind]: v }, true);
 	}
@@ -135,11 +155,30 @@
 
 	<!-- 搜索 + 筛选 -->
 	<div class="border-2 border-black bg-white p-4 mb-6 space-y-3">
-		<div class="flex gap-0">
-			<div class="flex-1">
-				<Input id="discover-q" type="search" bind:value={qInput} placeholder="搜索赛事名称或游戏..." aria-label="搜索赛事名称或游戏" onkeydown={(e: KeyboardEvent) => e.key === 'Enter' && applySearch()} class="pr-10" />
+		<div class="flex border-2 border-black bg-white focus-within:border-accent transition-colors duration-150">
+			<div class="relative flex-1 min-w-0">
+				<input
+					id="discover-q"
+					type="search"
+					bind:value={qInput}
+					oninput={onSearchInput}
+					onkeydown={(e: KeyboardEvent) => e.key === 'Enter' && applySearch()}
+					placeholder="搜索赛事名称、游戏或赛制..."
+					aria-label="搜索赛事名称或游戏"
+					class="w-full h-11 bg-transparent font-sans px-3.5 pr-10 text-sm text-black placeholder:text-neutral-400 focus:outline-none"
+				/>
+				{#if qInput}
+					<button
+						type="button"
+						onclick={clearSearch}
+						aria-label="清空搜索词"
+						class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 inline-flex items-center justify-center text-neutral-400 hover:text-black transition-colors duration-150"
+					>
+						<X size={14} class="shrink-0" aria-hidden="true" />
+					</button>
+				{/if}
 			</div>
-			<button type="button" onclick={applySearch} class="border-2 border-black bg-black text-white px-4 py-2 min-h-[44px] text-sm font-black hover:bg-accent hover:border-accent transition-colors duration-150 inline-flex items-center gap-1.5 shrink-0">
+			<button type="button" onclick={applySearch} class="bg-black text-white px-5 h-11 text-sm font-black border-l-2 border-black hover:bg-accent transition-colors duration-150 inline-flex items-center gap-1.5 shrink-0">
 				<Search size={14} class="shrink-0" aria-hidden="true" />
 				搜索
 			</button>

@@ -20,6 +20,11 @@
 	let { tournament: t, variant = 'home', delay = 0, class: klass = '' }: Props = $props();
 
 	const coverUrl = $derived(t.coverImage ?? t.cover_image ?? null);
+	let imgFailed = $state(false);
+	$effect(() => {
+		coverUrl;
+		imgFailed = false;
+	});
 	const fee = $derived((t.entryFee ?? 0) > 0 ? `报名费 ¥${t.entryFee}` : null);
 	const formatLabel = $derived(FORMAT_MAP[t.format] ?? t.format ?? '');
 	/** 状态徽章走共享映射（与全站一致）；未知名状态回退为原文与中性色，保持兼容 */
@@ -34,12 +39,19 @@
 		class={cn('block border-r border-b border-black bg-white hover:bg-neutral-50 transition-colors duration-150 group animate-enter lift flex flex-col', klass)}
 		style={delay ? `animation-delay:${Math.min(delay, 320)}ms` : undefined}
 	>
-		<div class="relative aspect-[16/9] overflow-hidden border-b border-black bg-neutral-100">
-			{#if coverUrl}
-				<img src={coverUrl} alt={t.name} loading="lazy" class="w-full h-full object-cover transition-opacity duration-150 group-hover:opacity-90" />
+		<div class="relative aspect-[16/9] overflow-hidden border-b border-black bg-neutral-950">
+			{#if coverUrl && !imgFailed}
+				<img src={coverUrl} alt={t.name} loading="lazy" onerror={() => (imgFailed = true)} class="w-full h-full object-cover transition-opacity duration-150 group-hover:opacity-90" />
 			{:else}
-				<div class="w-full h-full flex items-center justify-center">
-					<Trophy size={36} class="text-neutral-300" aria-hidden="true" />
+				<div
+					class="relative w-full h-full flex items-center justify-center bg-neutral-950 overflow-hidden"
+					style="background-image: linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px); background-size: 20px 20px;"
+				>
+					<span class="pointer-events-none absolute top-0 right-0 w-2 h-2 bg-accent" aria-hidden="true"></span>
+					{#if formatLabel}
+						<span class="pointer-events-none absolute bottom-1 right-2 text-2xl font-black uppercase tracking-widest text-white/10 select-none" aria-hidden="true">{formatLabel}</span>
+					{/if}
+					<Trophy size={36} class="text-white/25" aria-hidden="true" />
 				</div>
 			{/if}
 		</div>
@@ -66,14 +78,21 @@
 {:else}
 	<a
 		href="/tournaments/{t.id}"
-		class={cn('border-2 border-black bg-white flex flex-col hover:bg-neutral-50 transition-colors duration-150 group', klass)}
+		class={cn('border-2 border-black bg-white flex flex-col hover:bg-neutral-50 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#000] transition-all duration-150 group', klass)}
 	>
-		<div class="relative aspect-[16/9] overflow-hidden border-b-2 border-black bg-neutral-100">
-			{#if coverUrl}
-				<img src={coverUrl} alt={t.name} loading="lazy" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" />
+		<div class="relative aspect-[16/9] overflow-hidden border-b-2 border-black bg-neutral-950">
+			{#if coverUrl && !imgFailed}
+				<img src={coverUrl} alt={t.name} loading="lazy" onerror={() => (imgFailed = true)} class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" />
 			{:else}
-				<div class="w-full h-full flex items-center justify-center">
-					<Trophy size={36} class="text-neutral-300" aria-hidden="true" />
+				<div
+					class="relative w-full h-full flex items-center justify-center bg-neutral-950 overflow-hidden"
+					style="background-image: linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px); background-size: 20px 20px;"
+				>
+					<span class="pointer-events-none absolute top-0 right-0 w-2 h-2 bg-accent" aria-hidden="true"></span>
+					{#if formatLabel}
+						<span class="pointer-events-none absolute bottom-1 right-2 text-2xl font-black uppercase tracking-widest text-white/10 select-none" aria-hidden="true">{formatLabel}</span>
+					{/if}
+					<Trophy size={36} class="text-white/25" aria-hidden="true" />
 				</div>
 			{/if}
 			<span class="absolute top-2 left-2 text-[10px] font-black px-1.5 py-0.5 border border-black {statusVariant.variant}">{statusVariant.label}</span>
@@ -81,7 +100,7 @@
 				<span class="absolute top-2 right-2 text-[10px] font-black bg-accent text-white px-1.5 py-0.5">{fee}</span>
 			{/if}
 		</div>
-		<div class="p-3 flex flex-col flex-1">
+		<div class="p-4 flex flex-col flex-1">
 			<div class="font-black text-base tracking-tight truncate">{t.name}</div>
 			<div class="flex items-center gap-2 mt-1 text-xs text-neutral-500 font-bold">
 				<span class="truncate">{t.game || '综合'}</span>
