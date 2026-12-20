@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { api } from '$lib/api/client';
-	import { ArrowRight, Check, Circle, QrCode, Image as ImageIcon, Video as VideoIcon, Ticket as TicketIcon, Handshake as HandshakeIcon, ClipboardList as ClipboardListIcon, ScrollText as ScrollTextIcon, Pencil as PencilIcon } from 'lucide-svelte';
+	import { ArrowRight, Check, Circle, QrCode, Image as ImageIcon, Video as VideoIcon, Ticket as TicketIcon, Handshake as HandshakeIcon, ClipboardList as ClipboardListIcon, ScrollText as ScrollTextIcon, Pencil as PencilIcon, Radio, Copy, ExternalLink, Share2 } from 'lucide-svelte';
 	import QRCode from 'qrcode';
 	import { untrack } from 'svelte';
 	import Button from '$lib/components/Button.svelte';
@@ -9,6 +9,7 @@
 	import Label from '$lib/components/Label.svelte';
 	import Select from '$lib/components/Select.svelte';
 	import SeedRankingPanel from '$lib/components/SeedRankingPanel.svelte';
+	import SharePosterModal from '$lib/components/SharePosterModal.svelte';
 	import { FORMAT_MAP, TOURNAMENT_STATUS_MAP, REGISTRATION_STATUS_MAP } from '$lib/constants/tournament';
 	import StatusBadge from '$lib/components/StatusBadge.svelte';
 	import PanelHeader from '$lib/components/PanelHeader.svelte';
@@ -357,12 +358,186 @@
 				.catch(() => { stats = null; });
 		}
 	});
+
+	// —— 导播与推广：OBS 直播挂件 + 招募海报 ——
+	let shareOpen = $state(false);
+	let overlayTheme = $state<'transparent' | 'dark' | 'light'>('transparent');
+	let overlayMatchId = $state('');
+	let overlayMatches = $state<any[]>([]);
+	let overlayMatchesLoaded = $state(false);
+	let siteOrigin = $state('');
+
+	$effect(() => {
+		if (typeof window !== 'undefined') siteOrigin = window.location.origin;
+	});
+
+	$effect(() => {
+		if (data.tournament?.id && !overlayMatchesLoaded) {
+			overlayMatchesLoaded = true;
+			api.get<any[]>(`/tournaments/${data.tournament.id}/matches`)
+				.then((res) => { overlayMatches = Array.isArray(res) ? res : []; })
+				.catch(() => { overlayMatches = []; });
+		}
+	});
+
+	const scoreboardOverlayUrl = $derived.by(() => {
+		const params = new URLSearchParams();
+		if (overlayTheme !== 'transparent') params.set('theme', overlayTheme);
+		if (overlayMatchId) params.set('matchId', overlayMatchId);
+		const qs = params.toString();
+		return `${siteOrigin}/overlay/tournaments/${data.tournament.id}/scoreboard${qs ? `?${qs}` : ''}`;
+	});
+
+	const bracketOverlayUrl = $derived.by(() => {
+		const params = new URLSearchParams();
+		if (overlayTheme !== 'transparent') params.set('theme', overlayTheme);
+		const qs = params.toString();
+		return `${siteOrigin}/overlay/tournaments/${data.tournament.id}/bracket${qs ? `?${qs}` : ''}`;
+	});
+
+	async function copyOverlayUrl(url: string, label: string) {
+		try {
+			await navigator.clipboard.writeText(url);
+			success(`${label}链接已复制`);
+		} catch {
+			error('复制失败，请手动复制');
+		}
+	}
+
+	const organizerSteps = $derived([
+		{ num: 1, title: '分享招募', done: (teams?.length ?? 0) > 0, hint: '导出扫码海报发群' },
+		{ num: 2, title: '审核与签到', done: (checkins?.stats?.checked ?? 0) > 0 || t.status !== 'draft', hint: '确认参赛队伍名单' },
+		{ num: 3, title: '生成赛程', done: t.status !== 'draft' || overlayMatches.length > 0, hint: '一键生成对阵图' },
+		{ num: 4, title: '录入赛果', done: t.status === 'completed' || (stats?.completedMatches ?? 0) > 0, hint: '支持 OBS 实时同步' },
+	]);
 </script>
+
+<svelte:head>
+	<title>{t.name} — 管理后台 — Tournix</title>
+</svelte:head>
 
 <div>
 	<div class="mb-6">
 		<BackLink href="/admin/tournaments">← 返回赛事列表</BackLink>
 	</div>
+
+	<!-- 4 步开赛进度引导条 -->
+	<div class="grid grid-cols-2 lg:grid-cols-4 border-l border-t border-black mb-6">
+		{#each organizerSteps as step}
+			<div class="border-r border-b border-black px-4 py-3 {step.done ? 'bg-black text-white' : 'bg-white text-black'}">
+				<div class="flex items-center justify-between gap-2">
+					<span class="text-[10px] font-black uppercase tracking-widest {step.done ? 'text-accent' : 'text-neutral-400'}">STEP {step.num}</span>
+					{#if step.done}
+						<Check size={13} class="text-accent shrink-0" aria-hidden="true" />
+					{:else}
+						<Circle size={11} class="text-neutral-300 shrink-0" aria-hidden="true" />
+					{/if}
+				</div>
+				<div class="font-black text-sm mt-1">{step.title}</div>
+				<div class="text-[11px] font-bold mt-0.5 {step.done ? 'text-white/60' : 'text-neutral-500'}">{step.hint}</div>
+			</div>
+		{/each}
+	</div>
+
+	<!-- 导播与推广：OBS 直播挂件 + 招募海报 -->
+	<div class="border-2 border-black bg-white mb-6">
+		<PanelHeader title="导播与推广" watermark="Broadcast">
+			{#snippet right()}
+				<span class="hidden md:block text-[10px] font-bold text-neutral-400 uppercase tracking-wider">OBS 透明挂件 · 扫码招募海报</span>
+			{/snippet}
+		</PanelHeader>
+		<div class="p-4 space-y-4">
+			<!-- Theme & Match Controls -->
+			<div class="flex flex-wrap items-center justify-between gap-3">
+				<div class="flex items-center gap-1.5 flex-wrap">
+					<span class="text-xs font-black text-neutral-500 mr-1">挂件背景</span>
+					{#each [
+						{ value: 'transparent', label: '透明背景' },
+						{ value: 'dark', label: '暗黑底' },
+						{ value: 'light', label: '纯白底' },
+					] as opt}
+						<button
+							type="button"
+							onclick={() => (overlayTheme = opt.value as 'transparent' | 'dark' | 'light')}
+							class="px-2.5 py-1 text-xs font-bold border transition-colors duration-150 {overlayTheme === opt.value ? 'bg-black text-white border-black' : 'bg-white text-black border-black/30 hover:border-black'}"
+						>{opt.label}</button>
+					{/each}
+				</div>
+				<button
+					type="button"
+					onclick={() => (shareOpen = true)}
+					class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-black bg-accent text-white border border-accent hover:opacity-90 transition-opacity duration-150"
+				>
+					<Share2 size={14} class="shrink-0" aria-hidden="true" />
+					生成招募海报 / 复制文案
+				</button>
+			</div>
+
+			{#if overlayMatches.length > 0}
+				<div class="flex items-center gap-2 flex-wrap">
+					<span class="text-xs font-black text-neutral-500 shrink-0">比分条对局</span>
+					<button
+						type="button"
+						onclick={() => (overlayMatchId = '')}
+						class="px-2.5 py-1 text-xs font-bold border transition-colors duration-150 {overlayMatchId === '' ? 'bg-black text-white border-black' : 'bg-white text-black border-black/30 hover:border-black'}"
+					>自动追踪进行中</button>
+					{#each overlayMatches.filter((m) => m.team1 && m.team2).slice(0, 6) as m}
+						<button
+							type="button"
+							onclick={() => (overlayMatchId = m.id)}
+							class="px-2.5 py-1 text-xs font-bold border transition-colors duration-150 {overlayMatchId === m.id ? 'bg-black text-white border-black' : 'bg-white text-black border-black/30 hover:border-black'}"
+						>{m.team1.name} vs {m.team2.name}</button>
+					{/each}
+				</div>
+			{/if}
+
+			<div class="grid grid-cols-1 lg:grid-cols-2 gap-3">
+				<div class="border border-black p-3 bg-neutral-50">
+					<div class="flex items-center justify-between gap-2 mb-2">
+						<span class="inline-flex items-center gap-1.5 font-black text-xs">
+							<Radio size={13} class="text-accent shrink-0" aria-hidden="true" />
+							OBS 实时比分条
+						</span>
+						<span class="text-[10px] font-bold text-neutral-500">推荐 1920×160</span>
+					</div>
+					<div class="text-[11px] font-mono text-neutral-700 bg-white border border-black/20 px-2.5 py-1.5 truncate mb-2.5">
+						{scoreboardOverlayUrl}
+					</div>
+					<div class="flex gap-2">
+						<button type="button" onclick={() => copyOverlayUrl(scoreboardOverlayUrl, '实时比分条')} class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-black bg-black text-white hover:bg-accent transition-colors duration-150">
+							<Copy size={12} aria-hidden="true" />复制链接
+						</button>
+						<a href={scoreboardOverlayUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold border border-black bg-white text-black hover:bg-neutral-100 transition-colors duration-150">
+							<ExternalLink size={12} aria-hidden="true" />预览
+						</a>
+					</div>
+				</div>
+
+				<div class="border border-black p-3 bg-neutral-50">
+					<div class="flex items-center justify-between gap-2 mb-2">
+						<span class="inline-flex items-center gap-1.5 font-black text-xs">
+							<Radio size={13} class="text-accent shrink-0" aria-hidden="true" />
+							OBS 纯净赛程图
+						</span>
+						<span class="text-[10px] font-bold text-neutral-500">推荐 1920×1080</span>
+					</div>
+					<div class="text-[11px] font-mono text-neutral-700 bg-white border border-black/20 px-2.5 py-1.5 truncate mb-2.5">
+						{bracketOverlayUrl}
+					</div>
+					<div class="flex gap-2">
+						<button type="button" onclick={() => copyOverlayUrl(bracketOverlayUrl, '纯净赛程图')} class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-black bg-black text-white hover:bg-accent transition-colors duration-150">
+							<Copy size={12} aria-hidden="true" />复制链接
+						</button>
+						<a href={bracketOverlayUrl} target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold border border-black bg-white text-black hover:bg-neutral-100 transition-colors duration-150">
+							<ExternalLink size={12} aria-hidden="true" />预览
+						</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<SharePosterModal open={shareOpen} tournament={t} teamCount={teams?.length ?? 0} onclose={() => (shareOpen = false)} />
 
 	<!-- Banner 预览 -->
 	{#if t.coverImage ?? t.cover_image}

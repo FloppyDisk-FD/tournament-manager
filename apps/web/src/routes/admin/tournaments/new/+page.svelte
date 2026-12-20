@@ -70,6 +70,10 @@
 	}
 </script>
 
+<svelte:head>
+	<title>创建赛事 — 管理后台 — Tournix</title>
+</svelte:head>
+
 <div>
 	<div class="mb-6">
 		<BackLink href="/admin/tournaments">← 返回赛事列表</BackLink>

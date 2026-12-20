@@ -15,6 +15,7 @@
 	let { children } = $props();
 
 	const pathname = $derived(page.url.pathname);
+	const isOverlay = $derived(pathname.startsWith('/overlay/'));
 	function isNavActive(href: string): boolean {
 		if (href === '/tournaments') {
 			return pathname === '/tournaments' || (pathname.startsWith('/tournaments/') && !pathname.startsWith('/tournaments/archived'));
@@ -144,6 +145,7 @@
 	}
 
 	onMount(() => {
+		if (isOverlay) return;
 		// 解析 Neon 会话 → 本地映射用户（未登录静默返回 null）
 		initAuth().then((user) => {
 			if (user) {
@@ -199,8 +201,24 @@
 			window.removeEventListener('pointerdown', onPointerDown);
 		};
 	});
+
+	// OBS 直播挂件路由保持完全透明背景
+	$effect(() => {
+		if (!isOverlay || typeof document === 'undefined') return;
+		const prevHtmlBg = document.documentElement.style.background;
+		const prevBodyBg = document.body.style.background;
+		document.documentElement.style.background = 'transparent';
+		document.body.style.background = 'transparent';
+		return () => {
+			document.documentElement.style.background = prevHtmlBg;
+			document.body.style.background = prevBodyBg;
+		};
+	});
 </script>
 
+{#if isOverlay}
+	{@render children()}
+{:else}
 <div class="min-h-screen flex flex-col">
 	{#if navigating}
 		<div class="fixed top-0 left-0 right-0 h-0.5 bg-accent z-[100]" aria-hidden="true">
@@ -488,3 +506,4 @@
 
 <Toast />
 		<CookieConsent />
+{/if}

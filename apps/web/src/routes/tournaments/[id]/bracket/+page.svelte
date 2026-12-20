@@ -1,13 +1,31 @@
 <script lang="ts">
-	import { GitFork, Star, ArrowRight } from 'lucide-svelte';
+	import { onMount } from 'svelte';
+	import { GitFork, LayoutList, Star, ArrowRight } from 'lucide-svelte';
 	import Button from '$lib/components/Button.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import { api } from '$lib/api/client';
 
 	let { data } = $props();
-	let bracketEl: HTMLElement;
+	let bracketEl: HTMLElement | undefined = $state();
 	let exporting = $state(false);
 	const stages: any[] = $derived(data.bracket?.stages ?? []);
+
+	// 视图模式：桌面默认完整树状图，移动端默认轮次卡片视图
+	let viewMode = $state<'tree' | 'rounds'>('tree');
+	let selectedStageIdx = $state(0);
+	let selectedRoundIdx = $state(0);
+
+	onMount(() => {
+		if (window.innerWidth < 768) {
+			viewMode = 'rounds';
+		}
+	});
+
+	const activeStage = $derived(normalizedStage(stages[selectedStageIdx] ?? stages[0]));
+	const activeRounds = $derived((activeStage?.rounds ?? []).filter((r: any) => (r.matches ?? []).length > 0));
+	const safeRoundIdx = $derived(Math.min(selectedRoundIdx, Math.max(activeRounds.length - 1, 0)));
+	const activeRound = $derived(activeRounds[safeRoundIdx] ?? null);
+	const isElimStage = $derived(activeStage && activeStage.type !== 'swiss' && activeStage.type !== 'round_robin');
 
 	// hover 队伍详情（懒加载 + 缓存）
 	const teamCache = new Map<string, any>();
@@ -217,6 +235,7 @@
 	}
 
 	async function exportImage() {
+		if (!bracketEl) return;
 		exporting = true;
 		try {
 			// 导出前临时恢复 100% 缩放，避免图片被缩放影响
@@ -265,33 +284,57 @@
 				{data.tournament.name} — 赛程图
 			</h1>
 		</div>
-		<div class="flex items-center gap-2 shrink-0">
-			<div class="flex items-center border border-black bg-white">
+		<div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+			<div class="flex items-center border border-black bg-white" role="tablist" aria-label="赛程视图切换">
 				<button
-					onclick={() => zoomBy(-0.1)}
-					class="px-2.5 py-1.5 text-sm font-black hover:bg-neutral-100 transition-colors duration-150"
-					aria-label="缩小"
-				>−</button>
+					type="button"
+					role="tab"
+					aria-selected={viewMode === 'tree'}
+					onclick={() => (viewMode = 'tree')}
+					class="px-2.5 py-1.5 text-xs font-bold inline-flex items-center gap-1 transition-colors duration-150 {viewMode === 'tree' ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-100'}"
+				>
+					<GitFork size={12} class="shrink-0" aria-hidden="true" />
+					<span class="hidden sm:inline">树状图</span>
+				</button>
 				<button
-					onclick={() => (zoom = 1)}
-					class="px-2.5 py-1.5 text-xs font-bold border-x border-black tabular-nums hover:bg-neutral-100 transition-colors duration-150"
-					aria-label="重置缩放"
-				>{Math.round(zoom * 100)}%</button>
-				<button
-					onclick={() => zoomBy(0.1)}
-					class="px-2.5 py-1.5 text-sm font-black hover:bg-neutral-100 transition-colors duration-150"
-					aria-label="放大"
-				>+</button>
+					type="button"
+					role="tab"
+					aria-selected={viewMode === 'rounds'}
+					onclick={() => (viewMode = 'rounds')}
+					class="px-2.5 py-1.5 text-xs font-bold border-l border-black inline-flex items-center gap-1 transition-colors duration-150 {viewMode === 'rounds' ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-100'}"
+				>
+					<LayoutList size={12} class="shrink-0" aria-hidden="true" />
+					<span class="hidden sm:inline">轮次卡片</span>
+				</button>
 			</div>
-			<Button
-				onclick={exportImage}
-				disabled={exporting}
-				en="Export"
-				class="rounded-none shrink-0"
-				aria-label="导出赛程图为图片"
-			>
-			{exporting ? '导出中...' : '导出为图片 →'}
-		</Button>
+			{#if viewMode === 'tree'}
+				<div class="flex items-center border border-black bg-white">
+					<button
+						onclick={() => zoomBy(-0.1)}
+						class="px-2.5 py-1.5 text-sm font-black hover:bg-neutral-100 transition-colors duration-150"
+						aria-label="缩小"
+					>−</button>
+					<button
+						onclick={() => (zoom = 1)}
+						class="px-2.5 py-1.5 text-xs font-bold border-x border-black tabular-nums hover:bg-neutral-100 transition-colors duration-150"
+						aria-label="重置缩放"
+					>{Math.round(zoom * 100)}%</button>
+					<button
+						onclick={() => zoomBy(0.1)}
+						class="px-2.5 py-1.5 text-sm font-black hover:bg-neutral-100 transition-colors duration-150"
+						aria-label="放大"
+					>+</button>
+				</div>
+				<Button
+					onclick={exportImage}
+					disabled={exporting}
+					en="Export"
+					class="rounded-none shrink-0"
+					aria-label="导出赛程图为图片"
+				>
+					{exporting ? '导出中...' : '导出图片 →'}
+				</Button>
+			{/if}
 		</div>
 	</div>
 
@@ -679,35 +722,127 @@
 		</div>
 	{/snippet}
 
-	<div class="p-4 md:p-6 overflow-auto animate-enter bg-white/70 backdrop-blur-md" bind:this={bracketEl}>
-		{#if stages.length > 0}
-			<div class="flex gap-10 flex-nowrap" style="zoom: {zoom}">
-				{#each stages as rawStage}
-				{@const stage = normalizedStage(rawStage)}
-				<div class="flex flex-col shrink-0 {stage.type === 'losers_bracket' ? 'bg-neutral-100/70 p-3' : ''}">
-					<div class="mb-4 border-b border-black pb-1 flex items-center gap-2">
-						<span class="w-2 h-2 shrink-0 {stage.type === 'losers_bracket' || stage.type === 'grand_final' ? 'bg-accent' : stage.type === 'winners_bracket' && data.tournament.format !== 'single_elim' ? 'bg-black' : 'bg-neutral-400'}" aria-hidden="true"></span>
-						<h3 class="font-black text-base md:text-lg tracking-tight">{stage.name}</h3>
-						{#if stage.type === 'winners_bracket' && data.tournament.format !== 'single_elim'}
-							<span class="ml-1 text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 bg-black text-white">胜者组</span>
-						{:else if stage.type === 'losers_bracket'}
-							<span class="ml-1 text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 bg-accent text-white">败者组</span>
+	{#if viewMode === 'rounds'}
+		<div class="p-4 md:p-6 max-w-3xl mx-auto">
+			{#if stages.length === 0}
+				<EmptyState icon={GitFork} title="暂无赛程数据" class="py-20" />
+			{:else}
+				{#if stages.length > 1}
+					<div class="flex flex-wrap gap-1.5 mb-4">
+						{#each stages as rs, si}
+							{@const st = normalizedStage(rs)}
+							<button
+								type="button"
+								onclick={() => { selectedStageIdx = si; selectedRoundIdx = 0; }}
+								class="px-3 py-1.5 text-xs font-black border transition-colors duration-150 {selectedStageIdx === si ? 'bg-black text-white border-black' : 'bg-white text-black border-black/30 hover:border-black'}"
+							>
+								{st.name}
+							</button>
+						{/each}
+					</div>
+				{/if}
+
+				{#if activeRounds.length > 0}
+					<div class="flex gap-1.5 overflow-x-auto pb-2 mb-4" role="tablist" aria-label="轮次切换">
+						{#each activeRounds as r, ri}
+							<button
+								type="button"
+								role="tab"
+								aria-selected={safeRoundIdx === ri}
+								onclick={() => (selectedRoundIdx = ri)}
+								class="px-3 py-2 text-xs font-black border whitespace-nowrap shrink-0 transition-colors duration-150 {safeRoundIdx === ri ? 'bg-accent text-white border-accent' : 'bg-white text-black border-black hover:bg-neutral-50'}"
+							>
+								{isElimStage ? roundLabel(r.round, activeRounds.length) : `第 ${r.round} 轮`}
+								<span class="ml-1 opacity-70 tabular-nums">{r.matches.length}</span>
+							</button>
+						{/each}
+					</div>
+
+					<div class="space-y-3">
+						{#each sortRound(activeRound?.matches ?? []) as m}
+							{@const winner = getWinner(m)}
+							{@const t1Win = !!(winner && m.team1 && winner.id === m.team1.id)}
+							{@const t2Win = !!(winner && m.team2 && winner.id === m.team2.id)}
+							{@const ongoing = m.status === 'in_progress'}
+							<div class="border-2 {ongoing ? 'border-accent' : 'border-black'} bg-white">
+								<div class="flex items-center justify-between px-3 py-1.5 border-b border-black/15 bg-neutral-50">
+									<span class="text-[10px] font-black uppercase tracking-widest {ongoing ? 'text-accent' : 'text-neutral-500'} inline-flex items-center gap-1.5">
+										{#if ongoing}
+											<span class="w-1.5 h-1.5 rounded-full bg-accent status-dot" aria-hidden="true"></span>
+											进行中
+										{:else if m.status === 'completed'}
+											已结束
+										{:else if m.status === 'walkthrough'}
+											轮空
+										{:else}
+											待赛
+										{/if}
+									</span>
+									{#if gamesSummary(m)}
+										<span class="text-[10px] font-bold text-neutral-500 tabular-nums">{gamesSummary(m)}</span>
+									{/if}
+								</div>
+								<div class="divide-y divide-black/10">
+									<div class="flex items-center gap-2.5 px-3 py-3 {t1Win ? 'font-black bg-neutral-50' : t2Win ? 'opacity-50' : 'font-bold'}">
+										<span class="w-6 text-[10px] font-bold text-neutral-400 tabular-nums shrink-0">{m.team1?.seed != null ? `#${m.team1.seed}` : ''}</span>
+										{#if logoUrlOf(m.team1)}
+											<img src={logoUrlOf(m.team1)} alt="" class="w-5 h-5 object-contain shrink-0" loading="lazy" />
+										{:else if logoEmojiOf(m.team1)}
+											<span class="w-5 h-5 flex items-center justify-center text-sm shrink-0" aria-hidden="true">{logoEmojiOf(m.team1)}</span>
+										{/if}
+										<span class="flex-1 min-w-0 truncate text-sm">{m.team1 ? m.team1.name : 'TBD'}</span>
+										<span class="text-lg font-black tabular-nums shrink-0">{m.team1_score ?? 0}</span>
+									</div>
+									<div class="flex items-center gap-2.5 px-3 py-3 {t2Win ? 'font-black bg-neutral-50' : t1Win ? 'opacity-50' : 'font-bold'}">
+										<span class="w-6 text-[10px] font-bold text-neutral-400 tabular-nums shrink-0">{m.team2?.seed != null ? `#${m.team2.seed}` : ''}</span>
+										{#if logoUrlOf(m.team2)}
+											<img src={logoUrlOf(m.team2)} alt="" class="w-5 h-5 object-contain shrink-0" loading="lazy" />
+										{:else if logoEmojiOf(m.team2)}
+											<span class="w-5 h-5 flex items-center justify-center text-sm shrink-0" aria-hidden="true">{logoEmojiOf(m.team2)}</span>
+										{/if}
+										<span class="flex-1 min-w-0 truncate text-sm">{m.team2 ? m.team2.name : 'TBD'}</span>
+										<span class="text-lg font-black tabular-nums shrink-0">{m.team2_score ?? 0}</span>
+									</div>
+								</div>
+							</div>
+						{/each}
+					</div>
+				{:else}
+					<EmptyState icon={GitFork} title="当前阶段暂无比赛" class="py-16" />
+				{/if}
+			{/if}
+		</div>
+	{:else}
+		<div class="p-4 md:p-6 overflow-auto animate-enter bg-white/70 backdrop-blur-md" bind:this={bracketEl}>
+			{#if stages.length > 0}
+				<div class="flex gap-10 flex-nowrap" style="zoom: {zoom}">
+					{#each stages as rawStage}
+					{@const stage = normalizedStage(rawStage)}
+					<div class="flex flex-col shrink-0 {stage.type === 'losers_bracket' ? 'bg-neutral-100/70 p-3' : ''}">
+						<div class="mb-4 border-b border-black pb-1 flex items-center gap-2">
+							<span class="w-2 h-2 shrink-0 {stage.type === 'losers_bracket' || stage.type === 'grand_final' ? 'bg-accent' : stage.type === 'winners_bracket' && data.tournament.format !== 'single_elim' ? 'bg-black' : 'bg-neutral-400'}" aria-hidden="true"></span>
+							<h3 class="font-black text-base md:text-lg tracking-tight">{stage.name}</h3>
+							{#if stage.type === 'winners_bracket' && data.tournament.format !== 'single_elim'}
+								<span class="ml-1 text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 bg-black text-white">胜者组</span>
+							{:else if stage.type === 'losers_bracket'}
+								<span class="ml-1 text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 bg-accent text-white">败者组</span>
+							{/if}
+						</div>
+						{#if stage.type === 'swiss'}
+							{@render swissStage(stage)}
+						{:else if stage.type === 'round_robin'}
+							{@render rrStage(stage)}
+						{:else}
+							{@render elimStage(stage)}
 						{/if}
 					</div>
-					{#if stage.type === 'swiss'}
-						{@render swissStage(stage)}
-					{:else if stage.type === 'round_robin'}
-						{@render rrStage(stage)}
-					{:else}
-						{@render elimStage(stage)}
-					{/if}
+				{/each}
 				</div>
-			{/each}
-			</div>
-		{:else}
-			<EmptyState icon={GitFork} title="暂无赛程数据" class="py-20" />
-		{/if}
-	</div>
+			{:else}
+				<EmptyState icon={GitFork} title="暂无赛程数据" class="py-20" />
+			{/if}
+		</div>
+	{/if}
 	{#if stages.length > 0}
 		<div class="mt-4 border border-black bg-white px-4 py-2.5 flex flex-wrap gap-x-6 gap-y-2 text-[10px] font-black uppercase tracking-wider text-neutral-600">
 			<span class="flex items-center gap-1.5"><span class="w-4 h-[3px] bg-black inline-block"></span>胜者晋级</span>

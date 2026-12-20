@@ -15,7 +15,8 @@
 	import { success, error } from '$lib/stores/toast.svelte';
 	import { resolveLiveEmbed, type LiveEmbed } from '$lib/utils/live';
 	import { renderMarkdown } from '$lib/utils/markdown';
-import { ArrowRight, ChartLine, Trophy } from 'lucide-svelte';
+	import SharePosterModal from '$lib/components/SharePosterModal.svelte';
+import { ArrowRight, ChartLine, Share2, Swords, Trophy } from 'lucide-svelte';
 
 	let { data } = $props();
 
@@ -66,6 +67,43 @@ import { ArrowRight, ChartLine, Trophy } from 'lucide-svelte';
 	let predicting = $state<string | null>(null);
 
 	const user = $derived(getUser());
+	let shareOpen = $state(false);
+
+	// —— 选手视角：我的下一场比赛置顶卡片 ——
+	let myNextMatch = $state<any>(null);
+	let myNextOpponent = $state<string>('');
+	let myNextTeamName = $state<string>('');
+	let myNextLoaded = $state(false);
+
+	$effect(() => {
+		const uid = user?.id;
+		const tid = data.tournament?.id;
+		if (!uid || !tid || myNextLoaded) return;
+		myNextLoaded = true;
+		(async () => {
+			try {
+				const [myTeamsRes, matchesRes] = await Promise.all([
+					api.get<any[]>('/teams/my/teams').catch(() => []),
+					api.get<any[]>(`/tournaments/${tid}/matches`).catch(() => []),
+				]);
+				const myIds = new Set((Array.isArray(myTeamsRes) ? myTeamsRes : []).map((tm: any) => tm.id));
+				if (myIds.size === 0 || !Array.isArray(matchesRes)) return;
+				const relevant = matchesRes.filter(
+					(m: any) =>
+						(m.status === 'in_progress' || m.status === 'pending') &&
+						(myIds.has(m.team1_id ?? m.team1?.id) || myIds.has(m.team2_id ?? m.team2?.id))
+				);
+				const chosen = relevant.find((m: any) => m.status === 'in_progress') ?? relevant[0] ?? null;
+				if (!chosen) return;
+				const isT1 = myIds.has(chosen.team1_id ?? chosen.team1?.id);
+				myNextMatch = chosen;
+				myNextTeamName = (isT1 ? chosen.team1?.name : chosen.team2?.name) ?? '我的队伍';
+				myNextOpponent = (isT1 ? chosen.team2?.name : chosen.team1?.name) ?? 'TBD';
+			} catch {
+				myNextMatch = null;
+			}
+		})();
+	});
 
 	async function loadPredictionData() {
 		if (!user) {
@@ -532,7 +570,15 @@ import { ArrowRight, ChartLine, Trophy } from 'lucide-svelte';
 			</div>
 			<p class="text-sm text-neutral-600">{[t.game, FORMAT_MAP[t.format], `${teams.length}/${t.maxTeams} 队`].filter(Boolean).join(' · ')}</p>
 		</div>
-		<div class="flex items-center gap-3 shrink-0">
+		<div class="flex items-center gap-2.5 shrink-0 flex-wrap">
+			<button
+				type="button"
+				onclick={() => (shareOpen = true)}
+				class="inline-flex items-center gap-1.5 min-h-11 px-4 text-sm font-black border-2 border-black bg-white text-black hover:bg-neutral-100 transition-colors duration-150 whitespace-nowrap press"
+			>
+				<Share2 size={15} class="shrink-0" aria-hidden="true" />
+				分享 / 海报
+			</button>
 			{#if t.status === 'completed'}
 				<Button href="/tournaments/{t.id}/review" en="Review" class="whitespace-nowrap">
 					赛事回顾 →
@@ -543,6 +589,37 @@ import { ArrowRight, ChartLine, Trophy } from 'lucide-svelte';
 			</Button>
 		</div>
 	</div>
+
+	{#if myNextMatch}
+		<div class="border-2 border-black bg-neutral-950 text-white p-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+			<div class="min-w-0">
+				<div class="flex items-center gap-2 mb-1">
+					<span class="w-2 h-2 rounded-full {myNextMatch.status === 'in_progress' ? 'bg-accent status-dot' : 'bg-white/60'}" aria-hidden="true"></span>
+					<span class="text-[11px] font-black uppercase tracking-widest {myNextMatch.status === 'in_progress' ? 'text-accent' : 'text-white/70'}">
+						我的下一场比赛 · {myNextMatch.status === 'in_progress' ? '进行中' : '待开赛'}
+					</span>
+				</div>
+				<div class="font-black text-lg md:text-xl tracking-tight flex items-center gap-2 flex-wrap">
+					<span>{myNextTeamName}</span>
+					<Swords size={16} class="text-accent shrink-0" aria-hidden="true" />
+					<span>{myNextOpponent}</span>
+				</div>
+				<p class="text-xs text-white/60 font-bold mt-1">
+					BO{t.boCount ?? 3}
+					{#if myNextMatch.round} · 第 {myNextMatch.round} 轮{/if}
+					{#if myNextMatch.scheduled_at} · {new Date(myNextMatch.scheduled_at).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}{/if}
+				</p>
+			</div>
+			<div class="flex items-center gap-2 shrink-0">
+				<a href="/tournaments/{t.id}/checkin" class="px-3.5 py-2 text-xs font-black bg-accent text-white border border-accent hover:opacity-90 transition-opacity duration-150 whitespace-nowrap">
+					前往签到
+				</a>
+				<a href="/tournaments/{t.id}/bracket" class="px-3.5 py-2 text-xs font-black bg-white text-black border border-white hover:bg-neutral-200 transition-colors duration-150 whitespace-nowrap">
+					查看赛程图
+				</a>
+			</div>
+		</div>
+	{/if}
 
 	<!-- Tabs -->
 	<div class="border-b-2 border-black mb-6">
@@ -1073,5 +1150,6 @@ import { ArrowRight, ChartLine, Trophy } from 'lucide-svelte';
 			{/if}
 		</div>
 	{/if}
-
 </div>
+
+<SharePosterModal open={shareOpen} tournament={t} teamCount={teams.length} onclose={() => (shareOpen = false)} />

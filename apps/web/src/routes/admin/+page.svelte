@@ -17,6 +17,10 @@
 	]);
 </script>
 
+<svelte:head>
+	<title>管理后台 — Tournix</title>
+</svelte:head>
+
 <div class="animate-enter">
 	<PageHeader title="管理概览" en="Dashboard" />
 

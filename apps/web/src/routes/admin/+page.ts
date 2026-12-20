@@ -1,5 +1,6 @@
 import { redirect, isRedirect } from '@sveltejs/kit';
 import { apiFetch } from '$lib/api/client';
+import { initAuth } from '$lib/stores/auth.svelte';
 
 function ensureAuthorized(res: Response, url: URL) {
 	if (res.status === 401) {
@@ -10,6 +11,7 @@ function ensureAuthorized(res: Response, url: URL) {
 export const load = async ({ url }) => {
 	let stats = { tournaments: 0, ongoing: 0, completed: 0, teams: 0 };
 	let recent: any[] = [];
+	const currentUser = await initAuth();
 	try {
 		const res = await apiFetch('/api/v1/tournaments?limit=100&mine=1');
 		ensureAuthorized(res, url);
@@ -26,15 +28,17 @@ export const load = async ({ url }) => {
 		if (isRedirect(e)) throw e;
 		console.error('[admin overview] fetch tournaments failed:', e);
 	}
-	// 队伍库接口仅系统管理员可访问：无权限时静默为 0（不阻塞概览）
-	try {
-		const teamsRes = await apiFetch('/api/v1/teams');
-		if (teamsRes.ok) {
-			const teamsData = await teamsRes.json();
-			stats.teams = Array.isArray(teamsData) ? teamsData.length : 0;
+	// 队伍库接口仅系统管理员可访问：tournament_manager 不发起请求，避免 403 噪音
+	if (currentUser?.role === 'admin') {
+		try {
+			const teamsRes = await apiFetch('/api/v1/teams');
+			if (teamsRes.ok) {
+				const teamsData = await teamsRes.json();
+				stats.teams = Array.isArray(teamsData) ? teamsData.length : 0;
+			}
+		} catch (e) {
+			console.error('[admin overview] fetch teams failed:', e);
 		}
-	} catch (e) {
-		console.error('[admin overview] fetch teams failed:', e);
 	}
 	return { stats, recent };
 };
