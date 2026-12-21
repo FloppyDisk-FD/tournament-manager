@@ -1,11 +1,7 @@
 <script lang="ts">
-	/** 队伍头部（全局队伍主页 + 赛事内队伍页共用） */
-
 	interface Props {
 		team: any;
-		/** 是否显示种子/分组（赛事上下文） */
 		showSeed?: boolean;
-		/** 右侧附加内容（插槽） */
 		children?: import('svelte').Snippet;
 	}
 
@@ -20,34 +16,33 @@
 	}
 </script>
 
-<div class="relative overflow-hidden bg-black text-white px-4 py-4 mb-6">
-	<div class="flex items-center gap-4 relative z-10 flex-wrap">
+<div class="arena-surface rounded-2xl text-white p-6 md:p-7 mb-6 border border-white/10 shadow-md">
+	<div class="flex items-center gap-4 md:gap-5 flex-wrap">
 		{#if logoUrlOf(team)}
-			<img src={logoUrlOf(team)} alt={team.name} width={56} height={56} class="w-14 h-14 md:w-16 md:h-16 object-contain bg-white p-1 border border-white/30 shrink-0" />
+			<img src={logoUrlOf(team)} alt={team.name} width={64} height={64} class="w-14 h-14 md:w-16 md:h-16 rounded-xl object-contain bg-white p-1.5 border border-white/20 shrink-0" />
 		{:else if team.logo_emoji ?? team.logoEmoji}
-			<div class="w-14 h-14 md:w-16 md:h-16 flex items-center justify-center border border-white/30 bg-white/10 text-3xl shrink-0" aria-hidden="true">{team.logo_emoji ?? team.logoEmoji}</div>
+			<div class="w-14 h-14 md:w-16 md:h-16 rounded-xl flex items-center justify-center border border-white/15 bg-white/10 text-3xl shrink-0" aria-hidden="true">{team.logo_emoji ?? team.logoEmoji}</div>
+		{:else}
+			<div class="w-14 h-14 md:w-16 md:h-16 rounded-xl flex items-center justify-center border border-white/15 bg-white/10 text-xl font-bold text-white shrink-0" aria-hidden="true">
+				{team.name?.slice(0, 1) ?? 'T'}
+			</div>
 		{/if}
-		<div class="min-w-0">
+		<div class="min-w-0 flex-1">
 			<div class="flex items-center gap-3 flex-wrap">
-				<h1 class="font-black text-xl md:text-2xl tracking-tight text-white truncate">{team.name}</h1>
+				<h1 class="font-bold text-2xl md:text-3xl tracking-tight text-white truncate">{team.name}</h1>
 				{#if team.status}
-					<span class="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-white/80 border border-white/40 px-2 py-0.5">
-						<span class="w-1.5 h-1.5 bg-accent" aria-hidden="true"></span>
+					<span class="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-2.5 py-0.5 text-xs font-medium text-zinc-200">
+						<span class="w-1.5 h-1.5 rounded-full {team.status === 'eliminated' ? 'bg-red-500' : 'bg-emerald-400'}" aria-hidden="true"></span>
 						{statusLabel(team.status)}
 					</span>
 				{/if}
 			</div>
 			{#if showSeed && (team.seed != null || team.group_label)}
-				<div class="text-xs font-bold text-white/60 mt-1">
-					种子 #{team.seed}{#if team.seed != null && team.group_label} · {/if}{#if team.group_label}分组 {team.group_label}{/if}
+				<div class="text-xs font-medium text-zinc-400 mt-1.5">
+					{#if team.seed != null}种子 #{team.seed}{/if}{#if team.seed != null && team.group_label} · {/if}{#if team.group_label}分组 {team.group_label}{/if}
 				</div>
 			{/if}
 		</div>
 		{#if children}{@render children()}{/if}
 	</div>
-	<span
-		class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-4xl md:text-5xl leading-none font-black uppercase tracking-widest whitespace-nowrap select-none text-white/10"
-		style="-webkit-mask-image: linear-gradient(to left, black, transparent); mask-image: linear-gradient(to left, black, transparent)"
-		aria-hidden="true"
-	>TEAM</span>
 </div>

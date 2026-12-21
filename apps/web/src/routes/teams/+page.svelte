@@ -1,42 +1,43 @@
 <script lang="ts">
-	import { Users } from 'lucide-svelte';
+	import { Users, ArrowRight } from 'lucide-svelte';
 	import HeroHeader from '$lib/components/HeroHeader.svelte';
+	import EmptyState from '$lib/components/EmptyState.svelte';
 
 	let { data } = $props();
 	const teams: any[] = $derived(data.teams ?? []);
 </script>
 
-<div class="max-w-5xl mx-auto px-4 md:px-8 py-8 md:py-12 animate-enter">
-	<!-- 黑底标题栏（公共组件） -->
-	<HeroHeader title="队伍库" en="Teams" badge="Team Library" subtitle={`共 ${teams.length} 支队伍`} class="mb-8" />
+<svelte:head>
+	<title>队伍库 — Tournix</title>
+</svelte:head>
+
+<div class="max-w-6xl mx-auto px-4 md:px-8 py-8 md:py-10 animate-enter">
+	<HeroHeader title="队伍库" badge="Team Library" subtitle={`共收录 ${teams.length} 支注册战队`} class="mb-6" />
 
 	{#if teams.length === 0}
-		<div class="border border-black bg-white text-center py-16">
-			<p class="text-sm font-bold text-neutral-400">暂无队伍</p>
-			<p class="text-xs text-neutral-400 mt-1">队伍加入赛事后将在队伍库展示</p>
-		</div>
+		<EmptyState icon={Users} title="暂无队伍" description="队伍加入赛事后将在队伍库展示" />
 	{:else}
 		<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
 			{#each teams as t (t.id)}
 				<a
 					href="/teams/{t.id}"
-					class="border border-black bg-white p-4 hover:bg-neutral-50 transition-colors duration-150 flex items-center gap-3 lift animate-enter"
+					class="group rounded-xl border border-zinc-200 bg-white p-4 shadow-xs hover:shadow-md hover:border-zinc-300 hover:-translate-y-0.5 transition-all duration-150 flex items-center gap-3.5"
 				>
 					{#if t.logoUrl}
-						<img src={t.logoUrl} alt={t.name} width={48} height={48} class="w-12 h-12 object-contain border border-black shrink-0" />
+						<img src={t.logoUrl} alt={t.name} width={48} height={48} class="w-12 h-12 rounded-xl object-contain border border-zinc-200 bg-zinc-50 p-1 shrink-0" />
 					{:else if t.logoEmoji}
-						<span class="w-12 h-12 flex items-center justify-center border border-black text-2xl shrink-0">{t.logoEmoji}</span>
+						<span class="w-12 h-12 rounded-xl flex items-center justify-center border border-zinc-200 bg-zinc-50 text-2xl shrink-0">{t.logoEmoji}</span>
 					{:else}
-						<span class="w-12 h-12 flex items-center justify-center border border-black bg-black text-white text-sm font-black shrink-0">{t.name?.slice(0, 1) ?? '?'}</span>
+						<span class="w-12 h-12 rounded-xl flex items-center justify-center bg-zinc-950 text-white text-sm font-bold shrink-0">{t.name?.slice(0, 1) ?? '?'}</span>
 					{/if}
 					<div class="min-w-0 flex-1">
-						<div class="font-black tracking-tight truncate">{t.name}</div>
-						<div class="text-xs font-bold text-neutral-500 mt-0.5 flex items-center gap-1.5">
-							<Users size={12} class="shrink-0" aria-hidden="true" />
+						<div class="font-semibold text-zinc-950 tracking-tight truncate group-hover:text-red-600 transition-colors">{t.name}</div>
+						<div class="text-xs font-medium text-zinc-500 mt-1 flex items-center gap-1.5">
+							<Users size={12} class="text-zinc-400 shrink-0" aria-hidden="true" />
 							<span>{t.playerCount} 名选手</span>
 						</div>
 					</div>
-					<span class="text-sm font-bold text-black shrink-0 transition-transform duration-150 group-hover:translate-x-1">→</span>
+					<ArrowRight size={15} class="text-zinc-400 group-hover:text-red-600 group-hover:translate-x-0.5 transition-all shrink-0" aria-hidden="true" />
 				</a>
 			{/each}
 		</div>

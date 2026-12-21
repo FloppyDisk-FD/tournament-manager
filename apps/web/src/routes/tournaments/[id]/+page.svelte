@@ -293,9 +293,9 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 
 	function matchStatusLabel(m: any): { text: string; cls: string } {
 		if (m.status === 'in_progress') return { text: '进行中', cls: 'bg-accent text-white' };
-		if (m.status === 'completed') return { text: '已结束', cls: 'bg-black text-white' };
-		if (m.status === 'walkthrough') return { text: '轮空', cls: 'bg-neutral-200 text-neutral-600' };
-		return { text: '待赛', cls: 'bg-white text-black border border-black' };
+		if (m.status === 'completed') return { text: '已结束', cls: 'bg-zinc-950 text-white' };
+		if (m.status === 'walkthrough') return { text: '轮空', cls: 'bg-zinc-200 text-zinc-600' };
+		return { text: '待赛', cls: 'bg-white text-zinc-950 border border-zinc-200' };
 	}
 
 	function logoOf(t: any): string | null {
@@ -535,75 +535,93 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 {@html `<script type="application/ld+json">${jsonLd}</script>`}
 
 <div class="max-w-7xl mx-auto px-4 md:px-8 lg:px-16 py-8 md:py-12 animate-enter">
-	<div class="mb-6">
-		<nav aria-label="面包屑" class="flex items-center gap-1.5 text-sm flex-wrap">
-			<a href="/" class="font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150">首页</a>
-			<span class="text-neutral-400 font-bold" aria-hidden="true">/</span>
-			<a href="/tournaments" class="font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150">赛事</a>
-			<span class="text-neutral-400 font-bold" aria-hidden="true">/</span>
-			<span class="font-black text-black truncate max-w-[200px]">{t.name}</span>
+	<div class="mb-5">
+		<nav aria-label="面包屑" class="flex items-center gap-2 text-xs font-medium text-zinc-500 flex-wrap">
+			<a href="/" class="hover:text-zinc-950 transition-colors">首页</a>
+			<span class="text-zinc-300" aria-hidden="true">/</span>
+			<a href="/tournaments" class="hover:text-zinc-950 transition-colors">赛事</a>
+			<span class="text-zinc-300" aria-hidden="true">/</span>
+			<span class="font-semibold text-zinc-900 truncate max-w-[240px]">{t.name}</span>
 		</nav>
 	</div>
 
 	{#if (t.coverImage ?? t.cover_image) && !failedCover}
-		<div class="border border-black overflow-hidden mb-6 lift">
-			<img src={t.coverImage ?? t.cover_image} alt={t.name} onerror={() => (failedCover = true)} class="w-full h-40 md:h-56 object-cover" />
+		<div class="rounded-2xl border border-zinc-200 overflow-hidden mb-5 shadow-sm bg-zinc-950">
+			<img src={t.coverImage ?? t.cover_image} alt={t.name} onerror={() => (failedCover = true)} class="w-full h-44 md:h-60 object-cover" />
 		</div>
 	{/if}
 
-		<div class="flex items-start justify-between mb-6 flex-wrap gap-4">
+	<!-- 深曜石赛事头卡 -->
+	<div class="arena-surface rounded-2xl text-white p-6 md:p-8 mb-5 border border-white/10 shadow-md flex flex-col md:flex-row md:items-center justify-between gap-5">
 		<div class="min-w-0 flex-1">
-			<div class="flex items-center gap-3 mb-1 flex-wrap">
-				<h1 class="font-black text-2xl md:text-4xl tracking-tight text-black">{t.name}</h1>
+			<div class="flex items-center gap-2.5 mb-2.5 flex-wrap">
 				<StatusBadge status={t.status} />
+				<span class="rounded-full bg-white/10 border border-white/10 px-2.5 py-0.5 text-xs font-medium text-zinc-200">
+					{FORMAT_MAP[t.format] ?? t.format}
+				</span>
+				{#if t.game}
+					<span class="rounded-full bg-white/10 border border-white/10 px-2.5 py-0.5 text-xs font-medium text-zinc-200">
+						{t.game}
+					</span>
+				{/if}
 			</div>
-			<p class="text-sm text-neutral-600">{[t.game, FORMAT_MAP[t.format], `${teams.length}/${t.maxTeams} 队`].filter(Boolean).join(' · ')}</p>
+			<h1 class="font-bold text-2xl md:text-4xl tracking-tight text-white">{t.name}</h1>
+			<p class="text-sm text-zinc-400 mt-2 tabular-nums">
+				{teams.length} / {t.maxTeams} 支战队 · BO{t.boCount ?? 3}
+				{#if (t.entryFee ?? 0) > 0} · 报名费 ¥{t.entryFee}{/if}
+			</p>
 		</div>
 		<div class="flex items-center gap-2.5 shrink-0 flex-wrap">
 			<button
 				type="button"
 				onclick={() => (shareOpen = true)}
-				class="inline-flex items-center gap-1.5 min-h-11 px-4 text-sm font-black border-2 border-black bg-white text-black hover:bg-neutral-100 transition-colors duration-150 whitespace-nowrap press"
+				class="inline-flex items-center gap-1.5 min-h-10 px-4 rounded-lg text-sm font-semibold border border-white/20 bg-white/10 text-white hover:bg-white/15 transition-colors whitespace-nowrap press"
 			>
 				<Share2 size={15} class="shrink-0" aria-hidden="true" />
 				分享 / 海报
 			</button>
 			{#if t.status === 'completed'}
-				<Button href="/tournaments/{t.id}/review" en="Review" class="whitespace-nowrap">
+				<a
+					href="/tournaments/{t.id}/review"
+					class="inline-flex items-center gap-1.5 min-h-10 px-4 rounded-lg text-sm font-semibold border border-white/20 bg-white/10 text-white hover:bg-white/15 transition-colors whitespace-nowrap press"
+				>
 					赛事回顾 →
-				</Button>
+				</a>
 			{/if}
-			<Button href="/tournaments/{t.id}/bracket" en="Bracket" class="whitespace-nowrap">
+			<a
+				href="/tournaments/{t.id}/bracket"
+				class="inline-flex items-center gap-1.5 min-h-10 px-5 rounded-lg text-sm font-semibold bg-red-600 text-white hover:bg-red-500 shadow-lg shadow-red-600/20 transition-colors whitespace-nowrap press"
+			>
 				全屏赛程图 →
-			</Button>
+			</a>
 		</div>
 	</div>
 
 	{#if myNextMatch}
-		<div class="border-2 border-black bg-neutral-950 text-white p-4 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+		<div class="rounded-xl border border-zinc-800 bg-zinc-950 text-white p-4 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
 			<div class="min-w-0">
 				<div class="flex items-center gap-2 mb-1">
-					<span class="w-2 h-2 rounded-full {myNextMatch.status === 'in_progress' ? 'bg-accent status-dot' : 'bg-white/60'}" aria-hidden="true"></span>
-					<span class="text-[11px] font-black uppercase tracking-widest {myNextMatch.status === 'in_progress' ? 'text-accent' : 'text-white/70'}">
+					<span class="w-2 h-2 rounded-full {myNextMatch.status === 'in_progress' ? 'bg-red-500 status-dot' : 'bg-zinc-400'}" aria-hidden="true"></span>
+					<span class="text-xs font-semibold {myNextMatch.status === 'in_progress' ? 'text-red-400' : 'text-zinc-300'}">
 						我的下一场比赛 · {myNextMatch.status === 'in_progress' ? '进行中' : '待开赛'}
 					</span>
 				</div>
-				<div class="font-black text-lg md:text-xl tracking-tight flex items-center gap-2 flex-wrap">
+				<div class="font-bold text-lg md:text-xl tracking-tight flex items-center gap-2 flex-wrap">
 					<span>{myNextTeamName}</span>
-					<Swords size={16} class="text-accent shrink-0" aria-hidden="true" />
+					<Swords size={16} class="text-red-500 shrink-0" aria-hidden="true" />
 					<span>{myNextOpponent}</span>
 				</div>
-				<p class="text-xs text-white/60 font-bold mt-1">
+				<p class="text-xs text-zinc-400 font-medium mt-1">
 					BO{t.boCount ?? 3}
 					{#if myNextMatch.round} · 第 {myNextMatch.round} 轮{/if}
 					{#if myNextMatch.scheduled_at} · {new Date(myNextMatch.scheduled_at).toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}{/if}
 				</p>
 			</div>
 			<div class="flex items-center gap-2 shrink-0">
-				<a href="/tournaments/{t.id}/checkin" class="px-3.5 py-2 text-xs font-black bg-accent text-white border border-accent hover:opacity-90 transition-opacity duration-150 whitespace-nowrap">
+				<a href="/tournaments/{t.id}/checkin" class="rounded-lg px-3.5 py-2 text-xs font-semibold bg-red-600 text-white hover:bg-red-500 transition-colors whitespace-nowrap">
 					前往签到
 				</a>
-				<a href="/tournaments/{t.id}/bracket" class="px-3.5 py-2 text-xs font-black bg-white text-black border border-white hover:bg-neutral-200 transition-colors duration-150 whitespace-nowrap">
+				<a href="/tournaments/{t.id}/bracket" class="rounded-lg px-3.5 py-2 text-xs font-semibold bg-white text-zinc-950 hover:bg-zinc-200 transition-colors whitespace-nowrap">
 					查看赛程图
 				</a>
 			</div>
@@ -611,64 +629,64 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 	{/if}
 
 	{#if showBanner}
-		<div class="relative border-2 border-black overflow-hidden mb-4 bg-neutral-100">
+		<div class="relative rounded-xl border border-zinc-200 overflow-hidden mb-4 bg-zinc-100 shadow-xs">
 			<a href={bannerLink} target="_blank" rel="noopener noreferrer" class="block" aria-label="赛事合作横幅">
 				<img src={bannerUrlValue} alt="赛事合作横幅" onerror={() => (failedBanner = true)} class="w-full h-24 md:h-32 object-cover" />
 			</a>
-			<span class="absolute top-2 left-2 px-2 py-0.5 bg-black text-white text-[10px] font-black uppercase tracking-widest pointer-events-none">
-				SPONSORED · 赛事合作
+			<span class="absolute top-2.5 left-2.5 rounded-full px-2.5 py-0.5 bg-zinc-950/85 backdrop-blur-sm text-white text-[10px] font-semibold tracking-wider pointer-events-none">
+				赛事合作 · SPONSORED
 			</span>
 		</div>
 	{/if}
 
 	{#if sponsorList.length > 0}
-		<div class="border-2 border-black bg-white mb-6 flex flex-col sm:flex-row sm:items-stretch overflow-hidden">
-			<div class="bg-black text-white px-4 py-2.5 flex items-center gap-2 shrink-0">
-				<span class="w-1 h-4 bg-accent shrink-0" aria-hidden="true"></span>
-				<span class="font-black text-xs tracking-wider whitespace-nowrap">赛事赞助</span>
-				<span class="text-[10px] font-bold text-white/45 uppercase tracking-widest whitespace-nowrap">Partners</span>
+		<div class="rounded-xl border border-zinc-200 bg-white mb-6 shadow-xs flex flex-col sm:flex-row sm:items-stretch overflow-hidden">
+			<div class="bg-zinc-950 text-white px-4 py-2.5 flex items-center gap-2 shrink-0">
+				<span class="w-1 h-4 rounded-full bg-red-600 shrink-0" aria-hidden="true"></span>
+				<span class="font-semibold text-xs tracking-wide whitespace-nowrap">赛事赞助</span>
+				<span class="text-[10px] font-medium text-zinc-400 uppercase tracking-widest whitespace-nowrap">Partners</span>
 			</div>
-			<div class="flex-1 px-3 py-2.5 bg-neutral-50 flex flex-wrap items-center gap-2">
+			<div class="flex-1 px-3.5 py-2.5 bg-zinc-50/70 flex flex-wrap items-center gap-2">
 				{#each sponsorList as s, i}
 					{#if s.url}
 						<a
 							href={s.url}
 							target="_blank"
 							rel="noopener noreferrer"
-							class="group h-10 px-3 bg-white border border-black/25 hover:border-black hover:shadow-[2px_2px_0_0_#000] transition-all duration-150 inline-flex items-center gap-2"
+							class="group h-9 px-3 rounded-lg bg-white border border-zinc-200 hover:border-zinc-400 hover:shadow-xs transition-all duration-150 inline-flex items-center gap-2"
 						>
 							{#if s.logoUrl && !failedSponsorLogos[i]}
 								<img
 									src={s.logoUrl}
 									alt={s.name}
 									onerror={() => (failedSponsorLogos = { ...failedSponsorLogos, [i]: true })}
-									class="h-5 w-auto max-w-[88px] object-contain shrink-0"
+									class="h-4.5 w-auto max-w-[84px] object-contain shrink-0"
 									loading="lazy"
 								/>
 							{:else}
-								<span class="w-6 h-6 bg-black text-white text-[11px] font-black flex items-center justify-center shrink-0 uppercase">
+								<span class="w-5 h-5 rounded-md bg-zinc-950 text-white text-[10px] font-bold flex items-center justify-center shrink-0 uppercase">
 									{s.name.slice(0, 1)}
 								</span>
 							{/if}
-							<span class="text-xs font-black text-black whitespace-nowrap">{s.name}</span>
-							<ArrowUpRight size={12} class="text-neutral-400 group-hover:text-accent transition-colors shrink-0" aria-hidden="true" />
+							<span class="text-xs font-semibold text-zinc-900 whitespace-nowrap">{s.name}</span>
+							<ArrowUpRight size={12} class="text-zinc-400 group-hover:text-red-600 transition-colors shrink-0" aria-hidden="true" />
 						</a>
 					{:else}
-						<div class="h-10 px-3 bg-white border border-black/25 inline-flex items-center gap-2">
+						<div class="h-9 px-3 rounded-lg bg-white border border-zinc-200 inline-flex items-center gap-2">
 							{#if s.logoUrl && !failedSponsorLogos[i]}
 								<img
 									src={s.logoUrl}
 									alt={s.name}
 									onerror={() => (failedSponsorLogos = { ...failedSponsorLogos, [i]: true })}
-									class="h-5 w-auto max-w-[88px] object-contain shrink-0"
+									class="h-4.5 w-auto max-w-[84px] object-contain shrink-0"
 									loading="lazy"
 								/>
 							{:else}
-								<span class="w-6 h-6 bg-black text-white text-[11px] font-black flex items-center justify-center shrink-0 uppercase">
+								<span class="w-5 h-5 rounded-md bg-zinc-950 text-white text-[10px] font-bold flex items-center justify-center shrink-0 uppercase">
 									{s.name.slice(0, 1)}
 								</span>
 							{/if}
-							<span class="text-xs font-black text-black whitespace-nowrap">{s.name}</span>
+							<span class="text-xs font-semibold text-zinc-900 whitespace-nowrap">{s.name}</span>
 						</div>
 					{/if}
 				{/each}
@@ -677,18 +695,18 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 	{/if}
 
 	<!-- Tabs -->
-	<div class="border-b-2 border-black mb-6">
-		<div class="flex gap-0" role="tablist" aria-label="赛事视图切换">
+	<div class="border-b border-zinc-200 mb-6">
+		<div class="flex gap-1 overflow-x-auto" role="tablist" aria-label="赛事视图切换">
 			{#each tabs as tab}
 				<button
 					role="tab"
 					aria-selected={activeTab === tab.id}
 					onclick={() => selectTab(tab.id)}
 					class={cn(
-						'flex-1 px-2 md:px-6 py-3 min-h-[44px] text-sm font-bold border-b-2 transition-colors duration-150 press text-center whitespace-nowrap',
+						'px-4 md:px-6 py-3 min-h-[44px] text-sm font-semibold border-b-2 transition-colors duration-150 text-center whitespace-nowrap',
 						activeTab === tab.id
-							? 'border-accent text-black bg-neutral-50'
-							: 'border-transparent text-neutral-500 hover:text-black'
+							? 'border-red-600 text-zinc-950'
+							: 'border-transparent text-zinc-500 hover:text-zinc-900 hover:border-zinc-300'
 					)}
 				>
 					{tab.label}
@@ -700,15 +718,15 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 	{#if activeTab === 'overview'}
 		<div class="animate-enter">
 			{#if liveUrlValue}
-				<div class="border border-black bg-white mb-8">
-					<div class="relative overflow-hidden flex items-center justify-between px-4 py-3 bg-black text-white">
-						<div class="flex items-center gap-2 relative z-10">
-							<span class="inline-block w-1 h-1 bg-accent shrink-0" aria-hidden="true"></span>
-							<span class="font-black text-base tracking-tight">直播</span>
+				<div class="rounded-xl border border-zinc-200 bg-white shadow-xs overflow-hidden mb-6">
+					<div class="flex items-center justify-between px-5 py-3.5 border-b border-zinc-200 bg-zinc-50/70">
+						<div class="flex items-center gap-2.5">
+							<span class="inline-block w-1 h-4 rounded-full bg-red-600 shrink-0" aria-hidden="true"></span>
+							<span class="font-semibold text-sm text-zinc-950">赛事直播</span>
 						</div>
 						{#if liveInfo}
 							<a href={liveInfo.url} target="_blank" rel="noopener noreferrer"
-								class="relative z-10 text-xs font-bold text-white border border-white/60 px-3 py-1.5 hover:bg-white hover:text-black transition-colors duration-150">
+								class="rounded-lg text-xs font-semibold text-zinc-700 border border-zinc-300 bg-white px-3 py-1.5 hover:bg-zinc-50 transition-colors">
 								{liveInfo.kind === 'iframe' ? `在 ${livePlatformLabel(liveInfo.url)} 观看` : '新窗口观看'} →
 							</a>
 						{/if}
@@ -718,9 +736,9 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 							title="赛事直播" sandbox="allow-scripts allow-same-origin allow-presentation"></iframe>
 					{:else if liveInfo?.kind === 'link'}
 						<div class="p-6 text-center">
-							<p class="text-sm font-bold text-black">该直播平台不支持页内嵌入</p>
+							<p class="text-sm font-medium text-zinc-700">该直播平台不支持页内嵌入</p>
 							<a href={liveUrlValue} target="_blank" rel="noopener noreferrer"
-								class="inline-block mt-3 text-sm font-bold text-black border border-black px-4 py-2 hover:bg-neutral-100 transition-colors duration-150">
+								class="inline-block mt-3 rounded-lg text-sm font-semibold text-white bg-zinc-950 px-4 py-2 hover:bg-zinc-800 transition-colors">
 								前往观看 →
 							</a>
 						</div>
@@ -728,63 +746,59 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 				</div>
 			{/if}
 			{#if data.tournament?.rules}
-				<div class="border border-black bg-white mb-8">
-					<div class="relative overflow-hidden flex items-center justify-between px-4 py-3 bg-black text-white">
-						<div class="flex items-center gap-2 relative z-10">
-							<span class="inline-block w-1 h-1 bg-accent shrink-0" aria-hidden="true"></span>
-							<span class="font-black text-base tracking-tight">赛事规则</span>
+				<div class="rounded-xl border border-zinc-200 bg-white shadow-xs overflow-hidden mb-6">
+					<div class="flex items-center justify-between px-5 py-3.5 border-b border-zinc-200 bg-zinc-50/70">
+						<div class="flex items-center gap-2.5">
+							<span class="inline-block w-1 h-4 rounded-full bg-red-600 shrink-0" aria-hidden="true"></span>
+							<span class="font-semibold text-sm text-zinc-950">赛事规则</span>
 						</div>
-						<a href="/tournaments/{data.tournament.id}/rules" class="relative z-10 inline-flex items-center gap-1 text-xs font-black text-white/70 hover:text-accent transition-colors duration-150">
+						<a href="/tournaments/{data.tournament.id}/rules" class="inline-flex items-center gap-1 text-xs font-semibold text-zinc-600 hover:text-zinc-950 transition-colors">
 							完整规则
 							<ArrowRight size={12} class="shrink-0" aria-hidden="true" />
 						</a>
 					</div>
-					<div class="p-4 md:p-5 rules-markdown">{@html rulesHtml}</div>
+					<div class="p-5 rules-markdown">{@html rulesHtml}</div>
 				</div>
 			{/if}
-			<div class="grid grid-cols-2 md:grid-cols-4 gap-0 border-l border-t border-black mb-8">
-				{#each [{ label: '赛制', value: FORMAT_MAP[t.format] }, { label: '队伍', value: `${teams.length}/${t.maxTeams}` }, { label: '局数', value: `BO${t.boCount}` }, { label: '状态', value: TOURNAMENT_STATUS_MAP[t.status]?.label ?? t.status }] as stat, i}
-					<div class="border-r border-b border-black bg-white p-4 lift animate-enter" style="animation-delay:{i * 50}ms">
-						<div class="text-xs text-neutral-500 font-bold uppercase tracking-wider">{stat.label}</div>
-						<div class="font-black text-lg mt-1">{stat.value}</div>
+			<div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+				{#each [{ label: '赛制', value: FORMAT_MAP[t.format] }, { label: '队伍规模', value: `${teams.length}/${t.maxTeams}` }, { label: '比赛局数', value: `BO${t.boCount}` }, { label: '当前状态', value: TOURNAMENT_STATUS_MAP[t.status]?.label ?? t.status }] as stat}
+					<div class="rounded-xl border border-zinc-200 bg-white p-4 shadow-xs">
+						<div class="text-xs text-zinc-500 font-medium">{stat.label}</div>
+						<div class="font-bold text-xl mt-1.5 text-zinc-950 tabular-nums">{stat.value}</div>
 					</div>
 				{/each}
 			</div>
 
-			<div class="grid grid-cols-1 {myEntryTeams.length > 0 ? 'lg:grid-cols-2' : ''} gap-4 mb-8">
+			<div class="grid grid-cols-1 {myEntryTeams.length > 0 ? 'lg:grid-cols-2' : ''} gap-4 mb-6">
 				{#if regOpen}
-					<div class="border border-black bg-white">
-					<div class="relative overflow-hidden flex items-center justify-between px-4 py-3 bg-black text-white">
-						<div class="flex items-center gap-2 relative z-10">
-							<span class="inline-block w-1 h-1 bg-accent shrink-0" aria-hidden="true"></span>
-							<span class="font-black text-base tracking-tight">报名参赛</span>
+					<div class="rounded-xl border border-zinc-200 bg-white shadow-xs overflow-hidden">
+					<div class="flex items-center justify-between px-5 py-3.5 border-b border-zinc-200 bg-zinc-50/70">
+						<div class="flex items-center gap-2.5">
+							<span class="inline-block w-1 h-4 rounded-full bg-red-600 shrink-0" aria-hidden="true"></span>
+							<span class="font-semibold text-sm text-zinc-950">报名参赛</span>
 						</div>
-						<span
-							class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-4xl leading-none font-black uppercase tracking-widest whitespace-nowrap select-none text-white/15"
-							style="-webkit-mask-image: linear-gradient(to right, transparent, black); mask-image: linear-gradient(to right, transparent, black)"
-						>Register</span>
 					</div>
 					<div class="p-4">
 						{#if t.status === 'ongoing'}
-							<p class="text-sm font-bold text-neutral-500 mb-3">赛事进行中，仍可报名加入</p>
+							<p class="text-sm font-bold text-zinc-500 mb-3">赛事进行中，仍可报名加入</p>
 						{/if}
 						{#if !getUser()}
 							<div class="flex items-center justify-between gap-3 flex-wrap">
-								<p class="text-sm text-neutral-500 font-bold">登录后可报名参赛</p>
-								<a href="/login?redirect=/tournaments/{data.tournament.id}" class="text-sm font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150">去登录 →</a>
+								<p class="text-sm text-zinc-500 font-bold">登录后可报名参赛</p>
+								<a href="/login?redirect=/tournaments/{data.tournament.id}" class="text-sm font-bold text-zinc-950 border-b border-zinc-200 hover:text-accent hover:border-accent transition-colors duration-150">去登录 →</a>
 							</div>
 						{:else if myReg && !showRegForm}
 							<div class="flex items-center justify-between gap-3 flex-wrap">
 								<div class="flex items-center gap-3 flex-wrap">
 									<StatusBadge status={myReg.status} map={REGISTRATION_STATUS_MAP} />
 									{#if myReg.payment?.status === 'paid'}
-										<span class="text-xs font-bold bg-black text-white px-1.5 py-0.5">已支付 ¥{myReg.payment.amount}</span>
+										<span class="text-xs font-bold bg-zinc-950 text-white px-1.5 py-0.5">已支付 ¥{myReg.payment.amount}</span>
 									{:else if myReg.payment?.status === 'refunded'}
-										<span class="text-xs font-bold bg-neutral-200 text-black border border-black px-1.5 py-0.5">已退款 ¥{myReg.payment.amount}</span>
+										<span class="text-xs font-bold bg-zinc-200 text-zinc-950 border border-zinc-200 px-1.5 py-0.5">已退款 ¥{myReg.payment.amount}</span>
 									{/if}
-									<span class="text-sm font-black">{myReg.teamName}</span>
+									<span class="text-sm font-bold">{myReg.teamName}</span>
 									{#if myReg.status === 'rejected' && myReg.note}
-										<span class="text-xs text-neutral-500 font-bold">原因：{myReg.note}</span>
+										<span class="text-xs text-zinc-500 font-bold">原因：{myReg.note}</span>
 									{/if}
 								</div>
 								{#if myReg.payment?.status === 'pending'}
@@ -794,19 +808,19 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 									<button onclick={cancelRegistration} class="text-sm font-bold text-accent border-b border-accent hover:opacity-70 transition-opacity duration-150">取消报名</button>
 								{/if}
 								{#if myReg.status === 'rejected' && teams.length < t.maxTeams}
-									<button onclick={openRegForm} class="text-sm font-black border border-black px-3 py-1.5 bg-black text-white hover:bg-accent hover:border-accent transition-colors duration-150">重新申请</button>
+									<button onclick={openRegForm} class="text-sm font-bold border border-zinc-200 px-3 py-1.5 bg-zinc-950 text-white hover:bg-accent hover:border-accent transition-colors duration-150">重新申请</button>
 								{/if}
 							</div>
 						{:else if teams.length >= t.maxTeams}
-							<p class="text-sm text-neutral-500 font-bold">赛事队伍名额已满</p>
+							<p class="text-sm text-zinc-500 font-bold">赛事队伍名额已满</p>
 						{:else if !showRegForm}
 							{#if myTeams.length === 0}
 								<div class="flex items-center justify-between gap-3 flex-wrap">
-									<p class="text-sm text-neutral-500 font-bold">你还没有自己的队伍，报名需先创建队伍。</p>
+									<p class="text-sm text-zinc-500 font-bold">你还没有自己的队伍，报名需先创建队伍。</p>
 									{#if user?.role === 'team_manager' || user?.role === 'admin'}
-										<a href="/dashboard" class="text-sm font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150">前往我的后台创建队伍 →</a>
+										<a href="/dashboard" class="text-sm font-bold text-zinc-950 border-b border-zinc-200 hover:text-accent hover:border-accent transition-colors duration-150">前往我的后台创建队伍 →</a>
 									{:else}
-										<button type="button" onclick={switchToTeamManager} disabled={switchingRole} class="text-sm font-black border border-black px-3 py-1.5 bg-black text-white hover:bg-accent hover:border-accent disabled:opacity-50 transition-colors duration-150">
+										<button type="button" onclick={switchToTeamManager} disabled={switchingRole} class="text-sm font-bold border border-zinc-200 px-3 py-1.5 bg-zinc-950 text-white hover:bg-accent hover:border-accent disabled:opacity-50 transition-colors duration-150">
 											{switchingRole ? '切换中...' : '切换为队伍管理员并去建队 →'}
 										</button>
 									{/if}
@@ -814,9 +828,9 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 							{:else}
 								<div class="flex items-center gap-3 flex-wrap">
 									{#if t.entryFee > 0}
-										<span class="text-xs font-black bg-black text-white border border-black px-2 py-1 inline-flex items-center">报名费 ¥{t.entryFee}</span>
+										<span class="text-xs font-bold bg-zinc-950 text-white border border-zinc-950 px-2 py-1 inline-flex items-center">报名费 ¥{t.entryFee}</span>
 									{/if}
-									<Button onclick={openRegForm} en="Register" class="rounded-none">报名参赛 →</Button>
+									<Button onclick={openRegForm} en="Register" class="rounded-lg">报名参赛 →</Button>
 								</div>
 							{/if}
 						{:else}
@@ -824,7 +838,7 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 								<div>
 									<Label for="regTeam">选择参赛队伍 *</Label>
 									<Select id="regTeam" bind:value={regTeamId} placeholder="请选择队伍" options={myTeams.map((tm) => ({ value: tm.id, label: `${tm.name}（${tm.players?.length ?? 0} 名选手）` }))} />
-									<p class="text-xs text-neutral-400 mt-1">报名通过后该队伍将加入赛事，队员可在「我的后台」维护。</p>
+									<p class="text-xs text-zinc-400 mt-1">报名通过后该队伍将加入赛事，队员可在「我的后台」维护。</p>
 								</div>
 								{#if customFields.length > 0}
 									<div class="space-y-3">
@@ -835,7 +849,7 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 													<Select id={`cf-${f.key}`} bind:value={regAnswers[f.key]} placeholder="请选择" options={(f.options ?? []).map((opt: string) => ({ value: opt, label: opt }))} onblur={() => validateRegField(f)} aria-invalid={regErrors[f.key] ? 'true' : 'false'} />
 												{:else if f.type === 'textarea'}
 													<textarea id={`cf-${f.key}`} bind:value={regAnswers[f.key]} rows="3" onblur={() => validateRegField(f)}
-														class="w-full rounded-none border border-black font-sans px-3 py-2 text-sm bg-white focus:outline-none focus:border-accent {regErrors[f.key] ? 'border-accent' : ''}"></textarea>
+														class="w-full rounded-lg border border-zinc-200 font-sans px-3 py-2 text-sm bg-white focus:outline-none focus:border-accent {regErrors[f.key] ? 'border-accent' : ''}"></textarea>
 												{:else}
 													<Input id={`cf-${f.key}`} type={f.type === 'number' ? 'number' : 'text'} bind:value={regAnswers[f.key]} placeholder={f.placeholder ?? ''} onblur={() => validateRegField(f)} aria-invalid={regErrors[f.key] ? 'true' : 'false'} />
 												{/if}
@@ -847,49 +861,45 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 									</div>
 								{/if}
 								<div class="flex gap-2">
-									<Button onclick={submitRegistration} disabled={regSubmitting} en="Submit" class="rounded-none">
+									<Button onclick={submitRegistration} disabled={regSubmitting} en="Submit" class="rounded-lg">
 										{regSubmitting ? '提交中...' : '提交报名'}
 									</Button>
 									<button type="button" onclick={() => (showRegForm = false)}
-										class="border border-black bg-white text-black px-4 py-2 text-sm font-bold hover:bg-neutral-100 transition-colors duration-150">取消</button>
+										class="rounded-xl shadow-xs border border-zinc-200 bg-white text-zinc-950 px-4 py-2 text-sm font-bold hover:bg-zinc-100 transition-colors duration-150">取消</button>
 								</div>
 							</div>
 						{/if}
 					</div>
 				</div>
 {:else}
-					<div class="border border-black bg-white">
-						<div class="relative overflow-hidden flex items-center justify-between px-4 py-3 bg-black text-white">
+					<div class="rounded-xl shadow-xs border border-zinc-200 bg-white">
+						<div class="relative overflow-hidden flex items-center justify-between px-4 py-3 bg-zinc-950 text-white">
 							<div class="flex items-center gap-2">
-								<span class="inline-block w-1 h-1 bg-neutral-500 shrink-0" aria-hidden="true"></span>
-								<span class="font-black text-base tracking-tight">报名参赛</span>
+								<span class="inline-block w-1 h-1 bg-zinc-500 shrink-0" aria-hidden="true"></span>
+								<span class="font-bold text-base tracking-tight">报名参赛</span>
 							</div>
-							<span
-								class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-4xl leading-none font-black uppercase tracking-widest whitespace-nowrap select-none text-white/15"
-								style="-webkit-mask-image: linear-gradient(to right, transparent, black); mask-image: linear-gradient(to right, transparent, black)"
-							>Register</span>
 						</div>
 						<div class="p-4">
 							{#if t.status === 'completed'}
-								<p class="text-sm font-bold text-neutral-500">赛事已结束，报名已截止</p>
+								<p class="text-sm font-bold text-zinc-500">赛事已结束，报名已截止</p>
 							{:else if t.status === 'cancelled'}
-								<p class="text-sm font-bold text-neutral-500">赛事已取消，报名已关闭</p>
+								<p class="text-sm font-bold text-zinc-500">赛事已取消，报名已关闭</p>
 							{:else}
-								<p class="text-sm font-bold text-neutral-500">赛事尚未开放报名</p>
+								<p class="text-sm font-bold text-zinc-500">赛事尚未开放报名</p>
 							{/if}
 							{#if myReg}
 								<div class="mt-4 flex items-center justify-between gap-3 flex-wrap">
 									<div class="flex items-center gap-3 flex-wrap">
 										<StatusBadge status={myReg.status} map={REGISTRATION_STATUS_MAP} />
-										<span class="text-sm font-black">{myReg.teamName}</span>
+										<span class="text-sm font-bold">{myReg.teamName}</span>
 										{#if myReg.payment?.status === 'paid'}
-											<span class="text-xs font-bold bg-black text-white px-1.5 py-0.5">已支付 ¥{myReg.payment.amount}</span>
+											<span class="text-xs font-bold bg-zinc-950 text-white px-1.5 py-0.5">已支付 ¥{myReg.payment.amount}</span>
 										{:else if myReg.payment?.status === 'refunded'}
-											<span class="text-xs font-bold bg-neutral-200 text-black border border-black px-1.5 py-0.5">已退款 ¥{myReg.payment.amount}</span>
+											<span class="text-xs font-bold bg-zinc-200 text-zinc-950 border border-zinc-200 px-1.5 py-0.5">已退款 ¥{myReg.payment.amount}</span>
 										{/if}
 									</div>
 									{#if myReg.status === 'rejected' && teams.length < t.maxTeams}
-										<button onclick={openRegForm} class="text-sm font-black border border-black px-3 py-1.5 bg-black text-white hover:bg-accent hover:border-accent transition-colors duration-150">重新申请</button>
+										<button onclick={openRegForm} class="text-sm font-bold border border-zinc-200 px-3 py-1.5 bg-zinc-950 text-white hover:bg-accent hover:border-accent transition-colors duration-150">重新申请</button>
 									{/if}
 								</div>
 							{/if}
@@ -898,35 +908,33 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 				{/if}
 
 				{#if payOrder}
-					<div class="mt-4 border border-black">
-						<div class="px-4 py-2.5 bg-black text-white flex items-center gap-2">
+					<div class="mt-4 border border-zinc-200">
+						<div class="px-4 py-2.5 bg-zinc-950 text-white flex items-center gap-2">
 							<span class="inline-block w-1 h-1 bg-accent"></span>
-							<span class="font-black text-sm tracking-tight">支付报名费</span>
+							<span class="font-bold text-sm tracking-tight">支付报名费</span>
 						</div>
 						<div class="p-4 space-y-3">
-							<div class="flex justify-between text-sm font-bold"><span class="text-neutral-500">队伍</span><span>{myReg?.teamName ?? '—'}</span></div>
-							<div class="flex justify-between text-sm font-bold"><span class="text-neutral-500">订单号</span><span class="font-mono">{payOrder.id.slice(0, 8).toUpperCase()}</span></div>
-							<div class="flex justify-between text-sm font-black"><span>应付金额</span><span class="text-accent">¥{payOrder.amount}</span></div>
-							<p class="text-xs text-neutral-500 font-bold">当前为模拟支付环境，点击按钮即视为支付成功。</p>
+							<div class="flex justify-between text-sm font-bold"><span class="text-zinc-500">队伍</span><span>{myReg?.teamName ?? '—'}</span></div>
+							<div class="flex justify-between text-sm font-bold"><span class="text-zinc-500">订单号</span><span class="font-mono">{payOrder.id.slice(0, 8).toUpperCase()}</span></div>
+							<div class="flex justify-between text-sm font-bold"><span>应付金额</span><span class="text-accent">¥{payOrder.amount}</span></div>
+							<p class="text-xs text-zinc-500 font-bold">当前为模拟支付环境，点击按钮即视为支付成功。</p>
 							<div class="flex gap-2">
-								<Button onclick={payOrderPay} disabled={paying} en="Pay" class="rounded-none">
+								<Button onclick={payOrderPay} disabled={paying} en="Pay" class="rounded-lg">
 									{paying ? '支付中...' : `确认支付 ¥${payOrder.amount}`}
 								</Button>
-								<button onclick={() => (payOrder = null)} class="border border-black bg-white text-black px-4 py-2 text-sm font-bold hover:bg-neutral-100 transition-colors duration-150">稍后支付</button>
+								<button onclick={() => (payOrder = null)} class="rounded-xl shadow-xs border border-zinc-200 bg-white text-zinc-950 px-4 py-2 text-sm font-bold hover:bg-zinc-100 transition-colors duration-150">稍后支付</button>
 							</div>
 						</div>
 					</div>
 				{/if}
 
 				{#if myEntryTeams.length > 0}
-					<div class="border border-black bg-white">
-					<div class="relative overflow-hidden flex items-center justify-between px-4 py-3 bg-black text-white">
+					<div class="rounded-xl shadow-xs border border-zinc-200 bg-white">
+					<div class="relative overflow-hidden flex items-center justify-between px-4 py-3 bg-zinc-950 text-white">
 						<div class="flex items-center gap-2 relative z-10">
 							<span class="inline-block w-1 h-1 bg-accent shrink-0" aria-hidden="true"></span>
-							<span class="font-black text-base tracking-tight">队伍签到</span>
+							<span class="font-bold text-base tracking-tight">队伍签到</span>
 						</div>
-						<span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-4xl leading-none font-black uppercase tracking-widest whitespace-nowrap select-none text-white/15"
-							style="-webkit-mask-image: linear-gradient(to right, transparent, black); mask-image: linear-gradient(to right, transparent, black)">Check-in</span>
 					</div>
 					<div class="p-4">
 						<TeamCheckinList tournamentId={data.tournament.id} teams={myEntryTeams} />
@@ -936,13 +944,13 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 			</div>
 
 			{#if teams.length > 0}
-				<h2 class="font-black text-lg md:text-xl tracking-tight mb-3">参赛队伍</h2>
-				<div class="grid grid-cols-2 md:grid-cols-4 gap-0 border-l border-t border-black">
+				<h2 class="font-bold text-lg md:text-xl tracking-tight mb-3">参赛队伍</h2>
+				<div class="grid grid-cols-2 md:grid-cols-4 gap-0 border-l border-t border-zinc-200">
 					{#each sortedTeams as team, i}
 						<a href="/tournaments/{data.tournament.id}/teams/{team.id}"
-							class="border-r border-b border-black bg-white px-3 py-2 text-sm flex items-center gap-2 animate-enter lift hover:bg-neutral-50 transition-colors duration-150"
+							class="border-r border-b border-zinc-200 bg-white px-3 py-2 text-sm flex items-center gap-2 animate-enter lift hover:bg-zinc-50 transition-colors duration-150"
 							style="animation-delay:{Math.min(i * 30, 300)}ms">
-							<span class="text-neutral-500 font-bold tabular-nums">#{team.seed ?? i + 1}</span>
+							<span class="text-zinc-500 font-bold tabular-nums">#{team.seed ?? i + 1}</span>
 							{#if (team.logo_url ?? team.logoUrl) && !failedTeamLogos[team.id]}
 								<img src={team.logo_url ?? team.logoUrl} alt={team.name} onerror={() => (failedTeamLogos = { ...failedTeamLogos, [team.id]: true })} class="w-5 h-5 object-contain shrink-0" />
 							{:else if team.logo_emoji ?? team.logoEmoji}
@@ -963,10 +971,10 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 					{/each}
 				</div>
 			{:else if timelineGroups.length === 0}
-				<EmptyState title="暂无赛程安排" class="bg-neutral-50 py-12" />
+				<EmptyState title="暂无赛程安排" class="bg-zinc-50 py-12" />
 			{:else}
 			<!-- 竞猜排行榜 -->
-			<div class="border border-black bg-white mb-8">
+			<div class="rounded-xl shadow-xs border border-zinc-200 bg-white mb-8">
 				<PanelHeader
 					title="竞猜排行榜"
 					watermark="Leaderboard"
@@ -974,39 +982,39 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 				/>
 				<div class="p-4">
 					{#if !user}
-						<p class="text-xs font-bold text-neutral-500">登录后可查看竞猜排行榜并参与预测，猜对一场 +1 分</p>
+						<p class="text-xs font-bold text-zinc-500">登录后可查看竞猜排行榜并参与预测，猜对一场 +1 分</p>
 					{:else if !leaderboard}
 						<div class="skeleton h-24 w-full" aria-hidden="true"></div>
 					{:else if leaderboard.leaderboard.length === 0}
-						<p class="text-xs font-bold text-neutral-500">暂无竞猜数据，快去预测比赛吧</p>
+						<p class="text-xs font-bold text-zinc-500">暂无竞猜数据，快去预测比赛吧</p>
 					{:else}
-						<div class="divide-y divide-black/10">
+						<div class="divide-y divide-zinc-200">
 							{#each leaderboard.leaderboard.slice(0, 10) as row}
-								<div class="flex items-center gap-3 py-2 {row.userId === user?.id ? 'bg-neutral-100 px-2 -mx-2' : ''}">
+								<div class="flex items-center gap-3 py-2 {row.userId === user?.id ? 'bg-zinc-100 px-2 -mx-2' : ''}">
 									<span
-										class="w-7 h-7 shrink-0 flex items-center justify-center text-xs font-black tabular-nums {row.rank <= 3
-											? 'bg-black text-white'
-											: 'bg-neutral-100 text-neutral-500 border border-black/10'}"
+										class="w-7 h-7 shrink-0 flex items-center justify-center text-xs font-bold tabular-nums {row.rank <= 3
+											? 'bg-zinc-950 text-white'
+											: 'bg-zinc-100 text-zinc-500 border border-zinc-200'}"
 									>{row.rank}</span>
 									{#if row.avatarUrl}
 										<img src={row.avatarUrl} alt={row.displayName ?? row.username} class="w-6 h-6 rounded-full object-cover shrink-0" loading="lazy" />
 									{:else}
-										<span class="w-6 h-6 rounded-full bg-neutral-200 border border-black/10 flex items-center justify-center text-[10px] font-black text-neutral-500 shrink-0" aria-hidden="true">
+										<span class="w-6 h-6 rounded-full bg-zinc-200 border border-zinc-200 flex items-center justify-center text-[10px] font-bold text-zinc-500 shrink-0" aria-hidden="true">
 											{(row.displayName ?? row.username).slice(0, 1).toUpperCase()}
 										</span>
 									{/if}
 									<span class="font-bold text-sm truncate min-w-0">
 										{row.displayName ?? row.username}
 										{#if row.userId === user?.id}
-											<span class="text-[10px] font-black text-accent ml-1">我</span>
+											<span class="text-[10px] font-bold text-accent ml-1">我</span>
 										{/if}
 									</span>
 									<span class="ml-auto flex items-center gap-3 shrink-0">
-										<span class="inline-flex items-center gap-1 text-[10px] font-bold text-neutral-400 tabular-nums">
+										<span class="inline-flex items-center gap-1 text-[10px] font-bold text-zinc-400 tabular-nums">
 											<ChartLine size={12} class="shrink-0" aria-hidden="true" />
 											预测 {row.votes} 场
 										</span>
-										<span class="inline-flex items-center gap-1 text-sm font-black tabular-nums border border-black px-1.5 py-0.5">
+										<span class="inline-flex items-center gap-1 text-sm font-bold tabular-nums border border-zinc-200 px-1.5 py-0.5">
 											<Trophy size={12} class="shrink-0 text-accent" aria-hidden="true" />
 											{row.correct} 分
 										</span>
@@ -1014,17 +1022,17 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 								</div>
 							{/each}
 						</div>
-						<p class="text-[10px] font-bold text-neutral-400 mt-3">规则：预测正确一场 +1 分，同分按命中率排名；仅统计已结束比赛</p>
+						<p class="text-[10px] font-bold text-zinc-400 mt-3">规则：预测正确一场 +1 分，同分按命中率排名；仅统计已结束比赛</p>
 					{/if}
 				</div>
 			</div>
 				<div class="space-y-8">
 					{#each timelineGroups as group}
 						<section aria-label={group.label}>
-							<h3 class="font-black text-sm uppercase tracking-wider mb-3 flex items-center gap-2">
+							<h3 class="font-bold text-sm uppercase tracking-wider mb-3 flex items-center gap-2">
 								<span class="inline-block w-1 h-4 bg-accent"></span>
 								{group.label}
-								<span class="text-neutral-400 font-bold text-xs">{group.matches.length} 场</span>
+								<span class="text-zinc-400 font-bold text-xs">{group.matches.length} 场</span>
 							</h3>
 							<div class="space-y-3">
 								{#each group.matches as m}
@@ -1035,35 +1043,35 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 									{@const ended = m.status === 'completed' || m.status === 'walkthrough'}
 									{@const t1Won = m.status === 'completed' && (m.team1_score ?? 0) > (m.team2_score ?? 0)}
 									{@const t2Won = m.status === 'completed' && (m.team2_score ?? 0) > (m.team1_score ?? 0)}
-									<div class="border border-black bg-white">
-										<div class="flex items-center gap-3 px-4 py-2 border-b border-black/10">
-											<span class="text-xs font-bold text-neutral-500 tabular-nums">{timeLabel(m.scheduled_at ?? null)}</span>
-											<span class="text-xs font-bold text-neutral-400">{m.stage_name ?? '赛程'} · 第 {m.round ?? 1} 轮</span>
-											<span class="ml-auto text-[10px] font-black px-2 py-0.5 uppercase tracking-wider {st.cls}">{st.text}</span>
+									<div class="rounded-xl shadow-xs border border-zinc-200 bg-white">
+										<div class="flex items-center gap-3 px-4 py-2 border-b border-zinc-200">
+											<span class="text-xs font-bold text-zinc-500 tabular-nums">{timeLabel(m.scheduled_at ?? null)}</span>
+											<span class="text-xs font-bold text-zinc-400">{m.stage_name ?? '赛程'} · 第 {m.round ?? 1} 轮</span>
+											<span class="ml-auto text-[10px] font-bold px-2 py-0.5 uppercase tracking-wider {st.cls}">{st.text}</span>
 										</div>
 										<div class="grid md:grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-3">
 											<!-- 队伍 A -->
-											<div class="flex items-center gap-2 min-w-0 {t1Won ? 'font-black' : ''}">
+											<div class="flex items-center gap-2 min-w-0 {t1Won ? 'font-bold' : ''}">
 												<span class="shrink-0 w-6 h-6 flex items-center justify-center text-base">
 													{#if logoOf(m.team1)}
 														<img src={logoOf(m.team1)} alt={m.team1?.name ?? ''} class="w-6 h-6 object-contain" loading="lazy" />
 													{:else if emojiOf(m.team1)}
 														<span aria-hidden="true">{emojiOf(m.team1)}</span>
 													{:else}
-														<span class="w-6 h-6 inline-block bg-neutral-100 border border-black" aria-hidden="true"></span>
+														<span class="w-6 h-6 inline-block bg-zinc-100 border border-zinc-200" aria-hidden="true"></span>
 													{/if}
 												</span>
 												<span class="font-bold truncate">{m.team1?.name ?? 'TBD'}</span>
 											</div>
 											<!-- 比分 -->
 											<div class="text-center shrink-0">
-												<span class="font-black text-xl tabular-nums">{m.team1_score ?? 0}<span class="text-neutral-400 mx-1 text-sm">:</span>{m.team2_score ?? 0}</span>
+												<span class="font-bold text-xl tabular-nums">{m.team1_score ?? 0}<span class="text-zinc-400 mx-1 text-sm">:</span>{m.team2_score ?? 0}</span>
 												{#if m.status === 'in_progress'}
-													<span class="block text-[10px] font-black text-accent uppercase tracking-wider animate-pulse">LIVE</span>
+													<span class="block text-[10px] font-bold text-accent uppercase tracking-wider animate-pulse">LIVE</span>
 												{/if}
 											</div>
 											<!-- 队伍 B -->
-											<div class="flex items-center gap-2 min-w-0 justify-end {t2Won ? 'font-black' : ''}">
+											<div class="flex items-center gap-2 min-w-0 justify-end {t2Won ? 'font-bold' : ''}">
 												<span class="font-bold truncate">{m.team2?.name ?? 'TBD'}</span>
 												<span class="shrink-0 w-6 h-6 flex items-center justify-center text-base">
 													{#if logoOf(m.team2)}
@@ -1071,22 +1079,22 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 													{:else if emojiOf(m.team2)}
 														<span aria-hidden="true">{emojiOf(m.team2)}</span>
 													{:else}
-														<span class="w-6 h-6 inline-block bg-neutral-100 border border-black" aria-hidden="true"></span>
+														<span class="w-6 h-6 inline-block bg-zinc-100 border border-zinc-200" aria-hidden="true"></span>
 													{/if}
 												</span>
 											</div>
 										</div>
 										<!-- 预测区 -->
-										<div class="border-t border-black/10 px-4 py-3 bg-neutral-50">
+										<div class="border-t border-zinc-200 px-4 py-3 bg-zinc-50">
 											{#if !user}
-												<p class="text-xs font-bold text-neutral-500">登录后可参与预测竞猜</p>
+												<p class="text-xs font-bold text-zinc-500">登录后可参与预测竞猜</p>
 											{:else if ended}
-												<p class="text-xs font-bold text-neutral-500">比赛已结束 · 预测 {ps.total} 票（A {ps.team1Votes} / B {ps.team2Votes}）</p>
+												<p class="text-xs font-bold text-zinc-500">比赛已结束 · 预测 {ps.total} 票（A {ps.team1Votes} / B {ps.team2Votes}）</p>
 											{:else}
 												<div class="flex items-center gap-3">
-													<span class="text-[10px] font-black uppercase tracking-wider text-neutral-500 shrink-0">预测</span>
+													<span class="text-[10px] font-bold uppercase tracking-wider text-zinc-500 shrink-0">预测</span>
 													<button
-														class="flex-1 border text-xs font-bold px-2 py-1.5 transition-colors {ps.myPick === m.team1?.id ? 'bg-black text-white border-black' : 'bg-white text-black border-black hover:bg-neutral-100'}"
+														class="flex-1 border text-xs font-bold px-2 py-1.5 transition-colors {ps.myPick === m.team1?.id ? 'bg-zinc-950 text-white border-zinc-200' : 'bg-white text-zinc-950 border-zinc-200 hover:bg-zinc-100'}"
 														type="button"
 														disabled={predicting === m.id || !m.team1?.id}
 														onclick={() => vote(m.id, m.team1?.id)}
@@ -1094,7 +1102,7 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 														{m.team1?.name ?? 'A'} 胜 · {ps.team1Votes} 票
 													</button>
 													<button
-														class="flex-1 border text-xs font-bold px-2 py-1.5 transition-colors {ps.myPick === m.team2?.id ? 'bg-black text-white border-black' : 'bg-white text-black border-black hover:bg-neutral-100'}"
+														class="flex-1 border text-xs font-bold px-2 py-1.5 transition-colors {ps.myPick === m.team2?.id ? 'bg-zinc-950 text-white border-zinc-200' : 'bg-white text-zinc-950 border-zinc-200 hover:bg-zinc-100'}"
 														type="button"
 														disabled={predicting === m.id || !m.team2?.id}
 														onclick={() => vote(m.id, m.team2?.id)}
@@ -1103,7 +1111,7 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 													</button>
 													{#if ps.myPick}
 														<button
-															class="text-[10px] font-bold text-neutral-500 underline underline-offset-2 shrink-0"
+															class="text-[10px] font-bold text-zinc-500 underline underline-offset-2 shrink-0"
 															type="button"
 															disabled={predicting === m.id}
 															onclick={() => cancelVote(m.id)}
@@ -1111,14 +1119,14 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 													{/if}
 												</div>
 												<div class="flex items-center gap-2 mt-2">
-													<span class="text-[10px] font-bold text-neutral-500 tabular-nums shrink-0">
-														<span class="inline-block w-2 h-2 bg-black align-[-1px]" aria-hidden="true"></span> {t1VotePct}%
+													<span class="text-[10px] font-bold text-zinc-500 tabular-nums shrink-0">
+														<span class="inline-block w-2 h-2 bg-zinc-950 align-[-1px]" aria-hidden="true"></span> {t1VotePct}%
 													</span>
-													<div class="flex flex-1 h-1.5 border border-black/20" role="img" aria-label="预测票数分布">
-														<div class="h-full bg-black" style="width: {t1VotePct}%"></div>
+													<div class="flex flex-1 h-1.5 border border-zinc-200" role="img" aria-label="预测票数分布">
+														<div class="h-full bg-zinc-950" style="width: {t1VotePct}%"></div>
 														<div class="h-full bg-accent" style="width: {t2VotePct}%"></div>
 													</div>
-													<span class="text-[10px] font-bold text-neutral-500 tabular-nums shrink-0">
+													<span class="text-[10px] font-bold text-zinc-500 tabular-nums shrink-0">
 														<span class="inline-block w-2 h-2 bg-accent align-[-1px]" aria-hidden="true"></span> {t2VotePct}%
 													</span>
 												</div>
@@ -1143,21 +1151,21 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 			{:else if bracketData?.stages?.length > 0}
 				<BracketCanvas tournament={t} stages={bracketData.stages} embedded={true} />
 			{:else}
-				<EmptyState title="暂无赛程数据" class="bg-neutral-50 py-12" />
+				<EmptyState title="暂无赛程数据" class="bg-zinc-50 py-12" />
 			{/if}
 		</div>
 	{:else}
 		<div class="animate-enter">
 			{#if loadingStandings}
-				<div class="border border-black">
+				<div class="border border-zinc-200">
 					{#each Array(5) as _, i}
-						<div class="skeleton h-10 w-full border-t border-black/10" aria-hidden="true"></div>
+						<div class="skeleton h-10 w-full border-t border-zinc-200" aria-hidden="true"></div>
 					{/each}
 				</div>
 			{:else if standings.length > 0}
-				<div class="border border-black">
+				<div class="border border-zinc-200">
 					<table class="w-full text-sm">
-						<thead class="bg-black text-white">
+						<thead class="bg-zinc-950 text-white">
 							<tr>
 								<th class="text-left px-4 py-3 font-bold">#</th>
 								<th class="text-left px-4 py-3 font-bold">队伍</th>
@@ -1168,19 +1176,19 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 						</thead>
 						<tbody>
 							{#each standings as s, i}
-								<tr class="border-t border-black/20 hover:bg-neutral-50 transition-colors duration-150 {i === 0 ? 'bg-neutral-50' : ''}">
-									<td class="px-4 py-2 font-black tabular-nums">{i + 1}</td>
+								<tr class="border-t border-zinc-200 hover:bg-zinc-50 transition-colors duration-150 {i === 0 ? 'bg-zinc-50' : ''}">
+									<td class="px-4 py-2 font-bold tabular-nums">{i + 1}</td>
 									<td class="px-4 py-2 font-bold">{s.team?.name ?? '-'}</td>
 									<td class="px-4 py-2 text-center tabular-nums">{s.wins}</td>
 									<td class="px-4 py-2 text-center tabular-nums">{s.losses}</td>
-									<td class="px-4 py-2 text-center font-black tabular-nums">{s.points}</td>
+									<td class="px-4 py-2 text-center font-bold tabular-nums">{s.points}</td>
 								</tr>
 							{/each}
 						</tbody>
 					</table>
 				</div>
 			{:else}
-				<EmptyState title="暂无积分数据" class="bg-neutral-50 py-12" />
+				<EmptyState title="暂无积分数据" class="bg-zinc-50 py-12" />
 			{/if}
 		</div>
 	{/if}

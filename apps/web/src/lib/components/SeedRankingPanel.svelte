@@ -1,25 +1,22 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import { api } from '$lib/api/client';
-	import { ArrowRight } from 'lucide-svelte';
+	import { ArrowRight, ArrowUp, ArrowDown, Shuffle } from 'lucide-svelte';
 	import Button from '$lib/components/Button.svelte';
+	import PanelHeader from '$lib/components/PanelHeader.svelte';
 	import { success, error } from '$lib/stores/toast.svelte';
 
 	interface Props {
-		/** 队伍列表（含 id/name/seed/logo_url/logo_emoji） */
 		teams: any[];
 		tournamentId: string;
-		/** 关闭面板回调（父组件控制显示/隐藏） */
 		onclose: () => void;
 	}
 
 	let { teams, tournamentId, onclose }: Props = $props();
 
-	// 按当前 seed 初始化排序
 	let orderedTeams = $state(untrack(() => [...teams].sort((a, b) => (a.seed ?? 999) - (b.seed ?? 999))));
 	let generating = $state(false);
 
-	/** 上移/下移（新引用赋值，确保触发响应式） */
 	function moveTeam(idx: number, dir: -1 | 1) {
 		const j = idx + dir;
 		if (j < 0 || j >= orderedTeams.length) return;
@@ -32,7 +29,6 @@
 		orderedTeams = [...orderedTeams].sort(() => Math.random() - 0.5);
 	}
 
-	/** 按手动顺序生成赛程 */
 	async function generateBySeeds() {
 		if (orderedTeams.length < 2) {
 			error('至少需要 2 支队伍');
@@ -54,57 +50,65 @@
 	}
 </script>
 
-<div class="border border-black bg-white mb-6 animate-enter">
-	<!-- 标题栏：与侧边栏 tab 风格一致（黑底 + 红点指示 + 英文水印） -->
-	<div class="relative overflow-hidden flex items-center justify-between gap-3 px-4 py-3 bg-black text-white">
-		<div class="flex items-center gap-2 relative z-10 min-w-0">
-			<span class="inline-block w-1 h-1 bg-accent shrink-0" aria-hidden="true"></span>
-			<span class="font-black text-base tracking-tight">种子排位</span>
-		</div>
-		<div class="relative z-10 flex items-center gap-3 shrink-0">
-			<button onclick={onclose}
-				class="text-sm font-bold text-white/80 border-b border-white/50 hover:text-white hover:border-white transition-colors duration-150">
+<div class="rounded-xl border border-zinc-200 bg-white mb-6 shadow-xs overflow-hidden animate-enter">
+	<PanelHeader title="种子排位">
+		{#snippet right()}
+			<button
+				type="button"
+				onclick={onclose}
+				class="text-xs font-semibold text-zinc-500 hover:text-zinc-950 transition-colors"
+			>
 				关闭
 			</button>
-		</div>
-		<span
-			class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-5xl leading-none font-black uppercase tracking-widest whitespace-nowrap select-none text-white/15"
-			style="-webkit-mask-image: linear-gradient(to right, transparent, black); mask-image: linear-gradient(to right, transparent, black)"
-		>Seeding</span>
-	</div>
+		{/snippet}
+	</PanelHeader>
 	<div class="p-4">
 		{#if orderedTeams.length === 0}
-			<p class="text-sm text-neutral-500 font-bold text-center py-4">暂无队伍可排序</p>
+			<p class="text-sm text-zinc-500 font-medium text-center py-6">暂无队伍可排序</p>
 		{:else}
-			<div class="space-y-1">
+			<div class="space-y-1.5">
 				{#each orderedTeams as tm, i (tm.id)}
-					<div class="flex items-center gap-3 border border-black bg-white px-3 py-2 select-none">
-						<span class="w-7 text-xs font-black tabular-nums text-neutral-500">{i + 1}</span>
+					<div class="flex items-center gap-3 rounded-lg border border-zinc-200 bg-white px-3.5 py-2.5 select-none hover:border-zinc-300 transition-colors">
+						<span class="w-7 text-xs font-semibold tabular-nums text-zinc-400">#{i + 1}</span>
 						{#if tm.logo_url}
-							<img src={tm.logo_url} alt={tm.name} class="w-5 h-5 object-contain" />
+							<img src={tm.logo_url} alt={tm.name} class="w-6 h-6 rounded object-contain bg-zinc-50 border border-zinc-200" />
 						{:else if tm.logo_emoji}
-							<span class="text-lg" aria-hidden="true">{tm.logo_emoji}</span>
+							<span class="text-lg leading-none" aria-hidden="true">{tm.logo_emoji}</span>
 						{/if}
-						<span class="flex-1 font-bold text-sm truncate select-none">{tm.name}</span>
+						<span class="flex-1 font-semibold text-sm text-zinc-900 truncate">{tm.name}</span>
 						<div class="flex gap-1 shrink-0">
-							<button type="button" onclick={() => moveTeam(i, -1)} disabled={i === 0}
-								class="border border-black px-2 py-0.5 text-xs font-bold cursor-pointer hover:bg-neutral-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors duration-150" aria-label="上移">↑</button>
-							<button type="button" onclick={() => moveTeam(i, 1)} disabled={i === orderedTeams.length - 1}
-								class="border border-black px-2 py-0.5 text-xs font-bold cursor-pointer hover:bg-neutral-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors duration-150" aria-label="下移">↓</button>
+							<button
+								type="button"
+								onclick={() => moveTeam(i, -1)}
+								disabled={i === 0}
+								class="rounded-md border border-zinc-200 bg-white p-1.5 text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+								aria-label="上移"
+							>
+								<ArrowUp size={13} aria-hidden="true" />
+							</button>
+							<button
+								type="button"
+								onclick={() => moveTeam(i, 1)}
+								disabled={i === orderedTeams.length - 1}
+								class="rounded-md border border-zinc-200 bg-white p-1.5 text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
+								aria-label="下移"
+							>
+								<ArrowDown size={13} aria-hidden="true" />
+							</button>
 						</div>
 					</div>
 				{/each}
 			</div>
-			<p class="text-xs text-neutral-400 mt-2">使用箭头按钮调整种子顺序。</p>
-			<div class="mt-4 flex flex-wrap items-center gap-2">
-				<Button onclick={generateBySeeds} disabled={generating} en="Generate" class="rounded-none">
+			<p class="text-xs text-zinc-400 mt-2.5">使用箭头按钮调整种子顺序，排在最前的队伍将获得更高种子位。</p>
+			<div class="mt-4 flex flex-wrap items-center gap-2.5">
+				<Button onclick={generateBySeeds} disabled={generating}>
 					<ArrowRight size={14} class="shrink-0" aria-hidden="true" />
 					{generating ? '生成中...' : '按此顺序生成赛程'}
 				</Button>
-				<button type="button" onclick={shuffleSeeds}
-					class="border border-black bg-white text-black px-4 py-2 text-sm font-bold hover:bg-neutral-100 transition-colors duration-150 press">
+				<Button variant="secondary" onclick={shuffleSeeds}>
+					<Shuffle size={14} class="shrink-0" aria-hidden="true" />
 					随机打乱
-				</button>
+				</Button>
 			</div>
 		{/if}
 	</div>

@@ -1,8 +1,7 @@
 /**
  * 赛事相关常量与映射
  *
- * 全站统一文案/配色来源：statusMap 与 formatMap 曾分散复制在 6+ 个页面，
- * 收敛到此模块，组件与页面一律从这里导入。
+ * 全站统一文案/语义配色来源：现代电竞 SaaS 胶囊风格
  */
 
 /** 赛制 → 中文文案 */
@@ -13,7 +12,7 @@ export const FORMAT_MAP: Record<string, string> = {
 	swiss: '瑞士轮',
 };
 
-/** 状态徽章：label 为中文文案，variant 为瑞士风格配色 class */
+/** 状态徽章：label 为中文文案，variant 为柔和语义胶囊 class */
 export interface StatusVariant {
 	label: string;
 	variant: string;
@@ -21,17 +20,38 @@ export interface StatusVariant {
 
 /** 赛事状态 → 徽章 */
 export const TOURNAMENT_STATUS_MAP: Record<string, StatusVariant> = {
-	draft: { label: '报名中', variant: 'bg-neutral-100 text-black' },
-	ongoing: { label: '进行中', variant: 'bg-black text-white' },
-	completed: { label: '已结束', variant: 'bg-accent text-white' },
-	cancelled: { label: '已取消', variant: 'bg-white text-neutral-500 line-through border border-black' },
+	draft: {
+		label: '报名中',
+		variant: 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20',
+	},
+	ongoing: {
+		label: '进行中',
+		variant: 'bg-red-50 text-red-700 ring-1 ring-inset ring-red-600/20',
+	},
+	completed: {
+		label: '已结束',
+		variant: 'bg-zinc-100 text-zinc-600 ring-1 ring-inset ring-zinc-500/20',
+	},
+	cancelled: {
+		label: '已取消',
+		variant: 'bg-zinc-50 text-zinc-400 line-through ring-1 ring-inset ring-zinc-300',
+	},
 };
 
 /** 队伍状态 → 徽章 */
 export const TEAM_STATUS_MAP: Record<string, StatusVariant> = {
-	active: { label: '活跃', variant: 'bg-black text-white' },
-	eliminated: { label: '已淘汰', variant: 'bg-accent text-white' },
-	withdrawn: { label: '已退出', variant: 'bg-neutral-200 text-black' },
+	active: {
+		label: '活跃',
+		variant: 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20',
+	},
+	eliminated: {
+		label: '已淘汰',
+		variant: 'bg-red-50 text-red-700 ring-1 ring-inset ring-red-600/20',
+	},
+	withdrawn: {
+		label: '已退出',
+		variant: 'bg-zinc-100 text-zinc-600 ring-1 ring-inset ring-zinc-500/20',
+	},
 };
 
 /** 选手角色 → 中文文案 */
@@ -44,9 +64,18 @@ export const PLAYER_ROLE_MAP: Record<string, string> = {
 
 /** 报名状态 → 徽章 */
 export const REGISTRATION_STATUS_MAP: Record<string, StatusVariant> = {
-	pending: { label: '待审核', variant: 'bg-neutral-100 text-black' },
-	approved: { label: '已通过', variant: 'bg-black text-white' },
-	rejected: { label: '已拒绝', variant: 'bg-accent text-white' },
+	pending: {
+		label: '待审核',
+		variant: 'bg-amber-50 text-amber-700 ring-1 ring-inset ring-amber-600/20',
+	},
+	approved: {
+		label: '已通过',
+		variant: 'bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20',
+	},
+	rejected: {
+		label: '已拒绝',
+		variant: 'bg-red-50 text-red-700 ring-1 ring-inset ring-red-600/20',
+	},
 };
 
 /** 赛事模板（内置预设，创建页一键填充表单） */

@@ -10,34 +10,28 @@
 	<title>{status} — Tournix</title>
 </svelte:head>
 
-<div class="min-h-[60vh] flex items-center justify-center px-4">
+<div class="min-h-[65vh] flex items-center justify-center px-4 py-12">
 	<div class="w-full max-w-md text-center">
-		<div class="relative overflow-hidden bg-black text-white px-6 py-10 mb-6">
-			<div class="relative z-10">
-				<div class="flex items-center gap-2 mb-2 justify-center">
-					<span class="inline-block w-1 h-1 bg-accent" aria-hidden="true"></span>
-					<span class="text-xs font-black uppercase tracking-widest text-white/60">Error</span>
-				</div>
-				<div class="font-black text-6xl tracking-tight tabular-nums">{status}</div>
-				<p class="text-sm font-bold text-white/70 mt-2">{message}</p>
+		<div class="arena-surface rounded-2xl text-white px-6 py-10 mb-6 border border-white/10 shadow-xl">
+			<div class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/10 px-3 py-1 mb-4">
+				<span class="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" aria-hidden="true"></span>
+				<span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-300">Error</span>
 			</div>
-			<span
-				class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-6xl leading-none font-black uppercase tracking-widest whitespace-nowrap select-none text-white/10"
-				style="-webkit-mask-image: linear-gradient(to right, transparent, black); mask-image: linear-gradient(to right, transparent, black)"
-			>404</span>
+			<div class="font-bold text-6xl tracking-tight tabular-nums text-white">{status}</div>
+			<p class="text-sm font-medium text-zinc-400 mt-2">{message}</p>
 		</div>
 
 		<div class="flex items-center justify-center gap-3">
 			<a
 				href="/"
-				class="inline-flex items-center gap-1.5 text-sm font-black border-2 border-black px-4 py-2 bg-black text-white hover:bg-accent hover:border-accent transition-colors duration-150"
+				class="inline-flex items-center gap-1.5 rounded-lg text-sm font-semibold px-4 py-2.5 bg-zinc-950 text-white hover:bg-zinc-800 shadow-xs transition-colors"
 			>
 				<Home size={14} class="shrink-0" aria-hidden="true" />
 				返回首页
 			</a>
 			<a
 				href="/tournaments"
-				class="inline-flex items-center gap-1.5 text-sm font-bold border border-black px-4 py-2 bg-white text-black hover:bg-neutral-100 transition-colors duration-150"
+				class="inline-flex items-center gap-1.5 rounded-lg text-sm font-semibold border border-zinc-300 px-4 py-2.5 bg-white text-zinc-900 hover:bg-zinc-50 shadow-xs transition-colors"
 			>
 				<ArrowLeft size={14} class="shrink-0" aria-hidden="true" />
 				浏览赛事

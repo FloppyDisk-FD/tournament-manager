@@ -226,17 +226,19 @@
 		</div>
 	{/if}
 	<a href="#main-content" class="skip-link">跳到主内容</a>
-	<nav class="bg-black/90 backdrop-blur-md border-b-2 border-black px-4 md:px-8 h-14 flex items-center justify-between sticky top-0 z-50" aria-label="主导航">
-		<div class="flex items-center gap-6 min-w-0">
-			<a href="/" class="font-black text-lg md:text-xl tracking-tight text-white press inline-flex items-center gap-2 shrink-0" aria-label="返回首页">
-				<Trophy size={20} strokeWidth={2} class="shrink-0" aria-hidden="true" />
-				Tournix
+	<nav class="bg-zinc-950/95 backdrop-blur-md border-b border-white/10 px-4 md:px-8 h-16 flex items-center justify-between sticky top-0 z-50" aria-label="主导航">
+		<div class="flex items-center gap-7 min-w-0">
+			<a href="/" class="font-bold text-lg tracking-tight text-white press inline-flex items-center gap-2.5 shrink-0" aria-label="返回首页">
+				<span class="w-8 h-8 rounded-lg bg-red-600 flex items-center justify-center shadow-sm shrink-0">
+					<Trophy size={16} strokeWidth={2.25} class="text-white" aria-hidden="true" />
+				</span>
+				<span>Tournix</span>
 			</a>
-			<div class="hidden md:flex items-center gap-5">
+			<div class="hidden md:flex items-center gap-1">
 				<a
 					href="/tournaments"
 					aria-current={isNavActive('/tournaments') ? 'page' : undefined}
-					class="py-1.5 text-sm font-bold border-b-2 transition-colors duration-150 inline-flex items-center gap-1.5 whitespace-nowrap {isNavActive('/tournaments') ? 'text-white border-accent' : 'text-white/75 border-transparent hover:text-white'}"
+					class="px-3 py-1.5 rounded-lg text-sm font-medium transition-colors duration-150 inline-flex items-center gap-1.5 whitespace-nowrap {isNavActive('/tournaments') ? 'text-white bg-white/10' : 'text-zinc-400 hover:text-white hover:bg-white/5'}"
 				>
 					<Compass size={14} class="shrink-0" aria-hidden="true" />
 					发现赛事
@@ -244,7 +246,7 @@
 				<a
 					href="/teams"
 					aria-current={isNavActive('/teams') ? 'page' : undefined}
-					class="py-1.5 text-sm font-bold border-b-2 transition-colors duration-150 inline-flex items-center gap-1.5 whitespace-nowrap {isNavActive('/teams') ? 'text-white border-accent' : 'text-white/75 border-transparent hover:text-white'}"
+					class="px-3 py-1.5 rounded-lg text-sm font-medium transition-colors duration-150 inline-flex items-center gap-1.5 whitespace-nowrap {isNavActive('/teams') ? 'text-white bg-white/10' : 'text-zinc-400 hover:text-white hover:bg-white/5'}"
 				>
 					<Users size={14} class="shrink-0" aria-hidden="true" />
 					队伍库
@@ -252,14 +254,14 @@
 				<a
 					href="/tournaments/archived"
 					aria-current={isNavActive('/tournaments/archived') ? 'page' : undefined}
-					class="py-1.5 text-sm font-bold border-b-2 transition-colors duration-150 inline-flex items-center gap-1.5 whitespace-nowrap {isNavActive('/tournaments/archived') ? 'text-white border-accent' : 'text-white/75 border-transparent hover:text-white'}"
+					class="px-3 py-1.5 rounded-lg text-sm font-medium transition-colors duration-150 inline-flex items-center gap-1.5 whitespace-nowrap {isNavActive('/tournaments/archived') ? 'text-white bg-white/10' : 'text-zinc-400 hover:text-white hover:bg-white/5'}"
 				>
 					<Archive size={14} class="shrink-0" aria-hidden="true" />
 					历史归档
 				</a>
 			</div>
 		</div>
-		<div class="flex items-center gap-1 md:gap-5">
+		<div class="flex items-center gap-1.5 md:gap-2">
 			{#if !isAuthReady()}
 				<div class="hidden md:block w-20 h-7 bg-white/10 animate-pulse" aria-hidden="true"></div>
 			{:else if getUser()}
@@ -288,26 +290,23 @@
 							role="dialog"
 							aria-label="通知中心"
 							tabindex="-1"
-							class="notif-panel absolute right-0 top-full mt-2 z-50 w-80 max-w-[calc(100vw-2rem)] border-2 border-black bg-white"
+							class="notif-panel absolute right-0 top-full mt-2 z-50 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-zinc-200 bg-white shadow-xl overflow-hidden"
 						>
-							<div class="relative overflow-hidden flex items-center justify-between px-3 py-2 bg-black text-white">
-								<div class="flex items-center gap-2 relative z-10">
-									<span class="inline-block w-1 h-1 bg-accent shrink-0" aria-hidden="true"></span>
-									<span class="text-xs font-bold uppercase tracking-widest">通知</span>
+							<div class="flex items-center justify-between px-4 py-3 border-b border-zinc-200 bg-zinc-50">
+								<div class="flex items-center gap-2">
+									<span class="text-sm font-semibold text-zinc-950">通知</span>
 									{#if unread > 0}
-										<span class="text-[10px] font-black bg-accent text-white px-1.5 py-0.5">{unread}</span>
+										<span class="text-[11px] font-semibold bg-red-600 text-white rounded-full px-1.5 py-0.5 leading-none">{unread}</span>
 									{/if}
 								</div>
 								{#if unread > 0}
-									<button onclick={markAllRead} class="min-h-10 inline-flex items-center text-xs font-bold text-white/80 border-b border-white/50 hover:text-white hover:border-white transition-colors duration-150 relative z-10">全部已读</button>
+									<button onclick={markAllRead} class="text-xs font-medium text-zinc-500 hover:text-zinc-950 transition-colors">全部已读</button>
 								{/if}
-								<span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-4xl leading-none font-black uppercase tracking-widest whitespace-nowrap select-none text-white/15"
-									style="-webkit-mask-image: linear-gradient(to right, transparent, black); mask-image: linear-gradient(to right, transparent, black)">Notice</span>
 							</div>
 							<div class="max-h-72 overflow-y-auto">
 								{#if notifError && notifications.length === 0}
 									<div class="px-3 py-6 text-center" role="alert">
-										<p class="text-sm font-bold text-neutral-600 mb-3">通知加载失败</p>
+										<p class="text-sm font-medium text-zinc-600 mb-3">通知加载失败</p>
 										<button
 											type="button"
 											onclick={() => {
@@ -315,42 +314,42 @@
 												notifLoaded = false;
 												loadNotifications();
 											}}
-											class="min-h-10 inline-flex items-center justify-center px-4 text-sm font-bold border border-black bg-white text-black hover:bg-neutral-100 transition-colors duration-150"
+											class="rounded-lg inline-flex items-center justify-center px-4 py-1.5 text-xs font-semibold border border-zinc-300 bg-white text-zinc-900 hover:bg-zinc-50 transition-colors"
 										>重试</button>
 									</div>
 								{:else if notifications.length === 0}
-									<p class="text-sm text-neutral-500 font-bold text-center py-6">暂无通知</p>
+									<p class="text-sm text-zinc-400 font-medium text-center py-8">暂无通知</p>
 								{:else}
 									{#each notifications as n}
 										<a
 											href={n.link ?? '/admin'}
 											onclick={() => (notifOpen = false)}
-											class="block px-3 py-2 border-b border-black/20 hover:bg-neutral-50 transition-colors duration-150 {n.read ? 'opacity-60' : ''}"
+											class="block px-4 py-3 border-b border-zinc-100 hover:bg-zinc-50 transition-colors {n.read ? 'opacity-60' : ''}"
 										>
 											<div class="flex items-start justify-between gap-3">
 												<div class="flex items-center gap-2 min-w-0">
-													<span class="w-1.5 h-1.5 shrink-0 mt-1 {n.read ? 'bg-neutral-300' : 'bg-accent'}" aria-hidden="true"></span>
-													<span class="text-sm font-bold truncate">{n.title}</span>
+													<span class="w-1.5 h-1.5 rounded-full shrink-0 {n.read ? 'bg-zinc-300' : 'bg-red-600'}" aria-hidden="true"></span>
+													<span class="text-sm font-semibold text-zinc-900 truncate">{n.title}</span>
 												</div>
-												<span class="text-[10px] text-neutral-400 font-bold shrink-0 tabular-nums">{formatTime(n.createdAt)}</span>
+												<span class="text-[11px] text-zinc-400 shrink-0 tabular-nums">{formatTime(n.createdAt)}</span>
 											</div>
-											<p class="text-xs text-neutral-500 mt-1 ml-3.5 line-clamp-2 leading-relaxed">{n.message}</p>
+											<p class="text-xs text-zinc-500 mt-1 ml-3.5 line-clamp-2 leading-relaxed">{n.message}</p>
 										</a>
 									{/each}
 								{/if}
 							</div>
-							<div class="border-t border-black px-3 py-2.5 flex items-center justify-between gap-3 bg-neutral-50">
+							<div class="border-t border-zinc-200 px-4 py-3 flex items-center justify-between gap-3 bg-zinc-50">
 								<div class="min-w-0">
-									<p class="text-xs font-bold text-black">系统通知</p>
-									<p class="text-[10px] text-neutral-400 font-bold">浏览器桌面推送提醒</p>
+									<p class="text-xs font-semibold text-zinc-900">系统通知</p>
+									<p class="text-[11px] text-zinc-500">浏览器桌面推送提醒</p>
 								</div>
 								{#if !pushSupported}
-									<span class="text-[10px] text-neutral-400 font-bold shrink-0">浏览器不支持</span>
+									<span class="text-[11px] text-zinc-400 shrink-0">不支持</span>
 								{:else}
 									<button
 										onclick={togglePush}
 										disabled={pushToggling}
-										class="min-h-11 inline-flex items-center justify-center text-xs font-bold border border-black px-3 transition-colors duration-150 active:opacity-70 disabled:opacity-50 {pushEnabled ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-100'}"
+										class="rounded-lg inline-flex items-center justify-center text-xs font-semibold border px-3 py-1.5 transition-colors disabled:opacity-50 {pushEnabled ? 'bg-zinc-950 text-white border-zinc-950' : 'bg-white text-zinc-800 border-zinc-300 hover:bg-zinc-100'}"
 									>
 										{pushEnabled ? '已开启' : '开启'}
 									</button>
@@ -362,18 +361,18 @@
 				<a
 					href="/profile"
 					aria-current={isNavActive('/profile') ? 'page' : undefined}
-					class="hidden md:inline-flex py-1.5 text-sm font-bold border-b-2 transition-colors duration-150 items-center gap-1.5 whitespace-nowrap {isNavActive('/profile') ? 'text-white border-accent' : 'text-white/80 border-transparent hover:text-white'}"
+					class="hidden md:inline-flex px-3 py-1.5 rounded-lg text-sm font-medium transition-colors items-center gap-1.5 whitespace-nowrap {isNavActive('/profile') ? 'text-white bg-white/10' : 'text-zinc-300 hover:text-white hover:bg-white/5'}"
 				>
-					<User size={15} class="shrink-0" aria-hidden="true" />
+					<User size={14} class="shrink-0" aria-hidden="true" />
 					{t('nav.profile')}
 				</a>
 				{#if canDashboard}
 					<a
 						href="/dashboard"
 						aria-current={isNavActive('/dashboard') ? 'page' : undefined}
-						class="hidden md:inline-flex py-1.5 text-sm font-bold border-b-2 transition-colors duration-150 items-center gap-1.5 whitespace-nowrap {isNavActive('/dashboard') ? 'text-white border-accent' : 'text-white/80 border-transparent hover:text-white'}"
+						class="hidden md:inline-flex px-3 py-1.5 rounded-lg text-sm font-medium transition-colors items-center gap-1.5 whitespace-nowrap {isNavActive('/dashboard') ? 'text-white bg-white/10' : 'text-zinc-300 hover:text-white hover:bg-white/5'}"
 					>
-						<LayoutGrid size={15} class="shrink-0" aria-hidden="true" />
+						<LayoutGrid size={14} class="shrink-0" aria-hidden="true" />
 						{t('nav.dashboard')}
 					</a>
 				{/if}
@@ -381,20 +380,20 @@
 					<a
 						href="/admin"
 						aria-current={isNavActive('/admin') ? 'page' : undefined}
-						class="hidden md:inline-flex py-1.5 text-sm font-bold border-b-2 transition-colors duration-150 items-center gap-1.5 whitespace-nowrap {isNavActive('/admin') ? 'text-white border-accent' : 'text-white/80 border-transparent hover:text-white'}"
+						class="hidden md:inline-flex px-3 py-1.5 rounded-lg text-sm font-medium transition-colors items-center gap-1.5 whitespace-nowrap {isNavActive('/admin') ? 'text-white bg-white/10' : 'text-zinc-300 hover:text-white hover:bg-white/5'}"
 					>
-						<LayoutDashboard size={15} class="shrink-0" aria-hidden="true" />
+						<LayoutDashboard size={14} class="shrink-0" aria-hidden="true" />
 						{t('nav.admin')}
 					</a>
 				{/if}
-				<button onclick={logout} class="hidden md:inline-flex py-1.5 text-sm font-bold text-neutral-400 hover:text-accent transition-colors duration-150 press items-center gap-1.5 whitespace-nowrap" aria-label={t('nav.logout')}>
-					<LogOut size={15} class="shrink-0" aria-hidden="true" />
+				<button onclick={logout} class="hidden md:inline-flex px-3 py-1.5 rounded-lg text-sm font-medium text-zinc-400 hover:text-red-400 hover:bg-white/5 transition-colors items-center gap-1.5 whitespace-nowrap" aria-label={t('nav.logout')}>
+					<LogOut size={14} class="shrink-0" aria-hidden="true" />
 					{t('nav.logout')}
 				</button>
 			{:else}
 				<a
 					href="/login"
-					class="hidden md:inline-flex px-3.5 py-1.5 text-xs font-black bg-white text-black border border-white hover:bg-accent hover:text-white hover:border-accent transition-colors duration-150 items-center gap-1.5 whitespace-nowrap"
+					class="hidden md:inline-flex px-4 py-2 rounded-lg text-xs font-semibold bg-white text-zinc-950 hover:bg-zinc-200 transition-colors items-center gap-1.5 whitespace-nowrap shadow-xs"
 				>
 					<User size={14} class="shrink-0" aria-hidden="true" />
 					{t('nav.login')}
@@ -481,23 +480,31 @@
 			{/snippet}
 		</svelte:boundary>
 	</main>
-	<footer class="bg-black text-white py-8 md:py-12 px-4 md:px-8">
+	<footer class="bg-zinc-950 text-zinc-400 border-t border-white/10 py-10 md:py-12 px-4 md:px-8 mt-12">
 		<div class="max-w-7xl mx-auto">
-			<div class="flex flex-col md:flex-row md:items-start md:justify-between gap-6">
-				<div>
-					<span class="font-black text-lg md:text-xl">Tournix</span>
-					<p class="text-sm text-neutral-400 mt-2">&copy; {new Date().getFullYear()} — Tournix Tournament Platform</p>
-				</div>
-				<div class="flex flex-col gap-2 md:items-end">
-					<a href="mailto:support@tournix.app" class="text-sm font-bold text-white/80 border-b border-white/40 hover:text-accent hover:border-accent transition-colors duration-150 w-fit">
-						{t('footer.support')}
-					</a>
-					<div class="flex gap-4 items-center">
-						<button type="button" onclick={toggleLang} class="text-sm font-bold text-white/80 border-b border-white/40 hover:text-accent hover:border-accent transition-colors duration-150" aria-label="Switch language">{t('lang.name')}</button>
-						<a href="/faq" class="text-sm font-bold text-white/80 border-b border-white/40 hover:text-accent hover:border-accent transition-colors duration-150">{t('footer.help')}</a>
-						<a href="/privacy" class="text-sm font-bold text-white/80 border-b border-white/40 hover:text-accent hover:border-accent transition-colors duration-150">{t('footer.privacy')}</a>
-						<a href="/terms" class="text-sm font-bold text-white/80 border-b border-white/40 hover:text-accent hover:border-accent transition-colors duration-150">{t('footer.terms')}</a>
+			<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+				<div class="flex items-center gap-3">
+					<span class="w-8 h-8 rounded-lg bg-red-600 flex items-center justify-center shrink-0">
+						<Trophy size={16} strokeWidth={2.25} class="text-white" aria-hidden="true" />
+					</span>
+					<div>
+						<span class="font-bold text-base text-white tracking-tight">Tournix</span>
+						<p class="text-xs text-zinc-500">&copy; {new Date().getFullYear()} Tournix Tournament Platform</p>
 					</div>
+				</div>
+				<div class="flex flex-wrap items-center gap-5 text-xs font-medium">
+					<a href="mailto:support@tournix.app" class="hover:text-white transition-colors">{t('footer.support')}</a>
+					<a href="/faq" class="hover:text-white transition-colors">{t('footer.help')}</a>
+					<a href="/privacy" class="hover:text-white transition-colors">{t('footer.privacy')}</a>
+					<a href="/terms" class="hover:text-white transition-colors">{t('footer.terms')}</a>
+					<button
+						type="button"
+						onclick={toggleLang}
+						class="px-2.5 py-1 rounded-md border border-white/15 bg-white/5 text-zinc-200 hover:bg-white/10 transition-colors"
+						aria-label="Switch language"
+					>
+						{t('lang.name')}
+					</button>
 				</div>
 			</div>
 		</div>

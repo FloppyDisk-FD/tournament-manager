@@ -23,26 +23,22 @@
 	</div>
 
 	<!-- 标题栏 -->
-	<div class="relative overflow-hidden bg-black text-white px-4 py-5 mb-8">
+	<div class="relative overflow-hidden bg-zinc-950 text-white px-4 py-5 mb-8">
 		<div class="relative z-10">
 			<div class="flex items-center gap-2 mb-1">
 				<span class="inline-block w-1 h-1 bg-accent" aria-hidden="true"></span>
-				<span class="text-xs font-black uppercase tracking-widest text-white/60">Terms</span>
+				<span class="text-xs font-bold uppercase tracking-widest text-white/60">Terms</span>
 			</div>
-			<h1 class="font-black text-2xl md:text-3xl tracking-tight">服务条款</h1>
+			<h1 class="font-bold text-2xl md:text-3xl tracking-tight">服务条款</h1>
 			<p class="text-sm text-white/70 mt-1">最后更新：{new Date().toLocaleDateString('zh-CN')}</p>
 		</div>
-		<span
-			class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-5xl md:text-6xl leading-none font-black uppercase tracking-widest whitespace-nowrap select-none text-white/15"
-			style="-webkit-mask-image: linear-gradient(to right, transparent, black); mask-image: linear-gradient(to right, transparent, black)"
-		>Terms</span>
 	</div>
 
-	<div class="border border-black bg-white divide-y divide-black">
+	<div class="rounded-xl shadow-xs border border-zinc-200 bg-white divide-y divide-zinc-200">
 		{#each sections as item}
 			<section class="px-4 md:px-6 py-4">
-				<h2 class="font-black text-base tracking-tight text-black mb-2">{item.title}</h2>
-				<p class="text-sm text-neutral-600 leading-relaxed">{item.body}</p>
+				<h2 class="font-bold text-base tracking-tight text-zinc-950 mb-2">{item.title}</h2>
+				<p class="text-sm text-zinc-600 leading-relaxed">{item.body}</p>
 			</section>
 		{/each}
 	</div>

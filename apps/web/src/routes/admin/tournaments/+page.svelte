@@ -33,8 +33,8 @@
 <div class="animate-enter">
 	<div class="flex items-center justify-between mb-6 flex-wrap gap-3">
 		<div class="flex items-baseline gap-3">
-			<h1 class="font-black text-2xl md:text-4xl tracking-tight text-black">赛事管理</h1>
-			<span class="text-xs font-bold uppercase tracking-widest text-neutral-500">{tournaments.length} 项</span>
+			<h1 class="font-bold text-2xl md:text-4xl tracking-tight text-zinc-950">赛事管理</h1>
+			<span class="text-xs font-bold uppercase tracking-widest text-zinc-500">{tournaments.length} 项</span>
 		</div>
 		<Button href="/admin/tournaments/new" en="Create Tournament">
 			创建赛事 →
@@ -42,13 +42,13 @@
 	</div>
 
 	{#if tournaments.length === 0}
-		<EmptyState title="暂无赛事" description="点击右上角「创建赛事」开始" class="bg-neutral-50 p-12" />
+		<EmptyState title="暂无赛事" description="点击右上角「创建赛事」开始" class="bg-zinc-50 p-12" />
 	{:else}
-		<div class="border border-black overflow-hidden overflow-x-auto">
+		<div class="border border-zinc-200 overflow-hidden overflow-x-auto">
 			<table class="w-full text-sm">
-				<thead class="bg-black text-white">
+				<thead class="bg-zinc-950 text-white">
 					<tr>
-						<th class="text-left px-4 py-3 font-bold sticky left-0 bg-black z-10">名称</th>
+						<th class="text-left px-4 py-3 font-bold sticky left-0 bg-zinc-950 z-10">名称</th>
 						<th class="text-left px-4 py-3 font-bold">游戏</th>
 						<th class="text-left px-4 py-3 font-bold">赛制</th>
 						<th class="text-left px-4 py-3 font-bold">状态</th>
@@ -57,16 +57,16 @@
 				</thead>
 				<tbody>
 					{#each tournaments as t, i (t.id)}
-						<tr class="group border-t border-black/20 hover:bg-neutral-50 transition-colors duration-150 animate-enter" style="animation-delay:{Math.min(i * 30, 240)}ms">
-							<td class="px-4 py-3 font-bold sticky left-0 bg-white group-hover:bg-neutral-50 transition-colors duration-150">{t.name}</td>
-							<td class="px-4 py-3 text-neutral-600">{t.game}</td>
-							<td class="px-4 py-3 text-neutral-600">{FORMAT_MAP[t.format] ?? t.format}</td>
+						<tr class="group border-t border-zinc-200 hover:bg-zinc-50 transition-colors duration-150 animate-enter" style="animation-delay:{Math.min(i * 30, 240)}ms">
+							<td class="px-4 py-3 font-bold sticky left-0 bg-white group-hover:bg-zinc-50 transition-colors duration-150">{t.name}</td>
+							<td class="px-4 py-3 text-zinc-600">{t.game}</td>
+							<td class="px-4 py-3 text-zinc-600">{FORMAT_MAP[t.format] ?? t.format}</td>
 							<td class="px-4 py-3">
 								<StatusBadge status={t.status} />
 							</td>
 							<td class="px-4 py-3">
 								<div class="flex gap-3">
-									<a href="/admin/tournaments/{t.id}" class="font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150">编辑</a>
+									<a href="/admin/tournaments/{t.id}" class="font-bold text-zinc-950 border-b border-zinc-200 hover:text-accent hover:border-accent transition-colors duration-150">编辑</a>
 									{#if t.status === 'draft'}
 										<button
 											onclick={() => deleteTournament(t.id)}

@@ -2,17 +2,14 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
-	import { Menu, X } from 'lucide-svelte';
+	import { Menu, X, LayoutDashboard, Trophy, Users, ShieldCheck, LogOut } from 'lucide-svelte';
 	import { getUser, logout, isAuthReady } from '$lib/stores/auth.svelte';
 
 	let { children } = $props();
 
-	// 移动端抽屉状态（桌面端始终显示侧边栏）
 	let sidebarOpen = $state(false);
-
 	const isAdmin = $derived(getUser()?.role === 'admin');
 
-	// 客户端守卫：等登录态解析完成后校验（未登录 → 登录页；无管理权限 → 首页）
 	let redirected = false;
 	$effect(() => {
 		if (redirected || !isAuthReady()) return;
@@ -30,15 +27,16 @@
 
 	const navGroups = $derived([
 		{
-			label: '主要功能',
+			label: '控制台',
 			items: [
-				{ href: '/admin', label: '概览', en: 'Overview', exact: true },
-				{ href: '/admin/tournaments', label: '赛事管理', en: 'Tournaments', exact: false },
-				// 队伍库/用户管理仅系统管理员可见（接口需要 admin 权限）
-				...(isAdmin ? [
-					{ href: '/admin/teams', label: '队伍库', en: 'Teams', exact: false },
-					{ href: '/admin/users', label: '用户管理', en: 'Users', exact: false },
-				] : []),
+				{ href: '/admin', label: '概览', icon: LayoutDashboard, exact: true },
+				{ href: '/admin/tournaments', label: '赛事管理', icon: Trophy, exact: false },
+				...(isAdmin
+					? [
+							{ href: '/admin/teams', label: '队伍库', icon: Users, exact: false },
+							{ href: '/admin/users', label: '用户管理', icon: ShieldCheck, exact: false },
+						]
+					: []),
 			],
 		},
 	]);
@@ -49,7 +47,6 @@
 	}
 
 	onMount(() => {
-		// ESC 关闭抽屉
 		const onKey = (e: KeyboardEvent) => {
 			if (e.key === 'Escape') sidebarOpen = false;
 		};
@@ -57,73 +54,76 @@
 		return () => window.removeEventListener('keydown', onKey);
 	});
 
-	// 抽屉打开时锁定 body 滚动（仅客户端）
 	$effect(() => {
 		document.body.style.overflow = sidebarOpen ? 'hidden' : '';
 	});
 </script>
 
 {#snippet navContent(close: () => void)}
-	<nav class="flex-1 p-2" aria-label="管理后台导航">
+	<nav class="flex-1 p-3 space-y-5" aria-label="管理后台导航">
 		{#each navGroups as group}
-			<div class="px-3 pt-4 pb-1">
-				<span class="text-[10px] font-bold uppercase tracking-widest text-neutral-400">{group.label}</span>
+			<div>
+				<div class="px-3 pb-2">
+					<span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">{group.label}</span>
+				</div>
+				<div class="space-y-0.5">
+					{#each group.items as item}
+						{@const Icon = item.icon}
+						{@const active = isActive(item.href, item.exact)}
+						<a
+							href={item.href}
+							onclick={close}
+							data-sveltekit-preload-data="hover"
+							aria-current={active ? 'page' : undefined}
+							class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-150 {active
+								? 'bg-zinc-950 text-white shadow-xs'
+								: 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950'}"
+						>
+							<Icon size={16} class="shrink-0 {active ? 'text-red-500' : 'text-zinc-400'}" aria-hidden="true" />
+							<span>{item.label}</span>
+						</a>
+					{/each}
+				</div>
 			</div>
-			{#each group.items as item}
-				<a
-					href={item.href}
-					onclick={close}
-					data-sveltekit-preload-data="hover"
-					aria-current={isActive(item.href, item.exact) ? 'page' : undefined}
-					class="group relative flex items-center justify-between gap-2 overflow-hidden px-3 py-2 text-sm font-bold transition-colors duration-150 {isActive(item.href, item.exact)
-						? 'bg-black text-white'
-						: 'text-black hover:bg-neutral-100'}"
-				>
-					<span class="flex items-center gap-2">
-						<span class="inline-block w-1 h-1 {isActive(item.href, item.exact) ? 'bg-accent' : 'bg-transparent'}"></span>
-						<span>{item.label}</span>
-					</span>
-					{#if isActive(item.href, item.exact)}
-						<span
-							class="pointer-events-none absolute right-1 top-1/2 -translate-y-1/2 text-5xl leading-none font-black uppercase tracking-widest whitespace-nowrap select-none text-white/15 group-hover:animate-[watermark-in_200ms_ease-out]"
-							style="-webkit-mask-image: linear-gradient(to right, transparent, black); mask-image: linear-gradient(to right, transparent, black)"
-						>{item.en}</span>
-					{/if}
-				</a>
-			{/each}
 		{/each}
 	</nav>
-	<div class="p-4 border-t-2 border-black">
-		<div class="text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-1">当前用户</div>
-		<div class="text-sm font-black text-black mb-2">{getUser()?.username ?? ''}</div>
-		<button onclick={logout} class="text-sm font-bold text-accent border-b border-accent hover:opacity-70 transition-opacity duration-150">
-			退出登录 →
+	<div class="p-4 border-t border-zinc-200 bg-zinc-50/60">
+		<div class="text-[11px] font-medium text-zinc-400 mb-0.5">当前登录</div>
+		<div class="text-sm font-semibold text-zinc-900 truncate mb-2.5">{getUser()?.username ?? ''}</div>
+		<button
+			type="button"
+			onclick={logout}
+			class="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 hover:text-red-700 transition-colors"
+		>
+			<LogOut size={13} aria-hidden="true" />
+			退出登录
 		</button>
 	</div>
 {/snippet}
 
 <div class="min-h-screen flex flex-col md:flex-row">
 	<!-- 移动端顶栏 -->
-	<header class="md:hidden sticky top-0 z-40 bg-white border-b-2 border-black flex items-center justify-between px-4 h-14">
-		<div class="flex items-center gap-3 min-w-0">
+	<header class="md:hidden sticky top-16 z-40 bg-white/95 backdrop-blur-md border-b border-zinc-200 flex items-center justify-between px-4 h-13">
+		<div class="flex items-center gap-2.5 min-w-0">
 			<button
+				type="button"
 				onclick={() => (sidebarOpen = true)}
-				class="p-1.5 -ml-1.5 press"
+				class="p-1.5 -ml-1.5 rounded-lg text-zinc-700 hover:bg-zinc-100 transition-colors"
 				aria-label="打开菜单"
 				aria-expanded={sidebarOpen}
 				aria-controls="admin-sidebar-mobile"
 			>
-				<Menu size={22} aria-hidden="true" />
+				<Menu size={20} aria-hidden="true" />
 			</button>
-			<h2 class="font-black text-lg tracking-tight text-black truncate">管理后台</h2>
+			<h2 class="font-bold text-sm tracking-tight text-zinc-950 truncate">管理后台</h2>
 		</div>
-		<span class="text-[10px] font-bold uppercase tracking-widest text-neutral-500">Admin</span>
+		<span class="rounded-full bg-zinc-100 text-zinc-600 px-2.5 py-0.5 text-[10px] font-semibold">Admin</span>
 	</header>
 
 	<!-- 移动端遮罩 -->
 	{#if sidebarOpen}
 		<div
-			class="fixed inset-0 z-40 bg-black/40 md:hidden"
+			class="fixed inset-0 z-40 bg-black/40 backdrop-blur-xs md:hidden"
 			onclick={() => (sidebarOpen = false)}
 			aria-hidden="true"
 		></div>
@@ -132,15 +132,15 @@
 	<!-- 移动端抽屉 -->
 	<aside
 		id="admin-sidebar-mobile"
-		class="md:hidden fixed inset-y-0 left-0 z-50 w-64 bg-white border-r-2 border-black flex flex-col transition-transform duration-200 ease-out {sidebarOpen ? 'translate-x-0' : '-translate-x-full'}"
+		class="md:hidden fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-zinc-200 shadow-2xl flex flex-col transition-transform duration-200 ease-out {sidebarOpen ? 'translate-x-0' : '-translate-x-full'}"
 		aria-label="管理后台导航（移动端）"
 	>
-		<div class="p-4 border-b-2 border-black flex items-center justify-between">
+		<div class="p-4 border-b border-zinc-200 flex items-center justify-between">
 			<div>
-				<h2 class="font-black text-lg tracking-tight text-black">管理后台</h2>
-				<p class="text-xs text-neutral-500 font-bold uppercase tracking-widest mt-1">Admin Console</p>
+				<h2 class="font-bold text-base tracking-tight text-zinc-950">管理后台</h2>
+				<p class="text-[11px] text-zinc-400 font-medium mt-0.5">Admin Console</p>
 			</div>
-			<button onclick={() => (sidebarOpen = false)} class="p-3 press" aria-label="关闭菜单">
+			<button type="button" onclick={() => (sidebarOpen = false)} class="p-2 rounded-lg text-zinc-500 hover:bg-zinc-100" aria-label="关闭菜单">
 				<X size={18} aria-hidden="true" />
 			</button>
 		</div>
@@ -148,15 +148,15 @@
 	</aside>
 
 	<!-- 桌面端侧边栏 -->
-	<aside class="hidden md:flex w-56 border-r-2 border-black bg-white flex-col shrink-0">
-		<div class="p-4 border-b-2 border-black">
-			<h2 class="font-black text-lg tracking-tight text-black">管理后台</h2>
-			<p class="text-xs text-neutral-500 font-bold uppercase tracking-widest mt-1">Admin Console</p>
+	<aside class="hidden md:flex w-60 border-r border-zinc-200 bg-white flex-col shrink-0">
+		<div class="px-5 py-4 border-b border-zinc-200">
+			<h2 class="font-bold text-base tracking-tight text-zinc-950">管理后台</h2>
+			<p class="text-[11px] text-zinc-400 font-medium mt-0.5">Admin Console</p>
 		</div>
 		{@render navContent(() => {})}
 	</aside>
 
-	<div class="flex-1 p-4 md:p-6 overflow-auto">
+	<div class="flex-1 p-4 md:p-8 overflow-auto">
 		{@render children()}
 	</div>
 </div>

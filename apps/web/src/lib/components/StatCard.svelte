@@ -12,10 +12,9 @@
 	let { label, value, accent = false, class: klass = '', ...rest }: Props = $props();
 </script>
 
-<!-- 边框由使用处通过 class 传入（如网格场景传 border-r border-b border-black） -->
-<div class={cn('bg-white p-4 md:p-6 lift', klass)} {...rest}>
-	<div class="text-xs text-neutral-500 font-bold uppercase tracking-wider">{label}</div>
-	<div class={cn('font-black text-3xl md:text-5xl mt-2 tabular-nums', accent ? 'text-accent' : 'text-black')}>
+<div class={cn('rounded-xl border border-zinc-200 bg-white p-5 shadow-xs', klass)} {...rest}>
+	<div class="text-xs text-zinc-500 font-medium">{label}</div>
+	<div class={cn('font-bold text-3xl mt-1.5 tracking-tight tabular-nums', accent ? 'text-red-600' : 'text-zinc-950')}>
 		{value}
 	</div>
 </div>

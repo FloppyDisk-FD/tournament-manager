@@ -29,30 +29,26 @@
 	</div>
 
 	<!-- 标题栏 -->
-	<div class="relative overflow-hidden bg-black text-white px-4 py-5 mb-8">
+	<div class="relative overflow-hidden bg-zinc-950 text-white px-4 py-5 mb-8">
 		<div class="relative z-10">
 			<div class="flex items-center gap-2 mb-1">
 				<span class="inline-block w-1 h-1 bg-accent" aria-hidden="true"></span>
-				<span class="text-xs font-black uppercase tracking-widest text-white/60">Help Center</span>
+				<span class="text-xs font-bold uppercase tracking-widest text-white/60">Help Center</span>
 			</div>
-			<h1 class="font-black text-2xl md:text-3xl tracking-tight">帮助中心</h1>
+			<h1 class="font-bold text-2xl md:text-3xl tracking-tight">帮助中心</h1>
 			<p class="text-sm text-white/70 mt-1">常见问题解答 — 没找到答案？发邮件给我们</p>
 		</div>
-		<span
-			class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-5xl md:text-6xl leading-none font-black uppercase tracking-widest whitespace-nowrap select-none text-white/15"
-			style="-webkit-mask-image: linear-gradient(to right, transparent, black); mask-image: linear-gradient(to right, transparent, black)"
-		>FAQ</span>
 	</div>
 
-	<div class="border border-black bg-white divide-y divide-black">
+	<div class="rounded-xl shadow-xs border border-zinc-200 bg-white divide-y divide-zinc-200">
 		{#each faqs as faq, i}
 			<div>
 				<button
 					onclick={() => (openIndex = openIndex === i ? null : i)}
-					class="w-full flex items-center justify-between gap-3 px-4 md:px-6 py-4 text-left hover:bg-neutral-50 transition-colors duration-150 press"
+					class="w-full flex items-center justify-between gap-3 px-4 md:px-6 py-4 text-left hover:bg-zinc-50 transition-colors duration-150 press"
 					aria-expanded={openIndex === i}
 				>
-					<span class="font-black text-sm md:text-base tracking-tight">{faq.q}</span>
+					<span class="font-bold text-sm md:text-base tracking-tight">{faq.q}</span>
 					<ChevronDown
 						size={16}
 						class={cn('shrink-0 transition-transform duration-150', openIndex === i ? 'rotate-180' : '')}
@@ -60,24 +56,24 @@
 					/>
 				</button>
 				{#if openIndex === i}
-					<p class="px-4 md:px-6 pb-4 text-sm text-neutral-600 leading-relaxed">{faq.a}</p>
+					<p class="px-4 md:px-6 pb-4 text-sm text-zinc-600 leading-relaxed">{faq.a}</p>
 				{/if}
 			</div>
 		{/each}
 	</div>
 
 	<!-- 反馈入口 -->
-	<div class="border border-black bg-black text-white px-4 md:px-6 py-5 mt-6 flex items-center justify-between gap-4 flex-wrap">
+	<div class="border border-zinc-200 bg-zinc-950 text-white px-4 md:px-6 py-5 mt-6 flex items-center justify-between gap-4 flex-wrap">
 		<div class="flex items-center gap-3">
 			<MessageCircleQuestion size={20} class="shrink-0 text-accent" aria-hidden="true" />
 			<div>
-				<div class="font-black">还有其他问题？</div>
+				<div class="font-bold">还有其他问题？</div>
 				<p class="text-xs text-white/60 font-bold mt-0.5">我们会在 1-2 个工作日内回复</p>
 			</div>
 		</div>
 		<a
 			href="mailto:support@tournix.app?subject=Tournix%20反馈"
-			class="text-sm font-black border border-white px-3 py-1.5 hover:bg-white hover:text-black transition-colors duration-150 shrink-0"
+			class="text-sm font-bold border border-white px-3 py-1.5 hover:bg-white hover:text-zinc-950 transition-colors duration-150 shrink-0"
 		>发送反馈</a>
 	</div>
 </div>

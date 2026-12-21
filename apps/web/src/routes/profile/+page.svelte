@@ -293,24 +293,24 @@
 <div class="max-w-3xl mx-auto px-4 md:px-8 py-8 md:py-12 animate-enter">
 	<div class="flex items-baseline justify-between mb-8 flex-wrap gap-2">
 		<div>
-			<h1 class="font-black text-2xl md:text-4xl tracking-tight text-black">账户设置</h1>
+			<h1 class="font-bold text-2xl md:text-4xl tracking-tight text-zinc-950">账户设置</h1>
 			{#if handle}
-				<p class="text-sm text-neutral-600 mt-1">{handle.includes('@') ? handle : `@${handle}`}</p>
+				<p class="text-sm text-zinc-600 mt-1">{handle.includes('@') ? handle : `@${handle}`}</p>
 			{/if}
 		</div>
-		<span class="text-xs font-bold uppercase tracking-widest text-neutral-500">Account</span>
+		<span class="text-xs font-bold uppercase tracking-widest text-zinc-500">Account</span>
 	</div>
 
 	{#if !isAuthReady() || (getUser() && !loaded)}
 		<div class="skeleton h-16 w-full" aria-hidden="true"></div>
 	{:else if !getUser()}
-		<div class="border border-black bg-white text-center py-16">
-			<p class="text-sm text-neutral-500 font-bold mb-3">请先登录</p>
-			<a href="/login" class="text-sm font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150">去登录 →</a>
+		<div class="rounded-xl shadow-xs border border-zinc-200 bg-white text-center py-16">
+			<p class="text-sm text-zinc-500 font-bold mb-3">请先登录</p>
+			<a href="/login" class="text-sm font-bold text-zinc-950 border-b border-zinc-200 hover:text-accent hover:border-accent transition-colors duration-150">去登录 →</a>
 		</div>
 	{:else}
 		<!-- Tab 切换 -->
-		<div class="border-b-2 border-black mb-6">
+		<div class="border-b border-zinc-200 mb-6">
 			<div class="flex gap-0" role="tablist" aria-label="账户设置视图切换">
 				{#each tabs as tab}
 					<button
@@ -320,8 +320,8 @@
 						class={cn(
 							'flex-1 px-2 md:px-6 py-3 text-sm font-bold border-b-2 transition-colors duration-150 press text-center whitespace-nowrap',
 							activeTab === tab.id
-								? 'border-accent text-black bg-neutral-50'
-								: 'border-transparent text-neutral-500 hover:text-black'
+								? 'border-accent text-zinc-950 bg-zinc-50'
+								: 'border-transparent text-zinc-500 hover:text-zinc-950'
 						)}
 					>
 						{tab.label}
@@ -332,26 +332,26 @@
 
 		{#if activeTab === 'profile'}
 			<!-- 资料编辑 -->
-			<div class="border border-black bg-white">
+			<div class="rounded-xl shadow-xs border border-zinc-200 bg-white">
 				<PanelHeader title="资料编辑" watermark="Profile" />
 				<div class="p-4 space-y-4">
 					<div class="flex items-center gap-4 flex-wrap">
 						{#if avatarUrl}
-							<img src={avatarUrl} alt="头像" class="w-20 h-20 object-cover border border-black shrink-0" />
+							<img src={avatarUrl} alt="头像" class="w-20 h-20 object-cover border border-zinc-200 shrink-0" />
 						{:else}
-							<div class="w-20 h-20 border border-black bg-neutral-100 flex items-center justify-center shrink-0">
-								<User size={32} class="text-neutral-400" aria-hidden="true" />
+							<div class="w-20 h-20 border border-zinc-200 bg-zinc-100 flex items-center justify-center shrink-0">
+								<User size={32} class="text-zinc-400" aria-hidden="true" />
 							</div>
 						{/if}
 						<div class="flex-1 min-w-[220px] space-y-2">
 							<Label for="avatar">头像图片 URL 或上传</Label>
 							<Input id="avatar" type="url" bind:value={avatarUrl} placeholder="https://... 或点击下方上传" />
-							<label class="inline-flex items-center gap-1.5 text-sm font-bold border border-black px-3 py-1.5 bg-white hover:bg-neutral-100 transition-colors duration-150 cursor-pointer press">
+							<label class="inline-flex items-center gap-1.5 text-sm font-bold border border-zinc-200 px-3 py-1.5 bg-white hover:bg-zinc-100 transition-colors duration-150 cursor-pointer press">
 								<Upload size={14} class="shrink-0" aria-hidden="true" />
 								{uploading ? '处理中...' : '上传图片'}
 								<input type="file" accept="image/*" class="hidden" onchange={onAvatarFile} />
 							</label>
-							<p class="text-xs font-bold text-neutral-400">自动压缩至 256px，图片仅存于你的头像字段</p>
+							<p class="text-xs font-bold text-zinc-400">自动压缩至 256px，图片仅存于你的头像字段</p>
 						</div>
 					</div>
 					<div>
@@ -361,11 +361,11 @@
 					<div>
 						<Label for="bio">个人简介</Label>
 						<textarea id="bio" bind:value={bio} rows="3"
-							class="w-full rounded-none border border-black font-sans px-3 py-2 text-sm bg-white focus:outline-none focus:border-accent"
+							class="w-full rounded-lg border border-zinc-200 font-sans px-3 py-2 text-sm bg-white focus:outline-none focus:border-accent"
 							placeholder="介绍一下自己（可选）"></textarea>
 					</div>
 					<div class="flex gap-2 pt-2">
-						<Button onclick={save} disabled={saving} en="Save" class="rounded-none">
+						<Button onclick={save} disabled={saving} en="Save" class="rounded-lg">
 							{saving ? '保存中...' : '保存资料'}
 						</Button>
 					</div>
@@ -373,16 +373,16 @@
 			</div>
 
 			<!-- 我的身份 -->
-			<div class="border border-black bg-white mt-6">
+			<div class="rounded-xl shadow-xs border border-zinc-200 bg-white mt-6">
 				<PanelHeader title="我的身份" watermark="Role" />
 				<div class="p-4">
 					{#if currentRole === 'admin'}
 						<div class="flex items-center justify-between gap-3 flex-wrap">
-							<span class="px-2.5 py-1 text-xs font-black bg-black text-white">系统管理员 (Admin)</span>
-							<p class="text-xs font-bold text-neutral-500">系统管理员权限由 Neon Auth / 平台管理员统一管理</p>
+							<span class="px-2.5 py-1 text-xs font-bold bg-zinc-950 text-white">系统管理员 (Admin)</span>
+							<p class="text-xs font-bold text-zinc-500">系统管理员权限由 Neon Auth / 平台管理员统一管理</p>
 						</div>
 					{:else}
-						<p class="text-xs font-bold text-neutral-500 mb-3">根据需要随时切换身份，立即解锁建队或办赛权限。</p>
+						<p class="text-xs font-bold text-zinc-500 mb-3">根据需要随时切换身份，立即解锁建队或办赛权限。</p>
 						<div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
 							{#each roleOptions as opt}
 								<button
@@ -390,10 +390,10 @@
 									disabled={switchingRole}
 									aria-pressed={currentRole === opt.value}
 									onclick={() => switchRole(opt.value)}
-									class="border border-black p-3 text-left transition-colors duration-150 disabled:opacity-60 {currentRole === opt.value ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-50'}"
+									class="border border-zinc-200 p-3 text-left transition-colors duration-150 disabled:opacity-60 {currentRole === opt.value ? 'bg-zinc-950 text-white' : 'bg-white text-zinc-950 hover:bg-zinc-50'}"
 								>
-									<div class="text-sm font-black">{opt.label}</div>
-									<div class="text-[11px] font-bold mt-1 leading-snug {currentRole === opt.value ? 'text-white/70' : 'text-neutral-500'}">{opt.desc}</div>
+									<div class="text-sm font-bold">{opt.label}</div>
+									<div class="text-[11px] font-bold mt-1 leading-snug {currentRole === opt.value ? 'text-white/70' : 'text-zinc-500'}">{opt.desc}</div>
 								</button>
 							{/each}
 						</div>
@@ -402,7 +402,7 @@
 			</div>
 		{:else if activeTab === 'security'}
 			<!-- 安全 -->
-			<div class="border border-black bg-white">
+			<div class="rounded-xl shadow-xs border border-zinc-200 bg-white">
 				<PanelHeader title="修改密码" watermark="Security" />
 				<div class="p-4 space-y-4">
 					<div>
@@ -414,7 +414,7 @@
 						<Input id="newPassword" type="password" bind:value={newPassword} placeholder="至少 8 位，含字母和数字" autocomplete="new-password" />
 					</div>
 					<div class="flex gap-2 pt-2">
-						<Button onclick={changePassword} disabled={passwordSaving} en="Update" class="rounded-none">
+						<Button onclick={changePassword} disabled={passwordSaving} en="Update" class="rounded-lg">
 							<KeyRound size={14} class="shrink-0" aria-hidden="true" />
 							{passwordSaving ? '更新中...' : '更新密码'}
 						</Button>
@@ -423,25 +423,25 @@
 			</div>
 
 			<!-- 危险区 -->
-			<div class="border border-black bg-white mt-6">
-				<div class="px-4 py-2 bg-black text-white flex items-center gap-2">
+			<div class="rounded-xl shadow-xs border border-zinc-200 bg-white mt-6">
+				<div class="px-4 py-2 bg-zinc-950 text-white flex items-center gap-2">
 					<Trash2 size={14} class="shrink-0 text-accent" aria-hidden="true" />
-					<span class="text-xs font-black uppercase tracking-widest text-white/70">危险区</span>
+					<span class="text-xs font-bold uppercase tracking-widest text-white/70">危险区</span>
 				</div>
-				<div class="p-4 border-b border-black flex items-center justify-between gap-3 flex-wrap">
+				<div class="p-4 border-b border-zinc-200 flex items-center justify-between gap-3 flex-wrap">
 					<div>
-						<div class="text-sm font-black">导出我的数据</div>
-						<p class="text-xs text-neutral-500 font-bold mt-0.5">下载你的账号、报名、赛事与队伍数据（JSON）</p>
+						<div class="text-sm font-bold">导出我的数据</div>
+						<p class="text-xs text-zinc-500 font-bold mt-0.5">下载你的账号、报名、赛事与队伍数据（JSON）</p>
 					</div>
 					<button
 						onclick={exportData}
-						class="text-sm font-bold border border-black px-3 py-1.5 hover:bg-neutral-100 transition-colors duration-150"
+						class="text-sm font-bold border border-zinc-200 px-3 py-1.5 hover:bg-zinc-100 transition-colors duration-150"
 					>导出数据</button>
 				</div>
 				<div class="p-4 flex items-center justify-between gap-3 flex-wrap">
 					<div>
-						<div class="text-sm font-black">注销账号</div>
-						<p class="text-xs text-neutral-500 font-bold mt-0.5">永久删除账号与所有关联数据，不可恢复</p>
+						<div class="text-sm font-bold">注销账号</div>
+						<p class="text-xs text-zinc-500 font-bold mt-0.5">永久删除账号与所有关联数据，不可恢复</p>
 					</div>
 					<button
 						onclick={deleteAccount}
@@ -451,17 +451,17 @@
 			</div>
 		{:else if activeTab === 'notifications'}
 			<!-- 通知偏好 -->
-			<div class="border border-black bg-white">
+			<div class="rounded-xl shadow-xs border border-zinc-200 bg-white">
 				<PanelHeader title="通知偏好" watermark="Alerts" />
 				<div class="p-4 space-y-1">
 					{#if !prefsLoaded}
 						<div class="skeleton h-12 w-full" aria-hidden="true"></div>
 					{:else}
 						{#each prefOptions as opt}
-							<label class="flex items-center justify-between gap-3 px-3 py-2.5 border border-black/10 hover:bg-neutral-50 transition-colors duration-150 cursor-pointer">
+							<label class="flex items-center justify-between gap-3 px-3 py-2.5 border border-zinc-200 hover:bg-zinc-50 transition-colors duration-150 cursor-pointer">
 								<div>
-									<div class="text-sm font-black">{opt.label}</div>
-									<div class="text-xs text-neutral-500 font-bold mt-0.5">{opt.desc}</div>
+									<div class="text-sm font-bold">{opt.label}</div>
+									<div class="text-xs text-zinc-500 font-bold mt-0.5">{opt.desc}</div>
 								</div>
 								<input
 									type="checkbox"
@@ -471,14 +471,14 @@
 							</label>
 						{/each}
 						<div class="pt-3">
-							<Button onclick={savePrefs} en="Save" class="rounded-none">保存偏好</Button>
+							<Button onclick={savePrefs} en="Save" class="rounded-lg">保存偏好</Button>
 						</div>
 					{/if}
 				</div>
 			</div>
 		{:else}
 			<!-- 登录设备 -->
-			<div class="border border-black bg-white">
+			<div class="rounded-xl shadow-xs border border-zinc-200 bg-white">
 				<PanelHeader title="登录设备" watermark="Devices" />
 				<div class="p-4">
 					<div class="flex justify-end mb-3">
@@ -489,21 +489,21 @@
 					{#if !sessionsLoaded}
 						<div class="skeleton h-12 w-full" aria-hidden="true"></div>
 					{:else if sessions.length === 0}
-						<p class="text-sm font-bold text-neutral-400 text-center py-6">暂无登录设备记录</p>
+						<p class="text-sm font-bold text-zinc-400 text-center py-6">暂无登录设备记录</p>
 					{:else}
-						<div class="divide-y divide-black/10">
+						<div class="divide-y divide-zinc-200">
 							{#each sessions as s (s.id)}
 								<div class="flex items-center gap-3 py-2.5">
-									<span class="w-9 h-9 border border-black bg-neutral-50 flex items-center justify-center shrink-0">
-										<Monitor size={16} class="text-neutral-500" aria-hidden="true" />
+									<span class="w-9 h-9 border border-zinc-200 bg-zinc-50 flex items-center justify-center shrink-0">
+										<Monitor size={16} class="text-zinc-500" aria-hidden="true" />
 									</span>
 									<div class="min-w-0 flex-1">
-										<div class="text-sm font-black truncate">{s.deviceName ?? '未知设备'}</div>
-										<div class="text-xs text-neutral-500 font-bold mt-0.5">{s.ip ? `${s.ip} · ` : ''}登录于 {fmtTime(s.createdAt)}</div>
+										<div class="text-sm font-bold truncate">{s.deviceName ?? '未知设备'}</div>
+										<div class="text-xs text-zinc-500 font-bold mt-0.5">{s.ip ? `${s.ip} · ` : ''}登录于 {fmtTime(s.createdAt)}</div>
 									</div>
 									<button
 										onclick={() => deleteSession(s.id)}
-										class="text-xs font-bold text-neutral-500 border border-black px-2 py-1 hover:text-accent hover:border-accent transition-colors duration-150 shrink-0"
+										class="text-xs font-bold text-zinc-500 border border-zinc-200 px-2 py-1 hover:text-accent hover:border-accent transition-colors duration-150 shrink-0"
 									>登出</button>
 								</div>
 							{/each}

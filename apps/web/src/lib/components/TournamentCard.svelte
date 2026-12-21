@@ -3,21 +3,14 @@
 	import { FORMAT_MAP, TOURNAMENT_STATUS_MAP } from '$lib/constants/tournament';
 	import { ArrowRight, Trophy, Users } from 'lucide-svelte';
 
-	/**
-	 * 公开赛事卡片（首页 / 发现页共用）。
-	 * variant:
-	 * - 'home'：首页列表风格（封面可选，内容区信息密度高）
-	 * - 'discover'：发现页风格（封面必有 fallback，右上角报名费角标）
-	 */
 	interface Props {
 		tournament: any;
 		variant?: 'home' | 'discover';
-		/** 入场动画延迟（ms） */
 		delay?: number;
 		class?: string;
 	}
 
-	let { tournament: t, variant = 'home', delay = 0, class: klass = '' }: Props = $props();
+	let { tournament: t, variant: _variant = 'home', delay = 0, class: klass = '' }: Props = $props();
 
 	const coverUrl = $derived(t.coverImage ?? t.cover_image ?? null);
 	let imgFailed = $state(false);
@@ -25,93 +18,84 @@
 		coverUrl;
 		imgFailed = false;
 	});
-	const fee = $derived((t.entryFee ?? 0) > 0 ? `报名费 ¥${t.entryFee}` : null);
+	const fee = $derived((t.entryFee ?? 0) > 0 ? `¥${t.entryFee}` : null);
 	const formatLabel = $derived(FORMAT_MAP[t.format] ?? t.format ?? '');
-	/** 状态徽章走共享映射（与全站一致）；未知名状态回退为原文与中性色，保持兼容 */
 	const statusVariant = $derived(
-		TOURNAMENT_STATUS_MAP[t.status ?? ''] ?? { label: t.status ?? '', variant: 'bg-neutral-100 text-black' },
+		TOURNAMENT_STATUS_MAP[t.status ?? ''] ?? {
+			label: t.status ?? '',
+			variant: 'bg-zinc-100 text-zinc-700 ring-1 ring-inset ring-zinc-500/20',
+		},
 	);
+	const isLive = $derived(t.status === 'ongoing');
+	const isOpen = $derived(t.status === 'draft');
 </script>
 
-{#if variant === 'home'}
-	<a
-		href="/tournaments/{t.id}"
-		class={cn('block border-r border-b border-black bg-white hover:bg-neutral-50 transition-colors duration-150 group animate-enter lift flex flex-col', klass)}
-		style={delay ? `animation-delay:${Math.min(delay, 320)}ms` : undefined}
-	>
-		<div class="relative aspect-[16/9] overflow-hidden border-b border-black bg-neutral-950">
-			{#if coverUrl && !imgFailed}
-				<img src={coverUrl} alt={t.name} loading="lazy" onerror={() => (imgFailed = true)} class="w-full h-full object-cover transition-opacity duration-150 group-hover:opacity-90" />
-			{:else}
-				<div
-					class="relative w-full h-full flex items-center justify-center bg-neutral-950 overflow-hidden"
-					style="background-image: linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px); background-size: 20px 20px;"
-				>
-					<span class="pointer-events-none absolute top-0 right-0 w-2 h-2 bg-accent" aria-hidden="true"></span>
-					{#if formatLabel}
-						<span class="pointer-events-none absolute bottom-1 right-2 text-2xl font-black uppercase tracking-widest text-white/10 select-none" aria-hidden="true">{formatLabel}</span>
-					{/if}
-					<Trophy size={36} class="text-white/25" aria-hidden="true" />
+<a
+	href="/tournaments/{t.id}"
+	class={cn(
+		'group rounded-xl border border-zinc-200 bg-white overflow-hidden shadow-xs flex flex-col transition-all duration-200 hover:shadow-md hover:border-zinc-300 hover:-translate-y-0.5 animate-enter',
+		klass
+	)}
+	style={delay ? `animation-delay:${Math.min(delay, 280)}ms` : undefined}
+>
+	<div class="relative aspect-[16/9] overflow-hidden bg-zinc-950">
+		{#if coverUrl && !imgFailed}
+			<img
+				src={coverUrl}
+				alt={t.name}
+				loading="lazy"
+				onerror={() => (imgFailed = true)}
+				class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+			/>
+			<div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/15" aria-hidden="true"></div>
+		{:else}
+			<div class="arena-surface relative w-full h-full flex flex-col items-center justify-center p-4">
+				<div class="w-12 h-12 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mb-2">
+					<Trophy size={22} class="text-white/55" aria-hidden="true" />
 				</div>
-			{/if}
-		</div>
-		<div class="p-4 md:p-6 flex-1 flex flex-col">
-			<div class="flex items-center gap-2 mb-3">
-				<span class="text-[10px] font-black px-1.5 py-0.5 border border-black {statusVariant.variant}">{statusVariant.label}</span>
 				{#if formatLabel}
-					<span class="text-xs text-neutral-500 font-bold truncate">{formatLabel}</span>
-				{/if}
-				{#if fee}
-					<span class="ml-auto text-[10px] font-black bg-neutral-100 border border-black px-1.5 py-0.5 shrink-0">{fee}</span>
+					<span class="text-[11px] font-medium tracking-wide text-zinc-400">{formatLabel}</span>
 				{/if}
 			</div>
-			<h3 class="font-black text-lg md:text-xl tracking-tight text-black mb-1">{t.name}</h3>
-			{#if t.game}
-				<p class="text-sm text-neutral-600">{t.game}</p>
-			{/if}
-			<div class="text-sm font-bold text-black flex items-center gap-1 mt-auto pt-4">
-				<span>查看详情</span>
-				<ArrowRight size={14} class="shrink-0 transition-transform duration-150 group-hover:translate-x-1" aria-hidden="true" />
-			</div>
-		</div>
-	</a>
-{:else}
-	<a
-		href="/tournaments/{t.id}"
-		class={cn('border-2 border-black bg-white flex flex-col hover:bg-neutral-50 hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#000] transition-all duration-150 group', klass)}
-	>
-		<div class="relative aspect-[16/9] overflow-hidden border-b-2 border-black bg-neutral-950">
-			{#if coverUrl && !imgFailed}
-				<img src={coverUrl} alt={t.name} loading="lazy" onerror={() => (imgFailed = true)} class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" />
-			{:else}
-				<div
-					class="relative w-full h-full flex items-center justify-center bg-neutral-950 overflow-hidden"
-					style="background-image: linear-gradient(to right, rgba(255,255,255,0.06) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.06) 1px, transparent 1px); background-size: 20px 20px;"
-				>
-					<span class="pointer-events-none absolute top-0 right-0 w-2 h-2 bg-accent" aria-hidden="true"></span>
-					{#if formatLabel}
-						<span class="pointer-events-none absolute bottom-1 right-2 text-2xl font-black uppercase tracking-widest text-white/10 select-none" aria-hidden="true">{formatLabel}</span>
-					{/if}
-					<Trophy size={36} class="text-white/25" aria-hidden="true" />
-				</div>
-			{/if}
-			<span class="absolute top-2 left-2 text-[10px] font-black px-1.5 py-0.5 border border-black {statusVariant.variant}">{statusVariant.label}</span>
+		{/if}
+
+		<div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+			<span class="inline-flex items-center gap-1.5 rounded-full bg-white/95 backdrop-blur-sm px-2.5 py-0.5 text-[11px] font-semibold shadow-sm {statusVariant.variant}">
+				{#if isLive}
+					<span class="w-1.5 h-1.5 rounded-full bg-red-600 status-dot" aria-hidden="true"></span>
+				{:else if isOpen}
+					<span class="w-1.5 h-1.5 rounded-full bg-emerald-600" aria-hidden="true"></span>
+				{/if}
+				{statusVariant.label}
+			</span>
 			{#if fee}
-				<span class="absolute top-2 right-2 text-[10px] font-black bg-accent text-white px-1.5 py-0.5">{fee}</span>
+				<span class="rounded-full bg-zinc-950/85 backdrop-blur-sm text-white px-2.5 py-0.5 text-[11px] font-semibold tabular-nums border border-white/15">
+					{fee}
+				</span>
 			{/if}
 		</div>
-		<div class="p-4 flex flex-col flex-1">
-			<div class="font-black text-base tracking-tight truncate">{t.name}</div>
-			<div class="flex items-center gap-2 mt-1 text-xs text-neutral-500 font-bold">
-				<span class="truncate">{t.game || '综合'}</span>
-				{#if formatLabel}
-					<span class="shrink-0">· {formatLabel}</span>
-				{/if}
-			</div>
-			<div class="flex items-center gap-3 mt-auto pt-3 text-xs text-neutral-600 font-bold">
-				<span class="inline-flex items-center gap-1"><Users size={12} class="shrink-0" aria-hidden="true" />{t.maxTeams ?? '—'} 队</span>
-				<span class="inline-flex items-center gap-1 ml-auto text-black font-black group-hover:text-accent transition-colors duration-150">查看详情 <ArrowRight size={12} class="shrink-0" aria-hidden="true" /></span>
-			</div>
+	</div>
+
+	<div class="p-4 md:p-5 flex-1 flex flex-col">
+		<div class="flex items-center gap-2 text-xs text-zinc-500 font-medium mb-1.5">
+			<span class="truncate">{t.game || '综合电竞'}</span>
+			{#if formatLabel}
+				<span class="text-zinc-300" aria-hidden="true">•</span>
+				<span class="shrink-0">{formatLabel}</span>
+			{/if}
 		</div>
-	</a>
-{/if}
+		<h3 class="font-bold text-base md:text-lg tracking-tight text-zinc-950 line-clamp-1 group-hover:text-red-600 transition-colors duration-150">
+			{t.name}
+		</h3>
+		<div class="mt-auto pt-4 flex items-center justify-between border-t border-zinc-100 text-xs text-zinc-500 font-medium">
+			<span class="inline-flex items-center gap-1.5 tabular-nums">
+				<Users size={13} class="text-zinc-400 shrink-0" aria-hidden="true" />
+				{t.maxTeams ?? '—'} 队规模
+			</span>
+			<span class="inline-flex items-center gap-1 text-zinc-900 font-semibold group-hover:text-red-600 transition-colors duration-150">
+				查看详情
+				<ArrowRight size={13} class="shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
+			</span>
+		</div>
+	</div>
+</a>

@@ -187,24 +187,24 @@
 	</PageHeader>
 
 	{#if showCreate}
-		<div class="rounded-none border border-black bg-white p-4 md:p-6 mb-6">
-			<h2 class="font-black text-lg tracking-tight text-black mb-4">新建队伍</h2>
-			<div class="grid grid-cols-1 md:grid-cols-3 gap-0 border border-black">
-				<div class="border-b md:border-b-0 md:border-r border-black p-3">
-					<label for="newName" class="block text-xs font-bold text-neutral-600 mb-1">队名</label>
+		<div class="rounded-lg border border-zinc-200 bg-white p-4 md:p-6 mb-6">
+			<h2 class="font-bold text-lg tracking-tight text-zinc-950 mb-4">新建队伍</h2>
+			<div class="grid grid-cols-1 md:grid-cols-3 gap-0 border border-zinc-200">
+				<div class="border-b md:border-b-0 md:border-r border-zinc-200 p-3">
+					<label for="newName" class="block text-xs font-bold text-zinc-600 mb-1">队名</label>
 					<Input id="newName" bind:value={newName} placeholder="例如：火焰战队" />
 				</div>
-				<div class="border-b md:border-b-0 md:border-r border-black p-3">
-					<label for="newEmoji" class="block text-xs font-bold text-neutral-600 mb-1">Logo Emoji</label>
+				<div class="border-b md:border-b-0 md:border-r border-zinc-200 p-3">
+					<label for="newEmoji" class="block text-xs font-bold text-zinc-600 mb-1">Logo Emoji</label>
 					<Input id="newEmoji" maxlength="10" bind:value={newEmoji} placeholder="🏆" />
 					<div class="flex flex-wrap gap-1 mt-2">
 						{#each emojiPresets as em}
 							<button
 								type="button"
 								onclick={() => (newEmoji = em)}
-								class="border border-black px-1.5 py-0.5 text-sm font-bold transition-colors duration-150 active:opacity-70 {newEmoji === em
-									? 'bg-black text-white'
-									: 'bg-white text-black hover:bg-neutral-100'}"
+								class="border border-zinc-200 px-1.5 py-0.5 text-sm font-bold transition-colors duration-150 active:opacity-70 {newEmoji === em
+									? 'bg-zinc-950 text-white'
+									: 'bg-white text-zinc-950 hover:bg-zinc-100'}"
 							>
 								{em}
 							</button>
@@ -212,7 +212,7 @@
 					</div>
 				</div>
 				<div class="p-3">
-					<label for="newLogoUrl" class="block text-xs font-bold text-neutral-600 mb-1">Logo URL（可选）</label>
+					<label for="newLogoUrl" class="block text-xs font-bold text-zinc-600 mb-1">Logo URL（可选）</label>
 					<Input id="newLogoUrl" bind:value={newLogoUrl} placeholder="https://..." />
 				</div>
 			</div>
@@ -221,7 +221,7 @@
 				onclick={createTeam}
 				disabled={creating}
 				en="Create"
-				class="rounded-none"
+				class="rounded-lg"
 			>
 				<ArrowRight size={14} class="shrink-0" aria-hidden="true" />
 				{creating ? '创建中…' : '创建队伍'}
@@ -233,11 +233,11 @@
 	{#if teams.length === 0}
 		<EmptyState icon={Users} title="暂无队伍" description="点击「新建队伍」开始" />
 	{:else}
-		<div class="space-y-0 border-t border-l border-black">
+		<div class="space-y-0 border-t border-l border-zinc-200">
 			{#each teams as team (team.id)}
 				{@const isOpen = expandedId === team.id}
 				{@const isEditing = editingId === team.id && editDraft}
-				<div class="rounded-none border-r border-b border-black bg-white">
+				<div class="rounded-lg border-r border-b border-zinc-200 bg-white">
 					<!-- 队伍行 -->
 					<div class="flex items-center gap-3 p-3 md:p-4">
 						<button
@@ -245,7 +245,7 @@
 							onclick={() => toggleExpand(team.id!)}
 							class="flex items-center gap-3 flex-1 text-left transition-opacity duration-150 active:opacity-70"
 						>
-							<span class="font-black text-2xl w-8 text-center">
+							<span class="font-bold text-2xl w-8 text-center">
 							{#if team.logo_url}
 								<img src={team.logo_url} alt={team.name} class="w-8 h-8 object-contain" />
 							{:else}
@@ -256,13 +256,13 @@
 								{#if isEditing}
 									<Input bind:value={editDraft!.name} class="font-bold" />
 								{:else}
-									<div class="font-black text-base md:text-lg text-black truncate">{team.name}</div>
+									<div class="font-bold text-base md:text-lg text-zinc-950 truncate">{team.name}</div>
 								{/if}
-								<div class="text-xs text-neutral-500 font-bold mt-0.5">
+								<div class="text-xs text-zinc-500 font-bold mt-0.5">
 									{team.players?.length ?? 0} 名选手
 								</div>
 							</div>
-							<span class="text-xs font-bold text-neutral-500">{isOpen ? '▲' : '▼'}</span>
+							<span class="text-xs font-bold text-zinc-500">{isOpen ? '▲' : '▼'}</span>
 						</button>
 
 						{#if isEditing}
@@ -271,13 +271,13 @@
 									onclick={() => saveEdit(team.id!)}
 									en="Save"
 									size="sm"
-									class="rounded-none"
+									class="rounded-lg"
 								>
 									保存
 								</Button>
 								<button
 									onclick={cancelEdit}
-									class="rounded-none font-sans font-bold border border-black bg-white text-black px-3 py-1 text-xs transition-opacity duration-150 active:opacity-70"
+									class="rounded-lg font-sans font-bold border border-zinc-200 bg-white text-zinc-950 px-3 py-1 text-xs transition-opacity duration-150 active:opacity-70"
 								>
 									取消
 								</button>
@@ -286,13 +286,13 @@
 							<div class="flex gap-1">
 								<button
 									onclick={() => startEdit(team)}
-									class="rounded-none font-sans font-bold border border-black bg-white text-black px-3 py-1 text-xs transition-opacity duration-150 active:opacity-70"
+									class="rounded-lg font-sans font-bold border border-zinc-200 bg-white text-zinc-950 px-3 py-1 text-xs transition-opacity duration-150 active:opacity-70"
 								>
 									编辑
 								</button>
 								<button
 									onclick={() => deleteTeam(team.id!)}
-									class="rounded-none font-sans font-bold border border-black bg-white text-accent px-3 py-1 text-xs transition-opacity duration-150 active:opacity-70"
+									class="rounded-lg font-sans font-bold border border-zinc-200 bg-white text-accent px-3 py-1 text-xs transition-opacity duration-150 active:opacity-70"
 								>
 									删除
 								</button>
@@ -302,26 +302,26 @@
 
 					<!-- 展开内容 -->
 					{#if isOpen}
-						<div class="border-t border-black p-3 md:p-4 bg-neutral-50">
+						<div class="border-t border-zinc-200 p-3 md:p-4 bg-zinc-50">
 							{#if isEditing}
 								<!-- 队伍信息 -->
 								<div class="mb-4">
 									<div class="flex items-center gap-2 mb-2">
-										<span class="inline-block w-1 h-3.5 bg-black" aria-hidden="true"></span>
-										<span class="text-xs font-bold uppercase tracking-widest text-neutral-700">队伍信息</span>
+										<span class="inline-block w-1 h-3.5 bg-zinc-950" aria-hidden="true"></span>
+										<span class="text-xs font-bold uppercase tracking-widest text-zinc-700">队伍信息</span>
 									</div>
 									<div class="space-y-3">
 										<div>
-											<label for="editEmoji" class="block text-xs font-bold text-neutral-600 mb-1">Logo Emoji</label>
+											<label for="editEmoji" class="block text-xs font-bold text-zinc-600 mb-1">Logo Emoji</label>
 											<Input id="editEmoji" maxlength="10" bind:value={editDraft!.logo_emoji} />
 											<div class="flex flex-wrap gap-1 mt-2">
 												{#each emojiPresets as em}
 													<button
 														type="button"
 														onclick={() => (editDraft!.logo_emoji = em)}
-														class="border border-black px-1.5 py-0.5 text-sm font-bold transition-colors duration-150 active:opacity-70 {editDraft!.logo_emoji === em
-															? 'bg-black text-white'
-															: 'bg-white text-black hover:bg-neutral-100'}"
+														class="border border-zinc-200 px-1.5 py-0.5 text-sm font-bold transition-colors duration-150 active:opacity-70 {editDraft!.logo_emoji === em
+															? 'bg-zinc-950 text-white'
+															: 'bg-white text-zinc-950 hover:bg-zinc-100'}"
 													>
 														{em}
 													</button>
@@ -329,7 +329,7 @@
 											</div>
 										</div>
 										<div>
-											<label for="editLogoUrl" class="block text-xs font-bold text-neutral-600 mb-1">Logo URL（可选）</label>
+											<label for="editLogoUrl" class="block text-xs font-bold text-zinc-600 mb-1">Logo URL（可选）</label>
 											<Input id="editLogoUrl" bind:value={editDraft!.logo_url} placeholder="https://..." />
 										</div>
 									</div>
@@ -339,26 +339,26 @@
 								<div class="mb-4">
 									<div class="flex items-center justify-between mb-2">
 										<div class="flex items-center gap-2">
-											<span class="inline-block w-1 h-3.5 bg-black" aria-hidden="true"></span>
-											<div class="text-xs font-bold uppercase tracking-widest text-neutral-700">选手管理</div>
-											<span class="text-xs font-black tabular-nums text-neutral-400">{editDraft!.players.length} 名</span>
+											<span class="inline-block w-1 h-3.5 bg-zinc-950" aria-hidden="true"></span>
+											<div class="text-xs font-bold uppercase tracking-widest text-zinc-700">选手管理</div>
+											<span class="text-xs font-bold tabular-nums text-zinc-400">{editDraft!.players.length} 名</span>
 										</div>
 										<Button
 										type="button"
 										onclick={addPlayer}
 										en="Add Player"
 										size="sm"
-										class="rounded-none"
+										class="rounded-lg"
 									>
 										+ 添加选手
 									</Button>
 									</div>
 
 									{#if editDraft!.players.length === 0}
-										<div class="rounded-none border border-black bg-white p-6 text-center">
+										<div class="rounded-lg border border-zinc-200 bg-white p-6 text-center">
 											<div class="text-2xl mb-2">👥</div>
-											<p class="text-sm text-neutral-500 font-bold">暂无选手</p>
-											<p class="text-xs text-neutral-400 mt-1">点击右上角「添加选手」录入第一位选手</p>
+											<p class="text-sm text-zinc-500 font-bold">暂无选手</p>
+											<p class="text-xs text-zinc-400 mt-1">点击右上角「添加选手」录入第一位选手</p>
 										</div>
 									{:else}
 										<div class="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -370,18 +370,18 @@
 								</div>
 
 								<!-- 底部操作 -->
-								<div class="pt-4 border-t border-neutral-300 flex gap-2">
+								<div class="pt-4 border-t border-zinc-300 flex gap-2">
 									<Button
 									onclick={() => saveEdit(team.id!)}
 									disabled={creating}
 									en="Save"
-									class="rounded-none"
+									class="rounded-lg"
 								>
 									保存修改 →
 								</Button>
 									<button
 										onclick={cancelEdit}
-										class="rounded-none font-sans font-bold border border-black bg-white text-black px-4 py-2 text-sm transition-opacity duration-150 active:opacity-70"
+										class="rounded-lg font-sans font-bold border border-zinc-200 bg-white text-zinc-950 px-4 py-2 text-sm transition-opacity duration-150 active:opacity-70"
 									>
 										取消
 									</button>
@@ -390,29 +390,29 @@
 								<!-- 只读模式：选手列表 -->
 								<div>
 									<div class="flex items-center gap-2 mb-2">
-									<span class="inline-block w-1 h-3.5 bg-black" aria-hidden="true"></span>
-									<span class="text-xs font-bold uppercase tracking-widest text-neutral-700">选手名单</span>
+									<span class="inline-block w-1 h-3.5 bg-zinc-950" aria-hidden="true"></span>
+									<span class="text-xs font-bold uppercase tracking-widest text-zinc-700">选手名单</span>
 								</div>
 									{#if team.players?.length > 0}
 										<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
 											{#each team.players as p, i}
-												<div class="rounded-none border border-black bg-white p-3 flex items-center gap-3">
-													<span class="text-xs font-black tabular-nums text-neutral-400 w-5 shrink-0">{String(i + 1).padStart(2, '0')}</span>
-													<div class="shrink-0 w-12 h-12 border border-black bg-neutral-100 flex items-center justify-center overflow-hidden">
+												<div class="rounded-lg border border-zinc-200 bg-white p-3 flex items-center gap-3">
+													<span class="text-xs font-bold tabular-nums text-zinc-400 w-5 shrink-0">{String(i + 1).padStart(2, '0')}</span>
+													<div class="shrink-0 w-12 h-12 border border-zinc-200 bg-zinc-100 flex items-center justify-center overflow-hidden">
 														{#if p.avatar_url}
 															<img src={p.avatar_url} alt={p.player_name || '选手'} class="w-full h-full object-cover" width="48" height="48" />
 														{:else}
-															<span class="font-black text-lg text-neutral-400">{p.player_name?.charAt(0) || '?'}</span>
+															<span class="font-bold text-lg text-zinc-400">{p.player_name?.charAt(0) || '?'}</span>
 														{/if}
 													</div>
 													<div class="flex-1 min-w-0">
-														<div class="font-bold text-sm text-black truncate flex items-center gap-1">
+														<div class="font-bold text-sm text-zinc-950 truncate flex items-center gap-1">
 															{p.player_name || '未命名'}
 															{#if p.is_captain}
 																<span class="text-accent" title="队长">★</span>
 															{/if}
 														</div>
-														<div class="text-xs text-neutral-500 font-bold mt-0.5">
+														<div class="text-xs text-zinc-500 font-bold mt-0.5">
 															{roleMap[p.player_role] ?? p.player_role} · {p.game_id || '无 ID'}
 														</div>
 													</div>
@@ -420,7 +420,7 @@
 											{/each}
 										</div>
 									{:else}
-										<div class="rounded-none border border-black bg-white p-3 text-center text-xs text-neutral-500 font-bold">
+										<div class="rounded-lg border border-zinc-200 bg-white p-3 text-center text-xs text-zinc-500 font-bold">
 											暂无选手
 										</div>
 									{/if}
