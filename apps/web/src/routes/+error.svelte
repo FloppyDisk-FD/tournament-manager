@@ -12,26 +12,26 @@
 
 <div class="min-h-[65vh] flex items-center justify-center px-4 py-12">
 	<div class="w-full max-w-md text-center">
-		<div class="arena-surface rounded-2xl text-white px-6 py-10 mb-6 border border-white/10 shadow-xl">
-			<div class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/10 px-3 py-1 mb-4">
-				<span class="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" aria-hidden="true"></span>
-				<span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-300">Error</span>
+		<div class="bg-white border-t-4 border-t-black border-x border-b border-neutral-300 px-6 py-10 mb-6">
+			<div class="inline-flex items-center gap-2 mb-3">
+				<span class="w-1.5 h-1.5 bg-accent shrink-0" aria-hidden="true"></span>
+				<span class="font-mono text-[11px] uppercase tracking-[0.16em] text-neutral-500">Error</span>
 			</div>
-			<div class="font-bold text-6xl tracking-tight tabular-nums text-white">{status}</div>
-			<p class="text-sm font-medium text-zinc-400 mt-2">{message}</p>
+			<div class="font-black font-mono text-7xl tracking-[-0.04em] tabular-nums text-black">{status}</div>
+			<p class="text-sm font-medium text-neutral-500 mt-2">{message}</p>
 		</div>
 
 		<div class="flex items-center justify-center gap-3">
 			<a
 				href="/"
-				class="inline-flex items-center gap-1.5 rounded-lg text-sm font-semibold px-4 py-2.5 bg-zinc-950 text-white hover:bg-zinc-800 shadow-xs transition-colors"
+				class="inline-flex items-center gap-1.5 text-xs font-semibold border border-black px-4 py-2.5 bg-black text-white hover:bg-accent hover:border-accent transition-colors"
 			>
 				<Home size={14} class="shrink-0" aria-hidden="true" />
 				返回首页
 			</a>
 			<a
 				href="/tournaments"
-				class="inline-flex items-center gap-1.5 rounded-lg text-sm font-semibold border border-zinc-300 px-4 py-2.5 bg-white text-zinc-900 hover:bg-zinc-50 shadow-xs transition-colors"
+				class="inline-flex items-center gap-1.5 text-xs font-semibold border border-neutral-300 px-4 py-2.5 bg-white text-black hover:border-black transition-colors"
 			>
 				<ArrowLeft size={14} class="shrink-0" aria-hidden="true" />
 				浏览赛事

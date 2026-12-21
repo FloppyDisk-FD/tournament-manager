@@ -281,7 +281,7 @@
 					role="tab"
 					aria-selected={statusFilter === opt.value}
 					onclick={() => (statusFilter = opt.value as 'all' | 'pending' | 'completed')}
-					class="px-3 py-1.5 text-xs font-bold border transition-colors duration-150 {statusFilter === opt.value ? 'bg-zinc-950 text-white border-zinc-200' : 'bg-white text-zinc-950 border-zinc-200 hover:border-zinc-200 hover:bg-zinc-50'}"
+					class="px-3 py-1.5 text-xs font-semibold border transition-colors duration-150 {statusFilter === opt.value ? 'bg-black text-white border-black' : 'bg-white text-black border-neutral-200 hover:border-black hover:bg-neutral-50'}"
 				>
 					{opt.label}
 					<span class="ml-1 opacity-70 tabular-nums">{opt.count}</span>
@@ -291,10 +291,10 @@
 	{/if}
 
 	{#if canGenerateNextRound}
-		<div class="mb-6 border border-zinc-200 bg-zinc-50 p-4 flex items-center justify-between animate-enter-scale">
+		<div class="mb-6 border border-black bg-neutral-50 p-4 flex items-center justify-between animate-enter-scale">
 			<div class="flex items-center gap-3">
 				<span class="w-1.5 h-1.5 bg-accent status-dot" aria-hidden="true"></span>
-				<span class="text-sm font-bold text-zinc-950">当前轮次已全部结束，可以生成下一轮对阵</span>
+				<span class="text-sm font-bold text-black">当前轮次已全部结束，可以生成下一轮对阵</span>
 			</div>
 			<Button onclick={generateNextRound} disabled={generating} en="Next Round">
 			{generating ? '生成中...' : '生成下一轮 →'}
@@ -303,35 +303,35 @@
 	{/if}
 
 	{#if matches.length === 0}
-		<EmptyState icon={ClipboardList} title="尚未生成赛程" description="请先返回赛事页面生成赛程" class="py-16 bg-zinc-50" />
+		<EmptyState icon={ClipboardList} title="尚未生成赛程" description="请先返回赛事页面生成赛程" class="py-16 bg-neutral-50" />
 	{:else if filteredMatches.length === 0}
-		<EmptyState icon={ClipboardList} title="当前筛选下暂无比赛" description="切换到「全部」查看其他场次" class="py-12 bg-zinc-50" />
+		<EmptyState icon={ClipboardList} title="当前筛选下暂无比赛" description="切换到「全部」查看其他场次" class="py-12 bg-neutral-50" />
 	{:else}
 		{#each grouped() as group, gi}
 			<div class="mb-8 animate-enter" style="animation-delay:{gi * 60}ms">
 				<div class="flex items-baseline gap-3 mb-3">
-					<span class="text-xs font-bold uppercase tracking-widest text-zinc-500">{group.stageName}</span>
-					<span class="font-bold text-lg md:text-xl tracking-tight">第 {group.round} 轮</span>
+					<span class="text-xs font-bold uppercase tracking-widest text-neutral-500">{group.stageName}</span>
+					<span class="font-black text-lg md:text-xl tracking-tight">第 {group.round} 轮</span>
 				</div>				<div class="space-y-2">
 					{#each group.matches as match, mi}
 						{@const win = winnerSide(match)}
 						{@const decided = win !== null}
-						<div class="rounded-xl shadow-xs relative border border-zinc-200 bg-white p-4 {justCompleted === match.id ? 'animate-flash' : ''} {decided ? 'border-l-2 border-l-black' : ''} transition-colors duration-150">
+						<div class="relative border border-black bg-white p-4 {justCompleted === match.id ? 'animate-flash' : ''} {decided ? 'border-l-2 border-l-black' : ''} transition-colors duration-150">
 							{#if match.scheduled_at && editingMatch !== match.id}
-								<div class="mb-2 flex items-center gap-1.5 text-xs font-bold text-zinc-500">
+								<div class="mb-2 flex items-center gap-1.5 text-xs font-bold text-neutral-500">
 									<span class="inline-block w-1.5 h-1.5 bg-accent" aria-hidden="true"></span>
 									比赛时间：{fmtTime(match.scheduled_at)}
 								</div>
 							{/if}
 							<div class="flex items-center justify-between">
 								<div class="flex items-center gap-4 flex-1">
-									<div class="flex-1 text-sm text-right {win === 1 ? 'font-bold' : win === 2 ? 'opacity-40 font-medium' : 'font-bold'}">
+									<div class="flex-1 text-sm text-right {win === 1 ? 'font-semibold' : win === 2 ? 'opacity-40 font-medium' : 'font-bold'}">
 										{match.team1?.name ?? match.team1Name ?? 'TBD'}
 									</div>
-									<div class="px-3 py-1 bg-zinc-950 text-white text-sm font-bold tabular-nums {justCompleted === match.id ? 'animate-pop' : ''}">
+									<div class="px-3 py-1 bg-black text-white text-sm font-bold tabular-nums {justCompleted === match.id ? 'animate-pop' : ''}">
 										{match.team1Score ?? match.team1_score ?? 0} : {match.team2Score ?? match.team2_score ?? 0}
 									</div>
-									<div class="flex-1 text-sm {win === 2 ? 'font-bold' : win === 1 ? 'opacity-40 font-medium' : 'font-bold'}">
+									<div class="flex-1 text-sm {win === 2 ? 'font-semibold' : win === 1 ? 'opacity-40 font-medium' : 'font-bold'}">
 										{match.team2?.name ?? match.team2Name ?? 'TBD'}
 									</div>
 								</div>
@@ -341,7 +341,7 @@
 										type="button"
 										onclick={() => copyMatchOverlay(match.id)}
 										title="复制本场 OBS 比分条链接"
-										class="px-2 py-1 text-[11px] font-bold text-zinc-600 border border-zinc-200 hover:border-zinc-200 hover:text-zinc-950 inline-flex items-center gap-1 transition-colors duration-150"
+										class="px-2 py-1 text-[11px] font-bold text-neutral-600 border border-neutral-200 hover:border-black hover:text-black inline-flex items-center gap-1 transition-colors duration-150"
 									>
 										<Radio size={11} class="text-accent shrink-0" aria-hidden="true" />
 										<Copy size={10} class="shrink-0" aria-hidden="true" />
@@ -349,7 +349,7 @@
 									</button>
 								{/if}
 								{#if match.status === 'completed' || match.status === 'walkthrough'}
-									<span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+									<span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
 										{match.status === 'walkthrough' ? '判负/轮空' : '已结束'}
 									</span>
 									{#if t.status !== 'cancelled'}
@@ -364,29 +364,29 @@
 										</button>
 									{/if}
 								{:else if editingMatch === match.id}
-									<button onclick={() => editingMatch = null} class="text-sm font-bold text-zinc-500 border-b border-zinc-500 hover:text-zinc-950 hover:border-zinc-200 transition-colors duration-150">
+									<button onclick={() => editingMatch = null} class="text-sm font-bold text-neutral-500 border-b border-neutral-500 hover:text-black hover:border-black transition-colors duration-150">
 										← 取消
 									</button>
 								{:else if !teamId(match, 1) || !teamId(match, 2)}
-									<span class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
-										<span class="w-1.5 h-1.5 bg-zinc-400 status-dot"></span>
+									<span class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+										<span class="w-1.5 h-1.5 bg-neutral-400 status-dot"></span>
 										待定
 									</span>
 								{:else}
 									<button onclick={() => startEdit(match)}
-										class="px-3 py-1 text-sm font-bold text-zinc-950 border border-zinc-200 hover:bg-zinc-100 transition-colors duration-150 press">
+										class="px-3 py-1 text-sm font-bold text-black border border-black hover:bg-neutral-100 transition-colors duration-150 press">
 										录入比分 →
 									</button>
 								{/if}
 	</div>
 						</div>
 							{#if editingMatch === match.id}
-								<div class="mt-4 pt-4 border-t border-zinc-200 space-y-4">
+								<div class="mt-4 pt-4 border-t border-neutral-200 space-y-4">
 									<!-- 比赛时间编辑 -->
 									<div class="flex items-center gap-3 flex-wrap">
-										<label for="match-time-{match.id}" class="text-xs font-bold uppercase tracking-widest text-zinc-500 shrink-0">比赛时间</label>
+										<label for="match-time-{match.id}" class="text-xs font-semibold uppercase tracking-widest text-neutral-500 shrink-0">比赛时间</label>
 										<Input id="match-time-{match.id}" type="datetime-local" bind:value={matchTimeInput} class="w-auto min-w-[200px]" />
-										<Button onclick={() => saveSchedule(match)} disabled={submitting === match.id} en="Save" class="rounded-lg text-xs">
+										<Button onclick={() => saveSchedule(match)} disabled={submitting === match.id} en="Save" class="rounded-none text-xs">
 											{submitting === match.id ? '保存中...' : '保存时间'}
 										</Button>
 									</div>
@@ -397,31 +397,31 @@
 											{@const t2Name = match.team2?.name ?? match.team2Name ?? '队伍2'}
 											{@const pick = gameScores[i].home > gameScores[i].away ? 1 : gameScores[i].away > gameScores[i].home ? 2 : 0}
 											<div class="flex flex-col sm:flex-row sm:items-center gap-2">
-												<span class="text-xs text-zinc-500 font-bold w-14 shrink-0">第 {i + 1} 局</span>
-												<div class="grid grid-cols-3 flex-1 max-w-md border border-zinc-200">
+												<span class="text-xs text-neutral-500 font-semibold w-14 shrink-0">第 {i + 1} 局</span>
+												<div class="grid grid-cols-3 flex-1 max-w-md border border-black">
 													<button
 														type="button"
 														onclick={() => (gameScores[i] = { home: 1, away: 0 })}
-														class="px-2.5 py-1.5 text-xs font-bold truncate transition-colors duration-150 {pick === 1 ? 'bg-zinc-950 text-white' : 'bg-white text-zinc-950 hover:bg-zinc-100'}"
+														class="px-2.5 py-1.5 text-xs font-bold truncate transition-colors duration-150 {pick === 1 ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-100'}"
 													>{t1Name} 胜</button>
 													<button
 														type="button"
 														onclick={() => (gameScores[i] = { home: 0, away: 0 })}
-														class="px-2.5 py-1.5 text-xs font-bold border-x border-zinc-200 transition-colors duration-150 {pick === 0 ? 'bg-zinc-200 text-zinc-950' : 'bg-white text-zinc-500 hover:bg-zinc-100'}"
+														class="px-2.5 py-1.5 text-xs font-bold border-x border-black transition-colors duration-150 {pick === 0 ? 'bg-neutral-200 text-black' : 'bg-white text-neutral-500 hover:bg-neutral-100'}"
 													>未决</button>
 													<button
 														type="button"
 														onclick={() => (gameScores[i] = { home: 0, away: 1 })}
-														class="px-2.5 py-1.5 text-xs font-bold truncate transition-colors duration-150 {pick === 2 ? 'bg-zinc-950 text-white' : 'bg-white text-zinc-950 hover:bg-zinc-100'}"
+														class="px-2.5 py-1.5 text-xs font-bold truncate transition-colors duration-150 {pick === 2 ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-100'}"
 													>{t2Name} 胜</button>
 												</div>
 											</div>
 										{/each}
 									</div>
 									<div class="flex items-center justify-between gap-3 flex-wrap pt-2">
-										<div class="text-xs font-bold text-zinc-600 tabular-nums">
+										<div class="text-xs font-semibold text-neutral-600 tabular-nums">
 											当前总比分：
-											<span class="text-zinc-950">{match.team1?.name ?? match.team1Name ?? '队伍1'} {draftScoreSummary.home} : {draftScoreSummary.away} {match.team2?.name ?? match.team2Name ?? '队伍2'}</span>
+											<span class="text-black">{match.team1?.name ?? match.team1Name ?? '队伍1'} {draftScoreSummary.home} : {draftScoreSummary.away} {match.team2?.name ?? match.team2Name ?? '队伍2'}</span>
 										</div>
 										<div class="flex items-center gap-2 flex-wrap">
 											{#if match.status === 'in_progress'}
@@ -429,7 +429,7 @@
 													type="button"
 													onclick={() => resetMatch(match)}
 													disabled={submitting === match.id}
-													class="px-3 py-2 text-xs font-bold text-zinc-600 border border-zinc-200 hover:border-zinc-200 hover:text-zinc-950 inline-flex items-center gap-1 transition-colors duration-150"
+													class="px-3 py-2 text-xs font-bold text-neutral-600 border border-neutral-200 hover:border-black hover:text-black inline-flex items-center gap-1 transition-colors duration-150"
 												>
 													<RotateCcw size={12} aria-hidden="true" />
 													清空比分
@@ -447,8 +447,8 @@
 										{@const t2Id = teamId(match, 2)!}
 										{@const t1Name = match.team1?.name ?? match.team1Name ?? '队伍1'}
 										{@const t2Name = match.team2?.name ?? match.team2Name ?? '队伍2'}
-										<div class="pt-3 border-t border-zinc-200 flex flex-wrap items-center gap-2">
-											<span class="inline-flex items-center gap-1 text-[11px] font-bold text-zinc-500 mr-1">
+										<div class="pt-3 border-t border-neutral-200 flex flex-wrap items-center gap-2">
+											<span class="inline-flex items-center gap-1 text-[11px] font-black text-neutral-500 mr-1">
 												<Flag size={12} class="text-accent shrink-0" aria-hidden="true" />
 												快速判负 (W/O)
 											</span>

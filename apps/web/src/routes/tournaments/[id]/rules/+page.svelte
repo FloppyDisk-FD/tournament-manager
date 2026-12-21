@@ -41,7 +41,7 @@
 		{#if t}
 			<a
 				href="/tournaments/{t.id}"
-				class="inline-flex items-center gap-1.5 text-sm font-bold border border-zinc-200 px-3 py-1.5 bg-white hover:bg-zinc-950 hover:text-white transition-colors duration-150"
+				class="inline-flex items-center gap-1.5 text-sm font-semibold border border-black px-3 py-1.5 bg-white hover:bg-black hover:text-white transition-colors duration-150"
 			>
 				查看赛事
 				<ArrowRight size={14} class="shrink-0" aria-hidden="true" />
@@ -50,29 +50,42 @@
 	</div>
 
 	{#if t}
-		<div class="arena-surface rounded-2xl text-white px-6 py-7 mb-6 border border-white/10 shadow-md">
-			<div class="inline-flex items-center gap-2 rounded-full bg-white/10 border border-white/10 px-3 py-1 mb-3">
-				<span class="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" aria-hidden="true"></span>
-				<span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-300">Tournament Rules</span>
+		<!-- 黑底标题栏 -->
+		<div class="relative overflow-hidden bg-black text-white px-4 py-5 mb-6">
+			<div class="relative z-10">
+				<div class="flex items-center gap-2 mb-1">
+					<span class="inline-block w-1 h-1 bg-accent" aria-hidden="true"></span>
+					<span class="text-xs font-semibold uppercase tracking-widest text-white/60">Tournament Rules</span>
+				</div>
+				<h1 class="font-black text-2xl md:text-3xl tracking-tight">{t.name}</h1>
+				<p class="text-sm text-white/70 mt-1">{FORMAT_MAP[t.format] ?? t.format}{t.startDate ? ` · ${fmtDate(t.startDate)}` : ''}</p>
 			</div>
-			<h1 class="font-bold text-2xl md:text-3xl tracking-tight text-white">{t.name}</h1>
-			<p class="text-sm text-zinc-400 mt-1.5">{FORMAT_MAP[t.format] ?? t.format}{t.startDate ? ` · ${fmtDate(t.startDate)}` : ''}</p>
 		</div>
 
-		<div class="rounded-xl border border-zinc-200 bg-white shadow-xs overflow-hidden">
-			<div class="flex items-center justify-between px-5 py-3.5 border-b border-zinc-200 bg-zinc-50/70">
-				<div class="flex items-center gap-2.5">
-					<span class="w-1 h-4 rounded-full bg-red-600 shrink-0" aria-hidden="true"></span>
-					<span class="font-semibold text-sm text-zinc-950">赛事规则</span>
+		<!-- 赛制信息条 -->
+		<div class="grid grid-cols-2 md:grid-cols-4 border-l border-t border-black mb-6">
+			{#each statItems as item}
+				<div class="border-r border-b border-black bg-white px-4 py-3">
+					<div class="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-neutral-400 mb-1">
+						<item.icon size={11} class="shrink-0" aria-hidden="true" />
+						{item.label}
+					</div>
+					<div class="font-semibold text-sm tracking-tight text-black truncate">{item.value}</div>
 				</div>
-				<span class="text-xs font-medium text-zinc-400">官方发布</span>
+			{/each}
+		</div>
+
+		<!-- 规则正文 -->
+		<div class="border border-black bg-white">
+			<div class="relative overflow-hidden flex items-center gap-2 px-4 py-3 bg-black text-white">
+				<span class="inline-block w-1 h-1 bg-accent shrink-0" aria-hidden="true"></span>
+				<span class="font-semibold text-sm tracking-tight relative z-10">赛事规则</span>
+				<span class="text-[10px] font-bold text-white/50 ml-auto">官方发布</span>
 			</div>
 			{#if rulesHtml}
-				<div class="p-5 md:p-6 rules-markdown">{@html rulesHtml}</div>
+				<div class="p-4 md:p-6 rules-markdown">{@html rulesHtml}</div>
 			{:else}
-				<div class="p-6">
-					<EmptyState icon={FileText} title="主办方暂未发布赛事规则" description="规则发布后将在此展示赛制说明、奖品与联系方式" />
-				</div>
+				<EmptyState icon={FileText} title="主办方暂未发布赛事规则" description="规则发布后将在此展示赛制说明、奖品与联系方式" />
 			{/if}
 		</div>
 	{:else}

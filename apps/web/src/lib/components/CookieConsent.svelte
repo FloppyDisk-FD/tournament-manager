@@ -42,29 +42,29 @@
 {#if visible}
 	<div
 		bind:this={dialogEl}
-		class="fixed bottom-4 left-4 right-4 z-50 mx-auto max-w-2xl rounded-2xl border border-zinc-200 bg-white/95 backdrop-blur-md p-4 shadow-xl"
+		class="fixed bottom-0 left-0 right-0 z-50 border-t border-black bg-white p-4 shadow-md"
 		role="dialog"
 		aria-modal="true"
 		aria-label="Cookie 设置"
 	>
-		<div class="flex flex-col sm:flex-row items-start sm:items-center gap-3.5">
+		<div class="max-w-5xl mx-auto flex flex-col md:flex-row items-start md:items-center gap-3">
 			<div class="flex-1 min-w-0">
-				<div class="font-semibold text-sm text-zinc-950">Cookie 设置</div>
-				<p class="text-xs text-zinc-500 mt-0.5 leading-relaxed">
+				<div class="font-bold text-xs uppercase tracking-[0.1em] text-black">Cookie 设置</div>
+				<p class="text-xs text-neutral-600 mt-0.5">
 					我们使用必要 Cookie 保持登录状态与界面偏好。
-					<a href="/privacy" class="font-medium text-red-600 hover:underline underline-offset-2">隐私政策</a>
+					<a href="/privacy" class="font-semibold text-black underline underline-offset-2 hover:text-accent">隐私政策</a>
 				</p>
 			</div>
 			<div class="flex items-center gap-2 shrink-0">
 				<button
 					type="button"
 					onclick={reject}
-					class="min-h-9 rounded-lg border border-zinc-300 px-3.5 text-xs font-semibold bg-white text-zinc-700 hover:bg-zinc-50 transition-colors"
+					class="min-h-9 border border-neutral-300 px-4 text-xs font-semibold bg-white text-black hover:border-black transition-colors"
 				>仅必要</button>
 				<button
 					type="button"
 					onclick={accept}
-					class="min-h-9 rounded-lg px-3.5 text-xs font-semibold bg-zinc-950 text-white hover:bg-zinc-800 transition-colors"
+					class="min-h-9 border border-black px-4 text-xs font-semibold bg-black text-white hover:bg-accent hover:border-accent transition-colors"
 				>全部接受</button>
 			</div>
 		</div>

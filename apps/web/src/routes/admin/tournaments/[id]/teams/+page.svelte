@@ -212,7 +212,7 @@
 	<PageHeader title="队伍管理" subtitle={t.name}>
 		{#if t.status === 'draft' && teams.length >= 2}
 			<button onclick={() => (seedPanelOpen = !seedPanelOpen)}
-				class="rounded-xl shadow-xs border border-zinc-200 bg-white text-zinc-950 font-bold px-4 py-2 text-sm transition-colors duration-150 active:opacity-70 press">
+				class="border border-black bg-white text-black font-bold px-4 py-2 text-sm transition-colors duration-150 active:opacity-70 press">
 				种子排位
 			</button>
 		{/if}
@@ -233,13 +233,13 @@
 					onclick={addTeam}
 					disabled={adding}
 					en="Add"
-					class="w-full md:w-auto rounded-lg whitespace-nowrap"
+					class="w-full md:w-auto rounded-none whitespace-nowrap"
 				>
 					添加 →
 				</Button>
 				<button
 					onclick={() => (showBatch = !showBatch)}
-					class="w-full md:w-auto bg-white text-zinc-950 px-4 py-2 text-sm rounded-lg font-sans font-bold transition-opacity duration-150 active:opacity-70 whitespace-nowrap"
+					class="w-full md:w-auto bg-white text-black px-4 py-2 text-sm rounded-none font-sans font-bold transition-opacity duration-150 active:opacity-70 whitespace-nowrap"
 				>
 					{showBatch ? '取消' : '批量添加'}
 				</button>
@@ -247,19 +247,19 @@
 
 			{#if showBatch}
 				<div>
-					<label for="batchNames" class="block text-xs font-bold text-zinc-600 mb-1">批量添加队伍（每行一个名称）</label>
+					<label for="batchNames" class="block text-xs font-bold text-neutral-600 mb-1">批量添加队伍（每行一个名称）</label>
 					<textarea
 						id="batchNames"
 						bind:value={batchNames}
 						rows="5"
 						placeholder="每行一个队伍名称"
-						class="w-full rounded-lg border border-zinc-200 font-sans px-3 py-2 text-sm bg-white focus:outline-none"
+						class="w-full rounded-none border border-black font-sans px-3 py-2 text-sm bg-white focus:outline-none"
 					></textarea>
 					<Button
 						onclick={addBatch}
 						disabled={adding}
 						en="Add All"
-						class="mt-2 rounded-lg"
+						class="mt-2 rounded-none"
 					>
 						批量添加 →
 					</Button>
@@ -270,44 +270,44 @@
 			<div>
 				<button
 					onclick={() => (showLibrary = !showLibrary)}
-					class="rounded-lg font-sans font-bold border border-zinc-200 bg-white text-zinc-950 px-4 py-2 text-sm transition-opacity duration-150 active:opacity-70"
+					class="rounded-none font-sans font-bold border border-black bg-white text-black px-4 py-2 text-sm transition-opacity duration-150 active:opacity-70"
 				>
 					{showLibrary ? '收起队伍库' : '从队伍库添加 →'}
 				</button>
 			</div>
 
 			{#if showLibrary}
-				<div class="rounded-lg border border-zinc-200 bg-white p-4">
+				<div class="rounded-none border border-black bg-white p-4">
 					<div class="flex items-center justify-between mb-3">
-						<h2 class="font-bold text-base tracking-tight text-zinc-950">全局队伍库</h2>
+						<h2 class="font-black text-base tracking-tight text-black">全局队伍库</h2>
 						<div class="flex items-center gap-3">
-							<span class="text-xs font-bold text-zinc-500">
+							<span class="text-xs font-bold text-neutral-500">
 								已选 {selectedIds.length} / {globalTeams.length}
 							</span>
 							<button
 								type="button"
 								onclick={() => { libraryLoaded = false; loadLibrary(); }}
-								class="text-xs font-bold text-zinc-950 border border-zinc-200 px-2 py-0.5 hover:bg-zinc-100 transition-colors duration-150"
+								class="text-xs font-bold text-black border border-black px-2 py-0.5 hover:bg-neutral-100 transition-colors duration-150"
 							>↻ 刷新</button>
 						</div>
 					</div>
 
 					{#if libraryLoading}
-						<div class="text-center py-8 text-sm text-zinc-500 font-bold">加载中…</div>
+						<div class="text-center py-8 text-sm text-neutral-500 font-bold">加载中…</div>
 					{:else if globalTeams.length === 0}
-						<div class="text-center py-8 text-sm text-zinc-500 font-bold">
+						<div class="text-center py-8 text-sm text-neutral-500 font-bold">
 							队伍库为空
 							<br/>
-							<a href="/admin/teams" class="text-zinc-950 border-b border-zinc-200 font-bold mt-2 inline-block">去队伍库添加 →</a>
+							<a href="/admin/teams" class="text-black border-b border-black font-bold mt-2 inline-block">去队伍库添加 →</a>
 						</div>
 					{:else}
-						<div class="border border-zinc-200 max-h-96 overflow-y-auto">
+						<div class="border border-black max-h-96 overflow-y-auto">
 							{#each globalTeams as gt (gt.id)}
 								{@const joined = joinedIds.has(gt.id)}
 								<label
-									class="flex items-center gap-3 px-3 py-2 border-b border-zinc-200 last:border-b-0 transition-colors duration-150 {joined
-										? 'bg-zinc-100 opacity-60 cursor-not-allowed'
-										: 'hover:bg-zinc-50 cursor-pointer'}"
+									class="flex items-center gap-3 px-3 py-2 border-b border-neutral-200 last:border-b-0 transition-colors duration-150 {joined
+										? 'bg-neutral-100 opacity-60 cursor-not-allowed'
+										: 'hover:bg-neutral-50 cursor-pointer'}"
 								>
 									<input
 										type="checkbox"
@@ -318,11 +318,11 @@
 									/>
 									<span class="text-xl w-8 text-center">{gt.logoEmoji ?? gt.logo_emoji ?? '🏆'}</span>
 									<div class="flex-1 min-w-0">
-										<div class="font-bold text-sm text-zinc-950 truncate">{gt.name}</div>
-										<div class="text-xs text-zinc-500 font-bold">{gt.players?.length ?? 0} 名选手</div>
+										<div class="font-bold text-sm text-black truncate">{gt.name}</div>
+										<div class="text-xs text-neutral-500 font-bold">{gt.players?.length ?? 0} 名选手</div>
 									</div>
 									{#if joined}
-										<span class="text-xs font-bold text-zinc-500 border border-zinc-400 px-2 py-0.5">
+										<span class="text-xs font-bold text-neutral-500 border border-neutral-400 px-2 py-0.5">
 											已加入
 										</span>
 									{/if}
@@ -335,14 +335,14 @@
 							onclick={importSelected}
 							disabled={importing || selectedIds.length === 0}
 							en="Import"
-							class="rounded-lg"
+							class="rounded-none"
 						>
 							{importing ? '加入中…' : '加入选中队伍 →'}
 						</Button>
 							<button
 								onclick={() => (selectedIds = [])}
 								disabled={selectedIds.length === 0}
-								class="rounded-lg font-sans font-bold border border-zinc-200 bg-white text-zinc-950 px-4 py-2 text-sm transition-opacity duration-150 active:opacity-70 disabled:opacity-50"
+								class="rounded-none font-sans font-bold border border-black bg-white text-black px-4 py-2 text-sm transition-opacity duration-150 active:opacity-70 disabled:opacity-50"
 							>
 								清除选择
 							</button>
@@ -354,11 +354,11 @@
 	{/if}
 
 	{#if teams.length > 0}
-		<div class="border border-zinc-200 overflow-hidden overflow-x-auto">
+		<div class="border border-black overflow-hidden overflow-x-auto">
 			<table class="w-full text-sm">
-				<thead class="bg-zinc-950 text-white">
+				<thead class="bg-black text-white">
 					<tr>
-						<th class="text-left px-4 py-3 font-bold w-14 sticky left-0 bg-zinc-950 z-10">SEED</th>
+						<th class="text-left px-4 py-3 font-bold w-14 sticky left-0 bg-black z-10">SEED</th>
 						<th class="text-left px-4 py-3 font-bold w-14">LOGO</th>
 						<th class="text-left px-4 py-3 font-bold">队名</th>
 						<th class="text-left px-4 py-3 font-bold w-20">选手</th>
@@ -367,8 +367,8 @@
 				</thead>
 				<tbody>
 					{#each teams as team, i (team.id)}
-						<tr class="group border-t border-zinc-200 hover:bg-zinc-50 transition-colors duration-150">
-							<td class="px-4 py-2 text-zinc-500 font-bold sticky left-0 bg-white group-hover:bg-zinc-50 transition-colors duration-150">{team.seed ?? i + 1}</td>
+						<tr class="group border-t border-neutral-200 hover:bg-neutral-50 transition-colors duration-150">
+							<td class="px-4 py-2 text-neutral-500 font-bold sticky left-0 bg-white group-hover:bg-neutral-50 transition-colors duration-150">{team.seed ?? i + 1}</td>
 							<td class="px-4 py-2">
 								{#if team.logo_url}
 									<img src={team.logo_url} alt={team.name} class="w-6 h-6 object-contain" />
@@ -376,8 +376,8 @@
 									<span class="text-xl">{team.logo_emoji || '🏆'}</span>
 								{/if}
 							</td>
-							<td class="px-4 py-2 font-bold text-zinc-950">{team.name}</td>
-							<td class="px-4 py-2 text-zinc-600 font-bold">{team.players?.length ?? 0}</td>
+							<td class="px-4 py-2 font-bold text-black">{team.name}</td>
+							<td class="px-4 py-2 text-neutral-600 font-bold">{team.players?.length ?? 0}</td>
 							<td class="px-4 py-2">
 								{#if t.status === 'draft'}
 									<button
@@ -387,7 +387,7 @@
 										移除 →
 									</button>
 								{:else}
-									<span class="text-xs text-zinc-500 font-bold">已锁定</span>
+									<span class="text-xs text-neutral-500 font-bold">已锁定</span>
 								{/if}
 							</td>
 						</tr>

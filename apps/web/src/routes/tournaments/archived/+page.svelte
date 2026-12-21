@@ -24,47 +24,41 @@
 
 <div class="max-w-5xl mx-auto px-4 md:px-8 py-8 md:py-10 animate-enter">
 	<div class="mb-5">
-		<BackLink href="/">返回首页</BackLink>
+		<BackLink href="/">← 返回首页</BackLink>
 	</div>
 
-	<HeroHeader title="历史赛事" badge="Archive" subtitle="已结束赛事自动归档，可回溯查看赛程、比分与最终排名" />
+	<HeroHeader title="历史赛事" en="Records" badge="Archive" subtitle="已结束赛事自动归档，可回溯查看赛程、比分与最终排名" />
 
 	{#if tournaments.length === 0}
-		<EmptyState
-			icon={Trophy}
-			title="暂无已结束赛事"
-			description="赛事结束后会自动出现在这里"
-		/>
+		<EmptyState icon={Trophy} title="暂无已结束赛事" description="赛事结束后会自动出现在这里" />
 	{:else}
-		<div class="space-y-3">
+		<div class="border-t border-black divide-y divide-neutral-300 border-b border-b-neutral-300 bg-white">
 			{#each tournaments as t, i (t.id)}
-				<div
-					class="group rounded-xl border border-zinc-200 bg-white px-5 py-4 shadow-xs hover:shadow-md hover:border-zinc-300 transition-all duration-150 flex flex-col md:flex-row md:items-center gap-4"
-				>
+				<div class="group flex flex-col md:flex-row md:items-center gap-4 px-5 py-4 hover:bg-neutral-50 transition-colors duration-150">
 					<div class="flex-1 min-w-0">
-						<div class="flex items-center gap-2 mb-1 flex-wrap">
-							<span class="text-xs font-semibold text-zinc-400 tabular-nums shrink-0">#{String(tournaments.length - i).padStart(2, '0')}</span>
-							<span class="rounded-full bg-zinc-100 text-zinc-600 px-2 py-0.5 text-[11px] font-medium shrink-0">{FORMAT_MAP[t.format] ?? t.format}</span>
+						<div class="flex items-center gap-2.5 mb-1 font-mono text-[11px] text-neutral-500">
+							<span class="font-semibold text-neutral-400 tabular-nums shrink-0">#{String(tournaments.length - i).padStart(2, '0')}</span>
+							<span class="shrink-0">{FORMAT_MAP[t.format] ?? t.format}</span>
 							{#if (t.entryFee ?? 0) > 0}
-								<span class="rounded-full bg-zinc-100 text-zinc-700 px-2 py-0.5 text-[11px] font-semibold tabular-nums shrink-0">¥{t.entryFee}</span>
+								<span class="bg-neutral-100 border border-neutral-300 text-neutral-700 px-1.5 py-0.5 shrink-0 tabular-nums">¥{t.entryFee}</span>
 							{/if}
 							{#if t.game}
-								<span class="text-xs text-zinc-500 truncate">{t.game}</span>
+								<span class="truncate">{t.game}</span>
 							{/if}
 						</div>
-						<h2 class="font-bold text-lg tracking-tight text-zinc-950 truncate">{t.name}</h2>
+						<h2 class="font-bold text-lg tracking-[-0.02em] text-black truncate">{t.name}</h2>
 					</div>
 					<div class="flex items-center gap-2.5 shrink-0">
-						<span class="text-xs font-medium text-zinc-400 hidden sm:block mr-2 tabular-nums">{fmtDate(t.startDate ?? t.createdAt)}</span>
+						<span class="font-mono text-xs text-neutral-400 hidden sm:block mr-2 tabular-nums">{fmtDate(t.startDate ?? t.createdAt)}</span>
 						<a
 							href="/tournaments/{t.id}"
-							class="inline-flex items-center gap-1 rounded-lg text-xs font-semibold text-zinc-700 border border-zinc-300 px-3.5 py-2 bg-white hover:bg-zinc-50 transition-colors"
+							class="inline-flex items-center gap-1 text-xs font-semibold text-black border border-neutral-300 px-3 py-1.5 bg-white hover:border-black transition-colors"
 						>
 							查看详情
 						</a>
 						<a
 							href="/tournaments/{t.id}/review"
-							class="inline-flex items-center gap-1.5 rounded-lg text-xs font-semibold bg-zinc-950 text-white px-3.5 py-2 hover:bg-red-600 transition-colors shadow-xs"
+							class="inline-flex items-center gap-1.5 text-xs font-semibold bg-black text-white border border-black px-3 py-1.5 hover:bg-accent hover:border-accent transition-colors"
 						>
 							<History size={13} class="shrink-0" aria-hidden="true" />
 							赛事回顾

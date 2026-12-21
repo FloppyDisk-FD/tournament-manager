@@ -13,8 +13,8 @@
 
 <div
 	class={cn(
-		'rounded-xl border border-zinc-200 bg-white shadow-xs',
-		hover && 'transition-all duration-150 hover:shadow-md hover:border-zinc-300 hover:-translate-y-0.5',
+		'border border-neutral-300 bg-white',
+		hover && 'transition-colors duration-150 hover:border-black',
 		klass
 	)}
 	{...rest}

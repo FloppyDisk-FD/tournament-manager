@@ -12,14 +12,17 @@
 	let { title, subtitle, en, class: klass = '', children }: Props = $props();
 </script>
 
-<div class={cn('flex items-start sm:items-center justify-between mb-6 flex-wrap gap-3', klass)}>
+<div class={cn('flex items-end justify-between pb-4 border-b border-black mb-6 flex-wrap gap-3', klass)}>
 	<div>
 		{#if en}
-			<span class="inline-block text-[11px] font-semibold uppercase tracking-wider text-red-600 mb-1">{en}</span>
+			<div class="flex items-center gap-2 mb-1.5">
+				<span class="w-1.5 h-1.5 bg-accent shrink-0" aria-hidden="true"></span>
+				<span class="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500">{en}</span>
+			</div>
 		{/if}
-		<h1 class="font-bold text-2xl md:text-3xl tracking-tight text-zinc-950">{title}</h1>
+		<h1 class="font-black text-2xl md:text-3xl tracking-[-0.03em] text-black leading-none">{title}</h1>
 		{#if subtitle}
-			<p class="text-sm text-zinc-500 mt-1">{subtitle}</p>
+			<p class="text-sm text-neutral-500 mt-1.5">{subtitle}</p>
 		{/if}
 	</div>
 	{#if children}

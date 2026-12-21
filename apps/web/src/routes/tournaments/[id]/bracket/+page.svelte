@@ -178,9 +178,9 @@
 	<title>{data.tournament.name} — 赛程图 — Tournix</title>
 </svelte:head>
 
-<div class="min-h-screen bg-[#f4f5f7] font-sans flex flex-col">
+<div class="min-h-screen bg-neutral-100 font-sans flex flex-col">
 	<div
-		class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-zinc-200 px-4 md:px-6 py-3 flex items-center justify-between gap-3 shadow-xs"
+		class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b-2 border-black px-4 md:px-6 py-3 flex items-center justify-between gap-3"
 	>
 		<div class="flex items-center gap-3 md:gap-4 min-w-0">
 			<a
@@ -191,32 +191,31 @@
 						window.history.back();
 					}
 				}}
-				class="shrink-0 text-sm font-medium text-zinc-600 hover:text-zinc-950 transition-colors"
+				class="shrink-0 text-sm font-bold text-black border-b border-black hover:text-neutral-500 hover:border-neutral-500 transition-colors duration-150"
 			>
 				← 返回详情
 			</a>
-			<span class="h-4 w-px bg-zinc-200 shrink-0 hidden sm:block" aria-hidden="true"></span>
 			<div class="min-w-0">
-				<h1 class="font-bold text-base md:text-lg tracking-tight text-zinc-950 truncate">
+				<h1 class="font-black text-base md:text-xl tracking-tight truncate">
 					{data.tournament.name} — 赛程图
 				</h1>
 				{#if lastUpdated && viewMode === 'tree'}
-					<div class="text-[11px] font-medium text-zinc-400 tabular-nums hidden sm:block">
+					<div class="text-[10px] font-bold text-neutral-400 tabular-nums hidden sm:block">
 						更新于 {lastUpdated}{autoRefresh ? ' · 自动刷新中 (15s)' : ''}
 					</div>
 				{/if}
 			</div>
 		</div>
 		<div class="flex items-center gap-2 shrink-0 flex-wrap justify-end">
-			<div class="flex items-center rounded-lg bg-zinc-100 p-0.5 border border-zinc-200" role="tablist" aria-label="赛程视图切换">
+			<div class="flex items-center border border-black bg-white" role="tablist" aria-label="赛程视图切换">
 				<button
 					type="button"
 					role="tab"
 					aria-selected={viewMode === 'tree'}
 					onclick={() => (viewMode = 'tree')}
-					class="px-3 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 transition-all {viewMode === 'tree' ? 'bg-white text-zinc-950 shadow-xs' : 'text-zinc-600 hover:text-zinc-950'}"
+					class="px-2.5 py-1.5 text-xs font-bold inline-flex items-center gap-1 transition-colors duration-150 {viewMode === 'tree' ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-100'}"
 				>
-					<GitFork size={13} class="shrink-0" aria-hidden="true" />
+					<GitFork size={12} class="shrink-0" aria-hidden="true" />
 					<span class="hidden sm:inline">树状图</span>
 				</button>
 				<button
@@ -224,9 +223,9 @@
 					role="tab"
 					aria-selected={viewMode === 'rounds'}
 					onclick={() => (viewMode = 'rounds')}
-					class="px-3 py-1.5 rounded-md text-xs font-semibold inline-flex items-center gap-1.5 transition-all {viewMode === 'rounds' ? 'bg-white text-zinc-950 shadow-xs' : 'text-zinc-600 hover:text-zinc-950'}"
+					class="px-2.5 py-1.5 text-xs font-bold border-l border-black inline-flex items-center gap-1 transition-colors duration-150 {viewMode === 'rounds' ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-100'}"
 				>
-					<LayoutList size={13} class="shrink-0" aria-hidden="true" />
+					<LayoutList size={12} class="shrink-0" aria-hidden="true" />
 					<span class="hidden sm:inline">轮次卡片</span>
 				</button>
 			</div>
@@ -234,11 +233,11 @@
 				<Button
 					onclick={exportImage}
 					disabled={exporting}
-					size="sm"
-					class="shrink-0"
+					en="Export"
+					class="rounded-none shrink-0"
 					aria-label="导出赛程图为图片"
 				>
-					{exporting ? '导出中...' : '导出图片'}
+					{exporting ? '导出中...' : '导出图片 →'}
 				</Button>
 			{/if}
 		</div>
@@ -247,7 +246,7 @@
 	{#if viewMode === 'rounds'}
 		<div class="p-4 md:p-6 max-w-3xl mx-auto w-full">
 			{#if stages.length === 0}
-				<EmptyState icon={GitFork} title="暂无赛程数据" class="py-20 bg-white border border-zinc-200" />
+				<EmptyState icon={GitFork} title="暂无赛程数据" class="py-20 bg-white border border-black" />
 			{:else}
 				{#if stages.length > 1}
 					<div class="flex flex-wrap gap-1.5 mb-4">
@@ -256,7 +255,7 @@
 							<button
 								type="button"
 								onclick={() => { selectedStageIdx = si; selectedRoundIdx = 0; }}
-								class="px-3 py-1.5 text-xs font-bold border transition-colors duration-150 {selectedStageIdx === si ? 'bg-zinc-950 text-white border-zinc-200' : 'bg-white text-zinc-950 border-zinc-200 hover:border-zinc-200'}"
+								class="px-3 py-1.5 text-xs font-semibold border transition-colors duration-150 {selectedStageIdx === si ? 'bg-black text-white border-black' : 'bg-white text-black border-neutral-200 hover:border-black'}"
 							>
 								{st.name}
 							</button>
@@ -272,7 +271,7 @@
 								role="tab"
 								aria-selected={safeRoundIdx === ri}
 								onclick={() => (selectedRoundIdx = ri)}
-								class="px-3 py-2 text-xs font-bold border whitespace-nowrap shrink-0 transition-colors duration-150 {safeRoundIdx === ri ? 'bg-accent text-white border-accent' : 'bg-white text-zinc-950 border-zinc-200 hover:bg-zinc-50'}"
+								class="px-3 py-2 text-xs font-semibold border whitespace-nowrap shrink-0 transition-colors duration-150 {safeRoundIdx === ri ? 'bg-accent text-white border-accent' : 'bg-white text-black border-black hover:bg-neutral-50'}"
 							>
 								{isElimStage ? roundLabel(r.round, activeRounds.length, activeStage?.type) : `第 ${r.round} 轮`}
 								<span class="ml-1 opacity-70 tabular-nums">{r.matches.length}</span>
@@ -293,11 +292,11 @@
 								safeRoundIdx === activeRounds.length - 1 &&
 								(m.position ?? 0) === 1 &&
 								(m.bracket_pos ?? m.bracketPos) == null}
-							<div class="border-2 {ongoing ? 'border-accent' : 'border-zinc-200'} bg-white">
-								<div class="flex items-center justify-between px-3 py-1.5 border-b border-zinc-200 bg-zinc-50">
-									<span class="text-[10px] font-bold uppercase tracking-widest {ongoing ? 'text-accent' : isForfeit ? 'text-amber-700' : 'text-zinc-500'} inline-flex items-center gap-1.5">
+							<div class="border-2 {ongoing ? 'border-accent' : 'border-black'} bg-white">
+								<div class="flex items-center justify-between px-3 py-1.5 border-b border-neutral-200 bg-neutral-50">
+									<span class="text-[10px] font-black uppercase tracking-widest {ongoing ? 'text-accent' : isForfeit ? 'text-amber-700' : 'text-neutral-500'} inline-flex items-center gap-1.5">
 										{#if isThird}
-											<span class="px-1 py-0.5 bg-zinc-200 text-zinc-950 text-[9px]">季军赛</span>
+											<span class="px-1 py-0.5 bg-neutral-200 text-black text-[9px]">季军赛</span>
 										{/if}
 										{#if ongoing}
 											<span class="w-1.5 h-1.5 rounded-full bg-accent status-dot" aria-hidden="true"></span>
@@ -313,33 +312,33 @@
 										{/if}
 									</span>
 									{#if gamesSummary(m)}
-										<span class="text-[10px] font-bold text-zinc-500 tabular-nums">{gamesSummary(m)}</span>
+										<span class="text-[10px] font-bold text-neutral-500 tabular-nums">{gamesSummary(m)}</span>
 									{/if}
 								</div>
-								<div class="divide-y divide-zinc-200">
-									<div class="flex items-center gap-2.5 pl-0 pr-3 h-12 {t1Win ? 'font-bold bg-zinc-50' : t2Win ? 'text-zinc-400' : 'font-bold'}">
-										<span class="w-1 h-full shrink-0 {t1Win ? 'bg-zinc-950' : ''}" aria-hidden="true"></span>
-										<span class="w-6 text-[10px] font-bold text-zinc-400 tabular-nums shrink-0">{m.team1?.seed != null ? `#${m.team1.seed}` : ''}</span>
+								<div class="divide-y divide-neutral-200">
+									<div class="flex items-center gap-2.5 pl-0 pr-3 h-12 {t1Win ? 'font-black bg-neutral-50' : t2Win ? 'text-neutral-400' : 'font-bold'}">
+										<span class="w-1 h-full shrink-0 {t1Win ? 'bg-black' : ''}" aria-hidden="true"></span>
+										<span class="w-6 text-[10px] font-bold text-neutral-400 tabular-nums shrink-0">{m.team1?.seed != null ? `#${m.team1.seed}` : ''}</span>
 										{#if logoUrlOf(m.team1)}
 											<img src={logoUrlOf(m.team1)} alt="" class="w-5 h-5 object-contain shrink-0" loading="lazy" />
 										{:else if logoEmojiOf(m.team1)}
 											<span class="w-5 h-5 flex items-center justify-center text-sm shrink-0" aria-hidden="true">{logoEmojiOf(m.team1)}</span>
 										{/if}
-										<span class="flex-1 min-w-0 truncate text-sm {!m.team1 ? 'italic font-normal text-zinc-400' : ''}">{m.team1 ? m.team1.name : 'TBD'}</span>
-										<span class="w-9 h-7 flex items-center justify-center text-sm font-bold tabular-nums shrink-0 {t1Win ? 'bg-zinc-950 text-white' : 'bg-zinc-100 text-zinc-500'}">
+										<span class="flex-1 min-w-0 truncate text-sm {!m.team1 ? 'italic font-normal text-neutral-400' : ''}">{m.team1 ? m.team1.name : 'TBD'}</span>
+										<span class="w-9 h-7 flex items-center justify-center text-sm font-semibold tabular-nums shrink-0 {t1Win ? 'bg-black text-white' : 'bg-neutral-100 text-neutral-500'}">
 											{isForfeit && t1Win ? 'W' : isBye && t1Win ? 'BYE' : m.team1_score ?? 0}
 										</span>
 									</div>
-									<div class="flex items-center gap-2.5 pl-0 pr-3 h-12 {t2Win ? 'font-bold bg-zinc-50' : t1Win ? 'text-zinc-400' : 'font-bold'}">
-										<span class="w-1 h-full shrink-0 {t2Win ? 'bg-zinc-950' : ''}" aria-hidden="true"></span>
-										<span class="w-6 text-[10px] font-bold text-zinc-400 tabular-nums shrink-0">{m.team2?.seed != null ? `#${m.team2.seed}` : ''}</span>
+									<div class="flex items-center gap-2.5 pl-0 pr-3 h-12 {t2Win ? 'font-black bg-neutral-50' : t1Win ? 'text-neutral-400' : 'font-bold'}">
+										<span class="w-1 h-full shrink-0 {t2Win ? 'bg-black' : ''}" aria-hidden="true"></span>
+										<span class="w-6 text-[10px] font-bold text-neutral-400 tabular-nums shrink-0">{m.team2?.seed != null ? `#${m.team2.seed}` : ''}</span>
 										{#if logoUrlOf(m.team2)}
 											<img src={logoUrlOf(m.team2)} alt="" class="w-5 h-5 object-contain shrink-0" loading="lazy" />
 										{:else if logoEmojiOf(m.team2)}
 											<span class="w-5 h-5 flex items-center justify-center text-sm shrink-0" aria-hidden="true">{logoEmojiOf(m.team2)}</span>
 										{/if}
-										<span class="flex-1 min-w-0 truncate text-sm {!m.team2 ? 'italic font-normal text-zinc-400' : ''}">{m.team2 ? m.team2.name : 'TBD'}</span>
-										<span class="w-9 h-7 flex items-center justify-center text-sm font-bold tabular-nums shrink-0 {t2Win ? 'bg-zinc-950 text-white' : 'bg-zinc-100 text-zinc-500'}">
+										<span class="flex-1 min-w-0 truncate text-sm {!m.team2 ? 'italic font-normal text-neutral-400' : ''}">{m.team2 ? m.team2.name : 'TBD'}</span>
+										<span class="w-9 h-7 flex items-center justify-center text-sm font-semibold tabular-nums shrink-0 {t2Win ? 'bg-black text-white' : 'bg-neutral-100 text-neutral-500'}">
 											{isForfeit && t2Win ? 'W' : isBye && t2Win ? 'BYE' : m.team2_score ?? 0}
 										</span>
 									</div>
@@ -348,7 +347,7 @@
 						{/each}
 					</div>
 				{:else}
-					<EmptyState icon={GitFork} title="当前阶段暂无比赛" class="py-16 bg-white border border-zinc-200" />
+					<EmptyState icon={GitFork} title="当前阶段暂无比赛" class="py-16 bg-white border border-black" />
 				{/if}
 			{/if}
 		</div>

@@ -41,35 +41,35 @@
   <!-- 返回链接 -->
   <div class="mb-6 flex items-center justify-between gap-3 flex-wrap">
     <BackLink href="/tournaments/{data.tournamentId}">← 返回赛事</BackLink>
-    <a href="/teams/{data.teamId}" class="text-sm font-bold text-zinc-950 border-b border-zinc-200 hover:text-accent hover:border-accent transition-colors duration-150">队伍全局主页 →</a>
+    <a href="/teams/{data.teamId}" class="text-sm font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150">队伍全局主页 →</a>
   </div>
 
   {#if !t}
     <!-- 队伍不存在 -->
-    <div class="text-center py-16 border border-zinc-200 bg-zinc-50">
-      <p class="font-bold text-lg text-zinc-950">未找到该队伍</p>
-      <p class="text-sm text-zinc-500 mt-1">队伍可能已被移出赛事</p>
+    <div class="text-center py-16 border border-black bg-neutral-50">
+      <p class="font-black text-lg text-black">未找到该队伍</p>
+      <p class="text-sm text-neutral-500 mt-1">队伍可能已被移出赛事</p>
     </div>
   {:else}
     <!-- 队伍头部（公共组件） -->
     <TeamHeader team={t} showSeed={true} />
     <!-- 统计网格 -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-0 border-l border-t border-zinc-200 mb-8">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-0 border-l border-t border-black mb-8">
       {#each [
         { label: '比赛', value: `${completedMatches}/${totalMatches}` },
         { label: '胜', value: wins },
         { label: '负', value: losses },
         { label: '排名', value: standing ? `#${standing.rank}` : '—' },
       ] as stat, i}
-        <div class="border-r border-b border-zinc-200 bg-white p-4 lift animate-enter" style="animation-delay:{i * 60}ms">
-          <div class="text-xs text-zinc-500 font-bold uppercase tracking-wider">{stat.label}</div>
-          <div class="font-bold text-lg mt-1 tabular-nums">{stat.value}</div>
+        <div class="border-r border-b border-black bg-white p-4 lift animate-enter" style="animation-delay:{i * 60}ms">
+          <div class="text-xs text-neutral-500 font-bold uppercase tracking-wider">{stat.label}</div>
+          <div class="font-black text-lg mt-1 tabular-nums">{stat.value}</div>
         </div>
       {/each}
     </div>
 
     <!-- Tab 切换 -->
-    <div class="border-b border-zinc-200 mb-6">
+    <div class="border-b-2 border-black mb-6">
       <div class="flex gap-0" role="tablist" aria-label="队伍视图切换">
         {#each tabs as tab}
           <button
@@ -79,8 +79,8 @@
             class={cn(
               'flex-1 px-2 md:px-6 py-3 text-sm font-bold border-b-2 transition-colors duration-150 press text-center whitespace-nowrap',
               activeTab === tab.id
-                ? 'border-accent text-zinc-950 bg-zinc-50'
-                : 'border-transparent text-zinc-500 hover:text-zinc-950'
+                ? 'border-accent text-black bg-neutral-50'
+                : 'border-transparent text-neutral-500 hover:text-black'
             )}
           >
             {tab.label}
@@ -93,9 +93,9 @@
     {#if activeTab === 'players'}
       <div class="animate-enter">
         {#if t.players.length > 0}
-          <div class="border border-zinc-200 overflow-x-auto">
+          <div class="border border-black overflow-x-auto">
             <table class="w-full text-sm">
-              <thead class="bg-zinc-950 text-white">
+              <thead class="bg-black text-white">
                 <tr>
                   <th class="text-left px-4 py-3 font-bold w-12">#</th>
                   <th class="text-left px-4 py-3 font-bold">选手</th>
@@ -105,35 +105,35 @@
               </thead>
               <tbody>
                 {#each t.players as p, i}
-                  <tr class="border-t border-zinc-200 hover:bg-zinc-50 transition-colors duration-150">
-                    <td class="px-4 py-3 text-zinc-500 font-bold tabular-nums">{i + 1}</td>
+                  <tr class="border-t border-neutral-200 hover:bg-neutral-50 transition-colors duration-150">
+                    <td class="px-4 py-3 text-neutral-500 font-bold tabular-nums">{i + 1}</td>
                     <td class="px-4 py-3">
                       <div class="flex items-center gap-2">
-                        <div class="w-8 h-8 shrink-0 border border-zinc-200 bg-zinc-950 overflow-hidden flex items-center justify-center">
+                        <div class="w-8 h-8 shrink-0 border border-black bg-black overflow-hidden flex items-center justify-center">
                           {#if p.avatar_url}
                             <img src={p.avatar_url} alt={p.player_name || '选手'} class="w-full h-full object-cover" width="32" height="32" />
                           {:else}
-                            <span class="text-[11px] font-bold text-white">{p.player_name?.slice(0, 1)?.toUpperCase() || '?'}</span>
+                            <span class="text-[11px] font-black text-white">{p.player_name?.slice(0, 1)?.toUpperCase() || '?'}</span>
                           {/if}
                         </div>
                         <span class="font-bold">{p.player_name}</span>
                         {#if p.is_captain}
-                          <span class="inline-flex items-center gap-1 text-[10px] font-bold bg-zinc-950 text-white px-1.5 py-0.5">
+                          <span class="inline-flex items-center gap-1 text-[10px] font-black bg-black text-white px-1.5 py-0.5">
                             <Star size={10} class="text-accent" aria-hidden="true" />
                             队长
                           </span>
                         {/if}
                       </div>
                     </td>
-                    <td class="px-4 py-3 text-zinc-600 hidden md:table-cell font-mono text-xs">{p.game_id || '—'}</td>
-                    <td class="px-4 py-3 text-zinc-600">{PLAYER_ROLE_MAP[p.player_role] ?? p.player_role}</td>
+                    <td class="px-4 py-3 text-neutral-600 hidden md:table-cell font-mono text-xs">{p.game_id || '—'}</td>
+                    <td class="px-4 py-3 text-neutral-600">{PLAYER_ROLE_MAP[p.player_role] ?? p.player_role}</td>
                   </tr>
                 {/each}
               </tbody>
             </table>
           </div>
         {:else}
-          <div class="rounded-xl shadow-xs text-center py-12 text-sm font-bold text-zinc-400 border border-zinc-200 bg-white">暂无选手数据</div>
+          <div class="text-center py-12 text-sm font-bold text-neutral-400 border border-black bg-white">暂无选手数据</div>
         {/if}
       </div>
     {:else if activeTab === 'matches'}
@@ -149,17 +149,17 @@
               {@const won = m.status === 'completed' && myScore > oppScore}
               {@const lost = m.status === 'completed' && myScore < oppScore}
               <div
-                class="rounded-xl shadow-xs border border-zinc-200 bg-white px-4 py-3 flex items-center gap-4 lift animate-enter"
+                class="border border-black bg-white px-4 py-3 flex items-center gap-4 lift animate-enter"
                 style="animation-delay:{Math.min(i * 40, 400)}ms"
               >
                 <!-- 结果指示 -->
                 <div class={cn(
                   'w-1 self-stretch',
-                  won ? 'bg-zinc-950' : lost ? 'bg-accent' : 'bg-zinc-200'
+                  won ? 'bg-black' : lost ? 'bg-accent' : 'bg-neutral-200'
                 )}></div>
 
                 <!-- 轮次 -->
-                <div class="text-xs text-zinc-500 font-bold uppercase tracking-wider w-24 md:w-32 shrink-0">
+                <div class="text-xs text-neutral-500 font-bold uppercase tracking-wider w-24 md:w-32 shrink-0">
                   {m.stageName}<br class="md:hidden" /> R{m.round}
                 </div>
 
@@ -176,18 +176,18 @@
                 <!-- 比分 -->
                 <div class="flex items-center gap-2 shrink-0">
                   {#if m.status === 'completed'}
-                    <span class={cn('font-bold tabular-nums text-lg', won ? 'text-zinc-950' : 'text-zinc-400')}>{myScore ?? 0}</span>
-                    <span class="text-zinc-300">:</span>
-                    <span class={cn('font-bold tabular-nums text-lg', lost ? 'text-zinc-950' : 'text-zinc-400')}>{oppScore ?? 0}</span>
+                    <span class={cn('font-black tabular-nums text-lg', won ? 'text-black' : 'text-neutral-400')}>{myScore ?? 0}</span>
+                    <span class="text-neutral-300">:</span>
+                    <span class={cn('font-black tabular-nums text-lg', lost ? 'text-black' : 'text-neutral-400')}>{oppScore ?? 0}</span>
                   {:else}
-                    <span class="text-xs text-zinc-400 font-bold">未开始</span>
+                    <span class="text-xs text-neutral-400 font-bold">未开始</span>
                   {/if}
                 </div>
 
                 <!-- 状态 -->
                 <div class="shrink-0 hidden md:block">
                   {#if won}
-                    <span class="text-xs font-bold text-zinc-950">胜</span>
+                    <span class="text-xs font-bold text-black">胜</span>
                   {:else if lost}
                     <span class="text-xs font-bold text-accent">负</span>
                   {/if}
@@ -196,14 +196,14 @@
             {/each}
           </div>
         {:else}
-          <div class="rounded-xl shadow-xs text-center py-12 text-sm font-bold text-zinc-400 border border-zinc-200 bg-white">暂无比赛记录</div>
+          <div class="text-center py-12 text-sm font-bold text-neutral-400 border border-black bg-white">暂无比赛记录</div>
         {/if}
       </div>
     {:else}
       <!-- 积分排名 -->
       <div class="animate-enter">
         {#if standing}
-          <div class="grid grid-cols-2 md:grid-cols-3 gap-0 border-l border-t border-zinc-200 mb-6">
+          <div class="grid grid-cols-2 md:grid-cols-3 gap-0 border-l border-t border-black mb-6">
             {#each [
               { label: '排名', value: `#${standing.rank}` },
               { label: '积分', value: standing.points },
@@ -212,17 +212,17 @@
               { label: '平', value: standing.draws ?? 0 },
               { label: '胜场差', value: standing.game_difference ?? '—' },
             ] as stat, i}
-              <div class="border-r border-b border-zinc-200 bg-white p-4 animate-enter" style="animation-delay:{i * 40}ms">
-                <div class="text-xs text-zinc-500 font-bold uppercase tracking-wider">{stat.label}</div>
-                <div class="font-bold text-lg mt-1 tabular-nums">{stat.value}</div>
+              <div class="border-r border-b border-black bg-white p-4 animate-enter" style="animation-delay:{i * 40}ms">
+                <div class="text-xs text-neutral-500 font-bold uppercase tracking-wider">{stat.label}</div>
+                <div class="font-black text-lg mt-1 tabular-nums">{stat.value}</div>
               </div>
             {/each}
           </div>
-          <p class="text-xs text-zinc-500">已打 {standing.round_played ?? 0} 轮</p>
+          <p class="text-xs text-neutral-500">已打 {standing.round_played ?? 0} 轮</p>
         {:else}
-          <div class="rounded-xl shadow-xs text-center py-12 text-sm font-bold text-zinc-400 border border-zinc-200 bg-white">
+          <div class="text-center py-12 text-sm font-bold text-neutral-400 border border-black bg-white">
             暂无积分数据
-            <p class="mt-1 text-xs font-bold text-zinc-400">该赛事可能未使用循环赛或瑞士轮赛制</p>
+            <p class="mt-1 text-xs font-bold text-neutral-400">该赛事可能未使用循环赛或瑞士轮赛制</p>
           </div>
         {/if}
       </div>

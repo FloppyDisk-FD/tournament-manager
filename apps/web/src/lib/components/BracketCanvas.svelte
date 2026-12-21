@@ -830,21 +830,21 @@
 	<div
 		data-match-id={m.id}
 		data-team-ids={[m.team1?.id, m.team2?.id].filter(Boolean).join(',')}
-		class="match-card relative bg-white rounded-lg overflow-visible font-sans transition-all duration-150 select-none border
+		class="match-card relative bg-white rounded-none font-sans transition-all duration-150 select-none border
 			{cardTracked
-			? 'border-red-500 ring-2 ring-red-500/20 shadow-md'
+			? 'border-accent ring-1 ring-accent shadow-sm'
 			: ongoing
-				? 'border-red-400 shadow-sm'
-				: 'border-zinc-200 shadow-xs hover:border-zinc-300 hover:shadow-sm'}
+				? 'border-accent'
+				: 'border-neutral-300 hover:border-black'}
 			{dimmed ? 'opacity-35' : 'opacity-100'}
 			{hasHover ? 'z-40' : cardTracked ? 'z-20' : 'z-10'}"
 		style="width:{opts.width ?? (opts.isFinal ? COL_W_FINAL : COL_W)}px; height:{CARD_H}px;"
 	>
 		<!-- 顶栏元信息条（h-5 = 20px，彻底消除徽章重叠） -->
-		<div class="h-5 px-2.5 flex items-center justify-between gap-2 bg-zinc-50 border-b border-zinc-100 rounded-t-[7px] text-[10px] leading-none">
-			<div class="flex items-center gap-1.5 min-w-0 truncate text-zinc-500 font-medium tabular-nums">
+		<div class="h-5 px-2 flex items-center justify-between gap-2 bg-neutral-50 border-b border-neutral-200 text-[10px] leading-none">
+			<div class="flex items-center gap-1.5 min-w-0 truncate text-neutral-500 font-mono tabular-nums">
 				{#if opts.matchTag}
-					<span class="font-semibold text-zinc-800 uppercase">{opts.matchTag}</span>
+					<span class="font-semibold text-black uppercase">{opts.matchTag}</span>
 				{/if}
 				{#if summary}
 					<span>{summary}</span>
@@ -852,20 +852,20 @@
 					<span>{shortTime}</span>
 				{/if}
 			</div>
-			<div class="shrink-0 font-semibold uppercase tracking-wide flex items-center gap-1">
+			<div class="shrink-0 font-mono font-semibold uppercase tracking-wider flex items-center gap-1">
 				{#if ongoing}
-					<span class="w-1.5 h-1.5 rounded-full bg-red-600 status-dot" aria-hidden="true"></span>
-					<span class="text-red-600">LIVE</span>
+					<span class="w-1.5 h-1.5 rounded-full bg-accent status-dot" aria-hidden="true"></span>
+					<span class="text-accent">LIVE</span>
 				{:else if isForfeit}
-					<span class="text-amber-600">弃权 W/O</span>
+					<span class="text-neutral-700">W/O</span>
 				{:else if isBye}
-					<span class="text-zinc-400">轮空 BYE</span>
+					<span class="text-neutral-400">BYE</span>
 				{:else if completed}
-					<span class="text-zinc-500">完赛</span>
+					<span class="text-neutral-500">完赛</span>
 				{:else if isWaiting}
-					<span class="text-emerald-600">待赛</span>
+					<span class="text-black">待赛</span>
 				{:else}
-					<span class="text-zinc-300">TBD</span>
+					<span class="text-neutral-300">TBD</span>
 				{/if}
 			</div>
 		</div>
@@ -904,19 +904,19 @@
 				</span>
 			</div>
 			<div
-				class="w-9 h-full shrink-0 border-l border-zinc-100 flex items-center justify-center tabular-nums font-bold
+				class="w-9 h-full shrink-0 border-l border-black/15 flex items-center justify-center tabular-nums font-black
 					{isBye && t1Win ? 'text-[9px]' : 'text-sm'}
 					{t1Win
 					? t1Tracked
-						? 'bg-red-600 text-white'
-						: 'bg-zinc-950 text-white'
+						? 'bg-accent text-white'
+						: 'bg-black text-white'
 					: ongoing
-						? 'bg-red-50 text-red-600'
+						? 'bg-accent/10 text-accent'
 						: t2Win
-							? 'bg-zinc-50 text-zinc-400'
+							? 'bg-neutral-100 text-neutral-400'
 							: scoreEmpty
-								? 'bg-white text-zinc-300'
-								: 'bg-white text-zinc-900'}"
+								? 'bg-white text-neutral-300'
+								: 'bg-white text-black'}"
 			>
 				{t1ScoreLabel}
 			</div>
@@ -924,9 +924,9 @@
 
 		<!-- Team 2 行（34px） -->
 		<div
-			class="h-[34px] border-t border-zinc-100 flex items-center cursor-pointer transition-colors duration-150 relative rounded-b-[7px] overflow-hidden
-				{t2Tracked ? 'bg-red-50' : 'hover:bg-zinc-50'}
-				{t2Win ? 'font-bold text-zinc-950' : t1Win ? 'text-zinc-400 font-normal' : 'font-semibold text-zinc-800'}"
+			class="h-[34px] border-t border-black/15 flex items-center cursor-pointer transition-colors duration-150 relative
+				{t2Tracked ? 'bg-accent/10' : 'hover:bg-neutral-50'}
+				{t2Win ? 'font-black text-black' : t1Win ? 'text-neutral-400 font-medium' : 'font-bold text-black'}"
 			onmouseenter={(e) => onTeamEnter(m.team2?.id, m.id, e.currentTarget as HTMLElement)}
 			onmouseleave={onTeamLeave}
 			onclick={(e) => onTeamClick(m.team2?.id, e)}
@@ -956,19 +956,19 @@
 				</span>
 			</div>
 			<div
-				class="w-9 h-full shrink-0 border-l border-zinc-100 flex items-center justify-center tabular-nums font-bold
+				class="w-9 h-full shrink-0 border-l border-black/15 flex items-center justify-center tabular-nums font-black
 					{isBye && t2Win ? 'text-[9px]' : 'text-sm'}
 					{t2Win
 					? t2Tracked
-						? 'bg-red-600 text-white'
-						: 'bg-zinc-950 text-white'
+						? 'bg-accent text-white'
+						: 'bg-black text-white'
 					: ongoing
-						? 'bg-red-50 text-red-600'
+						? 'bg-accent/10 text-accent'
 						: t1Win
-							? 'bg-zinc-50 text-zinc-400'
+							? 'bg-neutral-100 text-neutral-400'
 							: scoreEmpty
-								? 'bg-white text-zinc-300'
-								: 'bg-white text-zinc-900'}"
+								? 'bg-white text-neutral-300'
+								: 'bg-white text-black'}"
 			>
 				{t2ScoreLabel}
 			</div>
@@ -978,7 +978,7 @@
 		{#if hasHover}
 			<div
 				role="tooltip"
-				class="absolute z-50 left-1/2 -translate-x-1/2 w-56 rounded-xl bg-zinc-950 text-white border border-zinc-800 shadow-xl p-3.5 tooltip-enter
+				class="absolute z-50 left-1/2 -translate-x-1/2 w-56 bg-black text-white border border-black shadow-lg p-3 tooltip-enter
 					{hoveredTeam?.dir === 'down' ? 'top-full mt-2' : 'bottom-full mb-2'}"
 				onmouseenter={cancelHide}
 				onmouseleave={onTeamLeave}
@@ -1057,23 +1057,23 @@
 	{@const edgesDecided = layout.edges.filter((e) => e.kind === 'decided')}
 	{@const edgesPotential = layout.edges.filter((e) => e.kind === 'potential')}
 	{@const edgesHighlighted = layout.edges.filter((e) => e.kind === 'highlighted')}
-	<div class="flex flex-col shrink-0 {stage.type === 'losers_bracket' ? 'rounded-xl bg-zinc-50 border border-zinc-200 p-4' : ''}">
-		<div class="mb-3 pb-2 border-b border-zinc-200 flex items-center gap-2">
+	<div class="flex flex-col shrink-0 {stage.type === 'losers_bracket' ? 'bg-neutral-50 border border-black/20 p-4' : ''}">
+		<div class="mb-3 border-b-2 border-black pb-1.5 flex items-center gap-2">
 			<span
-				class="w-2 h-2 rounded-full shrink-0 {stage.type === 'losers_bracket' || stage.type === 'grand_final'
-					? 'bg-red-600'
+				class="w-2.5 h-2.5 shrink-0 {stage.type === 'losers_bracket' || stage.type === 'grand_final'
+					? 'bg-accent'
 					: stage.type === 'winners_bracket' && tournament?.format !== 'single_elim'
-						? 'bg-zinc-900'
-						: 'bg-zinc-400'}"
+						? 'bg-black'
+						: 'bg-neutral-500'}"
 				aria-hidden="true"
 			></span>
-			<h3 class="font-bold text-sm md:text-base tracking-tight text-zinc-900">{stage.name}</h3>
+			<h3 class="font-black text-sm md:text-base tracking-tight">{stage.name}</h3>
 			{#if stage.type === 'winners_bracket' && tournament?.format !== 'single_elim'}
-				<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-900 text-white">胜者组</span>
+				<span class="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 bg-black text-white">胜者组</span>
 			{:else if stage.type === 'losers_bracket'}
-				<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-600 text-white">败者组</span>
+				<span class="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 bg-accent text-white">败者组</span>
 			{:else if stage.type === 'grand_final'}
-				<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-red-600 text-white">总决赛</span>
+				<span class="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 bg-accent text-white">总决赛</span>
 			{/if}
 		</div>
 
@@ -1081,20 +1081,20 @@
 			<!-- 轮次标题栏 -->
 			{#each layout.mainRounds as r}
 				<div
-					class="absolute top-0 h-8 flex items-center justify-between px-3 rounded-lg bg-zinc-100 text-zinc-700 text-[11px] font-semibold tracking-wide"
+					class="absolute top-0 h-8 flex items-center justify-between px-2 border-b-2 border-black bg-neutral-50 text-[11px] font-black uppercase tracking-wider"
 					style="left:{r.colX}px; width:{r.colW}px;"
 				>
 					<span class="truncate">{r.label}</span>
-					<span class="text-[10px] font-medium text-zinc-400 tabular-nums shrink-0">{r.matches.length} 场</span>
+					<span class="text-[10px] font-bold text-neutral-400 tabular-nums shrink-0">{r.matches.length} 场</span>
 				</div>
 			{/each}
 
 			{#if layout.champion}
 				<div
-					class="absolute top-0 h-8 flex items-center gap-1.5 px-3 rounded-lg bg-zinc-950 text-white text-[11px] font-semibold tracking-wide"
+					class="absolute top-0 h-8 flex items-center gap-1.5 px-2 border-b-2 border-accent bg-black text-white text-[11px] font-black uppercase tracking-wider"
 					style="left:{layout.finalColRight + COL_GAP}px; width:{CHAMP_W}px;"
 				>
-					<Trophy size={12} class="text-red-500 shrink-0" aria-hidden="true" />
+					<Trophy size={12} class="text-accent shrink-0" aria-hidden="true" />
 					<span>冠军</span>
 				</div>
 			{/if}
@@ -1183,12 +1183,12 @@
 				{@const isChampTracked = activeTeamId === champ.id}
 				<div
 					data-team-ids={champ.id}
-					class="absolute rounded-xl overflow-hidden border {isChampTracked ? 'border-red-500 ring-2 ring-red-500/20 shadow-lg' : 'border-zinc-900 shadow-md'} bg-white transition-opacity duration-150 {activeTeamId && !isChampTracked ? 'opacity-35' : 'opacity-100'}"
+					class="absolute border {isChampTracked ? 'border-accent shadow-md' : 'border-black shadow-sm'} bg-white transition-opacity duration-150 {activeTeamId && !isChampTracked ? 'opacity-35' : 'opacity-100'}"
 					style="left:{layout.finalColRight + COL_GAP}px; top:{HEADER_H + layout.finalCenterY - 56}px; width:{CHAMP_W}px;"
 				>
-					<div class="bg-zinc-950 text-white px-3.5 py-2 flex items-center gap-1.5 border-b border-red-600/80">
-						<Trophy size={13} class="text-red-500 shrink-0" aria-hidden="true" />
-						<span class="text-[10px] font-semibold uppercase tracking-widest">CHAMPION · 冠军</span>
+					<div class="bg-black text-white px-3 py-1.5 flex items-center gap-1.5 border-b-2 border-accent">
+						<Trophy size={13} class="text-accent shrink-0" aria-hidden="true" />
+						<span class="text-[10px] font-black uppercase tracking-[0.18em]">CHAMPION · 冠军</span>
 					</div>
 					<div class="p-3 flex items-center gap-2.5 min-w-0">
 						{#if champUrl && !brokenLogos[champUrl]}
@@ -1382,21 +1382,21 @@
 {/snippet}
 
 {#if normStages.length === 0}
-	<EmptyState icon={GitFork} title="暂无赛程数据" class="py-16" />
+	<EmptyState icon={GitFork} title="暂无赛程数据" class="py-16 bg-white border border-black" />
 {:else}
-	<div class="rounded-xl border border-zinc-200 bg-white shadow-xs flex flex-col overflow-hidden">
+	<div class="border border-neutral-300 bg-white flex flex-col">
 		<!-- 统一工具栏 -->
-		<div class="border-b border-zinc-200 bg-zinc-50/80 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+		<div class="border-b border-black bg-neutral-50 px-3 py-2 flex flex-wrap items-center justify-between gap-2">
 			<div class="flex flex-wrap items-center gap-2 min-w-0">
 				<!-- 阶段筛选胶囊（多阶段时显示） -->
 				{#if normStages.length > 1}
-					<div class="flex items-center rounded-lg border border-zinc-200 bg-white p-0.5 shadow-xs" role="tablist" aria-label="阶段筛选">
+					<div class="flex items-center border border-black bg-white" role="tablist" aria-label="阶段筛选">
 						<button
 							type="button"
 							role="tab"
 							aria-selected={selectedStageIdx === -1}
 							onclick={() => (selectedStageIdx = -1)}
-							class="px-2.5 py-1 rounded-md text-xs font-semibold transition-colors duration-150 whitespace-nowrap {selectedStageIdx === -1 ? 'bg-zinc-950 text-white' : 'text-zinc-600 hover:bg-zinc-100'}"
+							class="px-2.5 py-1 text-xs font-black transition-colors duration-150 whitespace-nowrap {selectedStageIdx === -1 ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-100'}"
 						>
 							全部阶段
 						</button>
@@ -1406,7 +1406,7 @@
 								role="tab"
 								aria-selected={selectedStageIdx === si}
 								onclick={() => (selectedStageIdx = si)}
-								class="px-2.5 py-1 rounded-md text-xs font-semibold transition-colors duration-150 whitespace-nowrap {selectedStageIdx === si ? 'bg-zinc-950 text-white' : 'text-zinc-600 hover:bg-zinc-100'}"
+								class="px-2.5 py-1 text-xs font-black border-l border-black transition-colors duration-150 whitespace-nowrap {selectedStageIdx === si ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-100'}"
 							>
 								{s.name}
 							</button>
@@ -1420,37 +1420,37 @@
 						<button
 							type="button"
 							onclick={() => (searchOpen = !searchOpen)}
-							class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 hover:border-zinc-300 shadow-xs transition-colors duration-150 whitespace-nowrap"
+							class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-black border border-black bg-white hover:bg-neutral-100 transition-colors duration-150 whitespace-nowrap"
 						>
-							<Search size={12} class="shrink-0 text-zinc-400" aria-hidden="true" />
+							<Search size={12} class="shrink-0" aria-hidden="true" />
 							<span>定位战队</span>
 						</button>
 						{#if searchOpen}
-							<div class="absolute left-0 top-full mt-1.5 w-60 rounded-xl bg-white border border-zinc-200 shadow-xl z-50 overflow-hidden">
-								<div class="p-2.5 border-b border-zinc-100 flex items-center gap-2">
-									<Search size={13} class="text-zinc-400 shrink-0" aria-hidden="true" />
+							<div class="absolute left-0 top-full mt-1 w-60 bg-white border border-black shadow-lg z-50">
+								<div class="p-2 border-b border-black/15 flex items-center gap-1.5">
+									<Search size={12} class="text-neutral-400 shrink-0" aria-hidden="true" />
 									<input
 										type="text"
 										bind:value={searchQuery}
 										placeholder="搜索队伍名或种子..."
-										class="w-full text-xs font-medium outline-none bg-transparent text-zinc-900 placeholder:text-zinc-400"
+										class="w-full text-xs font-bold outline-none bg-transparent"
 										aria-label="搜索队伍"
 									/>
 								</div>
-								<div class="max-h-56 overflow-y-auto divide-y divide-zinc-100">
+								<div class="max-h-56 overflow-y-auto divide-y divide-black/10">
 									{#each filteredTeams as t (t.id)}
 										<button
 											type="button"
 											onclick={() => selectSearchTeam(t.id)}
-											class="w-full px-3 py-2 text-left text-xs font-medium flex items-center gap-2 hover:bg-zinc-50 transition-colors {pinnedTeamId === t.id ? 'bg-red-50 text-red-600 font-semibold' : 'text-zinc-800'}"
+											class="w-full px-2.5 py-2 text-left text-xs font-bold flex items-center gap-2 hover:bg-neutral-100 transition-colors {pinnedTeamId === t.id ? 'bg-accent/10 text-accent font-black' : 'text-black'}"
 										>
-											<span class="w-6 text-[10px] text-zinc-400 tabular-nums shrink-0">{t.seed != null ? `#${t.seed}` : ''}</span>
+											<span class="w-6 text-[10px] text-neutral-400 tabular-nums shrink-0">{t.seed != null ? `#${t.seed}` : ''}</span>
 											{@render teamAvatar(t)}
 											<span class="flex-1 min-w-0 truncate">{t.name}</span>
 										</button>
 									{/each}
 									{#if filteredTeams.length === 0}
-										<div class="px-3 py-4 text-center text-xs text-zinc-400 font-medium">未找到匹配队伍</div>
+										<div class="px-3 py-4 text-center text-xs text-neutral-400 font-bold">未找到匹配队伍</div>
 									{/if}
 								</div>
 							</div>
@@ -1462,7 +1462,7 @@
 					<button
 						type="button"
 						onclick={clearPinned}
-						class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold bg-red-600 text-white hover:bg-zinc-900 transition-colors whitespace-nowrap shadow-xs"
+						class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-black bg-accent text-white border border-accent hover:bg-black hover:border-black transition-colors whitespace-nowrap"
 						title="点击取消锁定路径"
 					>
 						<span>追踪中: {pinnedTeam.name}</span>
@@ -1473,12 +1473,12 @@
 
 			<div class="flex flex-wrap items-center gap-2 shrink-0">
 				{#if onRefresh}
-					<div class="flex items-center rounded-lg border border-zinc-200 bg-white overflow-hidden shadow-xs">
+					<div class="flex items-center border border-black bg-white">
 						<button
 							type="button"
 							onclick={() => onRefresh?.()}
 							disabled={refreshing}
-							class="px-2.5 py-1.5 text-xs font-semibold text-zinc-700 inline-flex items-center gap-1 hover:bg-zinc-50 disabled:opacity-50 transition-colors whitespace-nowrap"
+							class="px-2 py-1 text-xs font-black inline-flex items-center gap-1 hover:bg-neutral-100 disabled:opacity-50 transition-colors whitespace-nowrap"
 							title="立即刷新赛程"
 						>
 							<RefreshCw size={12} class="{refreshing ? 'animate-spin' : ''} shrink-0" aria-hidden="true" />
@@ -1488,10 +1488,10 @@
 							<button
 								type="button"
 								onclick={onToggleAutoRefresh}
-								class="px-2.5 py-1.5 text-xs font-semibold border-l border-zinc-200 inline-flex items-center gap-1.5 transition-colors whitespace-nowrap {autoRefresh ? 'bg-zinc-950 text-white' : 'bg-white text-zinc-600 hover:bg-zinc-50'}"
+								class="px-2 py-1 text-xs font-black border-l border-black inline-flex items-center gap-1 transition-colors whitespace-nowrap {autoRefresh ? 'bg-black text-white' : 'bg-white text-neutral-600 hover:bg-neutral-100'}"
 								aria-pressed={autoRefresh}
 							>
-								<span class="w-1.5 h-1.5 rounded-full {autoRefresh ? 'bg-red-500 status-dot' : 'bg-zinc-300'}" aria-hidden="true"></span>
+								<span class="w-1.5 h-1.5 rounded-full {autoRefresh ? 'bg-accent status-dot' : 'bg-neutral-300'}" aria-hidden="true"></span>
 								<span>15s 自动</span>
 							</button>
 						{/if}
@@ -1499,11 +1499,11 @@
 				{/if}
 
 				<!-- 缩放控件 -->
-				<div class="flex items-center rounded-lg border border-zinc-200 bg-white overflow-hidden shadow-xs">
+				<div class="flex items-center border border-black bg-white">
 					<button
 						type="button"
 						onclick={() => zoomBy(-0.1)}
-						class="px-2.5 py-1.5 text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950 transition-colors"
+						class="px-2 py-1 hover:bg-neutral-100 transition-colors"
 						aria-label="缩小"
 					>
 						<ZoomOut size={13} aria-hidden="true" />
@@ -1511,7 +1511,7 @@
 					<button
 						type="button"
 						onclick={() => setScale(1)}
-						class="px-2 py-1.5 text-xs font-semibold border-x border-zinc-200 tabular-nums text-zinc-800 hover:bg-zinc-50 transition-colors min-w-[46px]"
+						class="px-2 py-1 text-xs font-black border-x border-black tabular-nums hover:bg-neutral-100 transition-colors min-w-[46px]"
 						aria-label="重置缩放为 100%"
 					>
 						{Math.round(scale * 100)}%
@@ -1519,7 +1519,7 @@
 					<button
 						type="button"
 						onclick={() => zoomBy(0.1)}
-						class="px-2.5 py-1.5 text-zinc-600 hover:bg-zinc-50 hover:text-zinc-950 transition-colors"
+						class="px-2 py-1 hover:bg-neutral-100 transition-colors"
 						aria-label="放大"
 					>
 						<ZoomIn size={13} aria-hidden="true" />
@@ -1527,7 +1527,7 @@
 					<button
 						type="button"
 						onclick={() => fitToScreen(SCALE_MIN)}
-						class="px-2.5 py-1.5 text-xs font-semibold text-zinc-700 border-l border-zinc-200 inline-flex items-center gap-1 hover:bg-zinc-50 transition-colors whitespace-nowrap"
+						class="px-2 py-1 text-xs font-black border-l border-black inline-flex items-center gap-1 hover:bg-neutral-100 transition-colors whitespace-nowrap"
 						title="适应屏幕宽度"
 					>
 						<Maximize2 size={11} class="shrink-0" aria-hidden="true" />
@@ -1538,7 +1538,7 @@
 				{#if embedded && tournament?.id}
 					<a
 						href="/tournaments/{tournament.id}/bracket"
-						class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-950 text-white hover:bg-red-600 transition-colors whitespace-nowrap shadow-xs"
+						class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-black bg-black text-white hover:bg-accent transition-colors whitespace-nowrap"
 					>
 						<span>全屏树状图</span>
 						<ExternalLink size={11} class="shrink-0" aria-hidden="true" />
@@ -1600,7 +1600,7 @@
 		</div>
 
 		<!-- 图例栏 -->
-		<div class="border-t border-zinc-200 bg-zinc-50/80 px-4 py-2.5 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] font-medium text-zinc-500">
+		<div class="border-t border-neutral-200 bg-neutral-50 px-4 py-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-600">
 			<span class="inline-flex items-center gap-1.5">
 				<span class="w-4 h-[2px] bg-black inline-block"></span>
 				已决晋级

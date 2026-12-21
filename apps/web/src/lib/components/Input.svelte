@@ -17,9 +17,9 @@
 	{placeholder}
 	bind:value
 	class={cn(
-		'w-full min-h-10 rounded-lg border border-zinc-300 font-sans px-3.5 py-2 text-sm text-zinc-950 bg-white shadow-xs transition-all duration-150',
-		'placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10',
-		'disabled:bg-zinc-50 disabled:text-zinc-400 disabled:cursor-not-allowed',
+		'w-full min-h-10 rounded-none border border-neutral-300 font-sans px-3 py-2 text-sm text-black bg-white transition-colors duration-150',
+		'placeholder:text-neutral-400 focus:outline-none focus:border-black',
+		'disabled:bg-neutral-50 disabled:text-neutral-400 disabled:cursor-not-allowed',
 		klass
 	)}
 	{...rest}

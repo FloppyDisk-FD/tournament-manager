@@ -69,7 +69,7 @@
 
 	<!-- 搜索 -->
 	<div class="relative max-w-md mt-4 mb-6">
-		<Search size={16} class="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" aria-hidden="true" />
+		<Search size={16} class="absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400 pointer-events-none" aria-hidden="true" />
 		<Input
 			bind:value={q}
 			placeholder="搜索用户名 / 昵称…"
@@ -80,13 +80,13 @@
 	</div>
 
 	{#if users.length === 0}
-		<div class="rounded-xl shadow-xs border border-zinc-200 bg-white text-center py-16">
-			<p class="text-sm font-bold text-zinc-400">暂无用户</p>
+		<div class="border border-black bg-white text-center py-16">
+			<p class="text-sm font-bold text-neutral-400">暂无用户</p>
 		</div>
 	{:else}
-		<div class="rounded-xl shadow-xs border border-zinc-200 bg-white overflow-x-auto">
+		<div class="border border-black bg-white overflow-x-auto">
 			<table class="w-full text-sm">
-				<thead class="bg-zinc-950 text-white">
+				<thead class="bg-black text-white">
 					<tr>
 						<th class="text-left px-4 py-3 font-bold">用户</th>
 						<th class="text-left px-4 py-3 font-bold hidden md:table-cell">注册时间</th>
@@ -95,25 +95,25 @@
 						<th class="text-left px-4 py-3 font-bold w-24">操作</th>
 					</tr>
 				</thead>
-				<tbody class="divide-y divide-zinc-200">
+				<tbody class="divide-y divide-neutral-200">
 					{#each users as u (u.id)}
-						<tr class="hover:bg-zinc-50 transition-colors duration-150">
+						<tr class="hover:bg-neutral-50 transition-colors duration-150">
 							<td class="px-4 py-3">
 								<div class="flex items-center gap-3 min-w-0">
 									{#if u.avatarUrl}
-										<img src={u.avatarUrl} alt="" class="w-8 h-8 object-cover border border-zinc-200 shrink-0" />
+										<img src={u.avatarUrl} alt="" class="w-8 h-8 object-cover border border-black shrink-0" />
 									{:else}
-										<span class="w-8 h-8 flex items-center justify-center bg-zinc-950 text-white text-xs font-bold shrink-0">
+										<span class="w-8 h-8 flex items-center justify-center bg-black text-white text-xs font-semibold shrink-0">
 											{(u.displayName ?? u.username).slice(0, 1).toUpperCase()}
 										</span>
 									{/if}
 									<div class="min-w-0">
-										<div class="font-bold truncate">{u.displayName ?? u.username}</div>
-										<div class="text-xs text-zinc-500 font-bold">@{u.username}</div>
+										<div class="font-black truncate">{u.displayName ?? u.username}</div>
+										<div class="text-xs text-neutral-500 font-bold">@{u.username}</div>
 									</div>
 								</div>
 							</td>
-							<td class="px-4 py-3 text-xs font-bold text-zinc-500 tabular-nums hidden md:table-cell">{fmtDate(u.createdAt)}</td>
+							<td class="px-4 py-3 text-xs font-bold text-neutral-500 tabular-nums hidden md:table-cell">{fmtDate(u.createdAt)}</td>
 							<td class="px-4 py-3">
 								<Select
 									value={u.role}
@@ -123,7 +123,7 @@
 								/>
 							</td>
 							<td class="px-4 py-3">
-								<span class="text-xs font-bold px-1.5 py-0.5 {u.banned ? 'bg-accent text-white' : 'bg-zinc-950 text-white'}">
+								<span class="text-xs font-semibold px-1.5 py-0.5 {u.banned ? 'bg-accent text-white' : 'bg-black text-white'}">
 									{u.banned ? '已封禁' : '正常'}
 								</span>
 							</td>
@@ -131,7 +131,7 @@
 								<button
 									onclick={() => toggleBan(u)}
 									disabled={u.role === 'admin'}
-									class="inline-flex items-center gap-1 text-xs font-bold border border-zinc-200 px-2 py-1 hover:bg-zinc-950 hover:text-white transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed"
+									class="inline-flex items-center gap-1 text-xs font-bold border border-black px-2 py-1 hover:bg-black hover:text-white transition-colors duration-150 disabled:opacity-40 disabled:cursor-not-allowed"
 								>
 									{#if u.banned}
 										<RotateCcw size={12} class="shrink-0" aria-hidden="true" />

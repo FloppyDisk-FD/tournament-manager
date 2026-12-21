@@ -112,18 +112,18 @@
 		onclick={(e) => { if (e.target === e.currentTarget) onclose(); }}
 		onkeydown={(e) => { if (e.key === 'Escape') onclose(); }}
 	>
-		<div class="w-full max-w-[780px] rounded-2xl border border-zinc-200 bg-white shadow-2xl my-auto overflow-hidden">
+		<div class="w-full max-w-[780px] border border-black bg-white shadow-2xl my-auto overflow-hidden">
 			<!-- Modal Header -->
-			<div class="flex items-center justify-between px-5 py-4 bg-zinc-950 text-white">
+			<div class="flex items-center justify-between px-5 py-3.5 bg-neutral-50 border-b border-black">
 				<div class="flex items-center gap-2.5">
-					<span class="w-1.5 h-4 rounded-full bg-red-600 shrink-0" aria-hidden="true"></span>
-					<span class="font-semibold text-sm tracking-tight">分享与招募海报</span>
+					<span class="w-[3px] h-4 bg-accent shrink-0" aria-hidden="true"></span>
+					<span class="font-bold text-sm tracking-tight text-black">分享与招募海报</span>
 				</div>
 				<button
 					type="button"
 					onclick={onclose}
 					aria-label="关闭弹窗"
-					class="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors duration-150"
+					class="p-1 text-neutral-500 hover:text-black transition-colors duration-150"
 				>
 					<X size={18} aria-hidden="true" />
 				</button>

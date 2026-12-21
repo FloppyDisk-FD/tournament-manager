@@ -154,10 +154,9 @@
 	</p>
 
 	<!-- 搜索 + 筛选 -->
-	<div class="rounded-xl border border-zinc-200 bg-white p-4 md:p-5 mb-6 space-y-4 shadow-xs">
-		<div class="flex gap-2">
+	<div class="border border-black bg-white p-4 mb-6 space-y-3.5">
+		<div class="flex border border-neutral-300 bg-white focus-within:border-black transition-colors duration-150">
 			<div class="relative flex-1 min-w-0">
-				<Search size={15} class="absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-400 pointer-events-none" aria-hidden="true" />
 				<input
 					id="discover-q"
 					type="text"
@@ -167,68 +166,62 @@
 					onkeydown={(e: KeyboardEvent) => e.key === 'Enter' && applySearch()}
 					placeholder="搜索赛事名称、游戏或赛制..."
 					aria-label="搜索赛事名称或游戏"
-					class="w-full h-11 rounded-lg border border-zinc-300 bg-white font-sans pl-10 pr-10 text-sm text-zinc-950 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900 focus:ring-2 focus:ring-zinc-900/10 transition-all"
+					class="w-full h-10 bg-transparent font-sans px-3.5 pr-10 text-sm text-black placeholder:text-neutral-400 focus:outline-none"
 				/>
 				{#if qInput}
 					<button
 						type="button"
 						onclick={clearSearch}
 						aria-label="清空搜索词"
-						class="absolute right-2.5 top-1/2 -translate-y-1/2 w-7 h-7 rounded-md inline-flex items-center justify-center text-zinc-400 hover:text-zinc-900 hover:bg-zinc-100 transition-colors"
+						class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 inline-flex items-center justify-center text-neutral-400 hover:text-black transition-colors"
 					>
 						<X size={14} class="shrink-0" aria-hidden="true" />
 					</button>
 				{/if}
 			</div>
-			<button type="button" onclick={applySearch} class="rounded-lg bg-zinc-950 text-white px-5 h-11 text-sm font-semibold hover:bg-zinc-800 transition-colors inline-flex items-center gap-1.5 shrink-0 shadow-xs">
-				<Search size={14} class="shrink-0" aria-hidden="true" />
+			<button type="button" onclick={applySearch} class="bg-black text-white px-5 h-10 text-xs font-semibold tracking-wide border-l border-black hover:bg-accent hover:border-accent transition-colors inline-flex items-center gap-1.5 shrink-0">
+				<Search size={13} class="shrink-0" aria-hidden="true" />
 				搜索
 			</button>
 		</div>
-		<div class="flex flex-wrap gap-x-6 gap-y-3 items-center pt-1">
+		<div class="flex flex-wrap gap-x-6 gap-y-2.5 items-center pt-1 border-t border-neutral-200">
 			<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="按状态筛选">
-				<span class="text-xs font-medium text-zinc-400 mr-1">状态</span>
-				<div class="inline-flex bg-zinc-100 p-0.5 rounded-lg">
-					{#each STATUS_OPTIONS as o}
-						<button
-							type="button"
-							aria-pressed={searchStatus === o.value}
-							onclick={() => applyFilter('status', o.value)}
-							class="px-2.5 py-1 rounded-md text-xs font-medium transition-all whitespace-nowrap {searchStatus === o.value ? 'bg-white text-zinc-950 shadow-xs font-semibold' : 'text-zinc-600 hover:text-zinc-950'}"
-						>{o.label}</button>
-					{/each}
-				</div>
+				<span class="font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-400 mr-0.5">状态</span>
+				{#each STATUS_OPTIONS as o}
+					<button
+						type="button"
+						aria-pressed={searchStatus === o.value}
+						onclick={() => applyFilter('status', o.value)}
+						class="px-2.5 py-1 text-xs font-semibold border transition-colors whitespace-nowrap {searchStatus === o.value ? 'bg-black text-white border-black' : 'bg-white text-neutral-700 border-neutral-300 hover:border-black'}"
+					>{o.label}</button>
+				{/each}
 			</div>
 			<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="按赛制筛选">
-				<span class="text-xs font-medium text-zinc-400 mr-1">赛制</span>
-				<div class="inline-flex flex-wrap bg-zinc-100 p-0.5 rounded-lg">
-					{#each FORMAT_OPTIONS as o}
-						<button
-							type="button"
-							aria-pressed={searchFormat === o.value}
-							onclick={() => applyFilter('format', o.value)}
-							class="px-2.5 py-1 rounded-md text-xs font-medium transition-all whitespace-nowrap {searchFormat === o.value ? 'bg-white text-zinc-950 shadow-xs font-semibold' : 'text-zinc-600 hover:text-zinc-950'}"
-						>{o.label}</button>
-					{/each}
-				</div>
+				<span class="font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-400 mr-0.5">赛制</span>
+				{#each FORMAT_OPTIONS as o}
+					<button
+						type="button"
+						aria-pressed={searchFormat === o.value}
+						onclick={() => applyFilter('format', o.value)}
+						class="px-2.5 py-1 text-xs font-semibold border transition-colors whitespace-nowrap {searchFormat === o.value ? 'bg-black text-white border-black' : 'bg-white text-neutral-700 border-neutral-300 hover:border-black'}"
+					>{o.label}</button>
+				{/each}
 			</div>
 			<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="按费用筛选">
-				<span class="text-xs font-medium text-zinc-400 mr-1">费用</span>
-				<div class="inline-flex bg-zinc-100 p-0.5 rounded-lg">
-					{#each FEE_OPTIONS as o}
-						<button
-							type="button"
-							aria-pressed={searchFee === o.value}
-							onclick={() => applyFilter('fee', o.value)}
-							class="px-2.5 py-1 rounded-md text-xs font-medium transition-all whitespace-nowrap {searchFee === o.value ? 'bg-white text-zinc-950 shadow-xs font-semibold' : 'text-zinc-600 hover:text-zinc-950'}"
-						>{o.label}</button>
-					{/each}
-				</div>
+				<span class="font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-400 mr-0.5">费用</span>
+				{#each FEE_OPTIONS as o}
+					<button
+						type="button"
+						aria-pressed={searchFee === o.value}
+						onclick={() => applyFilter('fee', o.value)}
+						class="px-2.5 py-1 text-xs font-semibold border transition-colors whitespace-nowrap {searchFee === o.value ? 'bg-black text-white border-black' : 'bg-white text-neutral-700 border-neutral-300 hover:border-black'}"
+					>{o.label}</button>
+				{/each}
 			</div>
 			<div class="flex items-center gap-3 ml-auto">
-				<a href="/tournaments/archived" class="text-xs font-medium text-zinc-600 hover:text-zinc-950 transition-colors inline-flex items-center gap-1 whitespace-nowrap">已结束赛事 <ArrowRight size={11} class="shrink-0" aria-hidden="true" /></a>
+				<a href="/tournaments/archived" class="text-xs font-semibold text-black hover:text-accent transition-colors inline-flex items-center gap-1 whitespace-nowrap">已结束赛事 <ArrowRight size={11} class="shrink-0" aria-hidden="true" /></a>
 				{#if (searchQ || searchStatus || searchFormat || searchFee)}
-					<button type="button" onclick={clearFilters} class="text-xs font-semibold text-red-600 hover:text-red-700 transition-colors whitespace-nowrap">清除筛选</button>
+					<button type="button" onclick={clearFilters} class="text-xs font-semibold text-accent hover:text-black transition-colors whitespace-nowrap">清除筛选</button>
 				{/if}
 			</div>
 		</div>
@@ -248,14 +241,14 @@
 			description="换个关键词或清除筛选条件试试"
 		>
 			{#if searchQ || searchStatus || searchFormat || searchFee}
-				<button type="button" onclick={clearFilters} class="mt-4 inline-flex items-center gap-1.5 rounded-lg text-sm font-semibold bg-zinc-950 text-white px-4 py-2 hover:bg-zinc-800 transition-colors">
+				<button type="button" onclick={clearFilters} class="mt-4 inline-flex items-center gap-1.5 text-sm font-black border-2 border-black bg-black text-white px-4 py-2 hover:bg-accent hover:border-accent transition-colors duration-150">
 					<X size={14} class="shrink-0" aria-hidden="true" />
 					清除筛选
 				</button>
 			{/if}
 		</EmptyState>
 	{:else}
-		<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+		<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 			{#each paged as item (item.id)}
 				<TournamentCard tournament={item} variant="discover" />
 			{/each}
@@ -264,11 +257,11 @@
 		<!-- 分页 -->
 		{#if totalPages > 1}
 			<nav class="flex items-center justify-center gap-2 mt-8" aria-label="分页">
-				<button type="button" onclick={() => goPage(clampedPage - 1)} disabled={clampedPage <= 1} class="rounded-lg border border-zinc-200 px-3.5 py-2 text-sm font-medium bg-white text-zinc-700 hover:bg-zinc-50 shadow-xs disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1 transition-colors">
+				<button type="button" onclick={() => goPage(clampedPage - 1)} disabled={clampedPage <= 1} class="border border-black px-3 py-1.5 min-h-[44px] min-w-[44px] text-sm font-bold bg-white hover:bg-neutral-100 disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1">
 					<ChevronLeft size={14} class="shrink-0" aria-hidden="true" />上一页
 				</button>
-				<span class="text-sm font-medium text-zinc-500 tabular-nums px-3" aria-current="page">第 {clampedPage} / {totalPages} 页</span>
-				<button type="button" onclick={() => goPage(clampedPage + 1)} disabled={clampedPage >= totalPages} class="rounded-lg border border-zinc-200 px-3.5 py-2 text-sm font-medium bg-white text-zinc-700 hover:bg-zinc-50 shadow-xs disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1 transition-colors">
+				<span class="text-sm font-black tabular-nums px-2" aria-current="page">第 {clampedPage} / {totalPages} 页</span>
+				<button type="button" onclick={() => goPage(clampedPage + 1)} disabled={clampedPage >= totalPages} class="border border-black px-3 py-1.5 min-h-[44px] min-w-[44px] text-sm font-bold bg-white hover:bg-neutral-100 disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1">
 					下一页<ChevronRight size={14} class="shrink-0" aria-hidden="true" />
 				</button>
 			</nav>

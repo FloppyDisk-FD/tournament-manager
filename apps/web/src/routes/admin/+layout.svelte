@@ -60,103 +60,86 @@
 </script>
 
 {#snippet navContent(close: () => void)}
-	<nav class="flex-1 p-3 space-y-5" aria-label="管理后台导航">
+	<nav class="flex-1 p-3" aria-label="管理后台导航">
 		{#each navGroups as group}
-			<div>
-				<div class="px-3 pb-2">
-					<span class="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">{group.label}</span>
-				</div>
-				<div class="space-y-0.5">
-					{#each group.items as item}
-						{@const Icon = item.icon}
-						{@const active = isActive(item.href, item.exact)}
-						<a
-							href={item.href}
-							onclick={close}
-							data-sveltekit-preload-data="hover"
-							aria-current={active ? 'page' : undefined}
-							class="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium transition-colors duration-150 {active
-								? 'bg-zinc-950 text-white shadow-xs'
-								: 'text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950'}"
-						>
-							<Icon size={16} class="shrink-0 {active ? 'text-red-500' : 'text-zinc-400'}" aria-hidden="true" />
-							<span>{item.label}</span>
-						</a>
-					{/each}
-				</div>
+			<div class="px-3 pt-2 pb-2">
+				<span class="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-400">{group.label}</span>
+			</div>
+			<div class="space-y-0.5">
+				{#each group.items as item}
+					{@const Icon = item.icon}
+					{@const active = isActive(item.href, item.exact)}
+					<a
+						href={item.href}
+						onclick={close}
+						data-sveltekit-preload-data="hover"
+						aria-current={active ? 'page' : undefined}
+						class="flex items-center gap-2.5 px-3 py-2 text-sm font-medium border-l-2 transition-colors duration-150 {active
+							? 'bg-black text-white border-l-accent font-semibold'
+							: 'text-neutral-700 border-l-transparent hover:bg-neutral-100 hover:text-black'}"
+					>
+						<Icon size={15} class="shrink-0 {active ? 'text-white' : 'text-neutral-400'}" aria-hidden="true" />
+						<span>{item.label}</span>
+					</a>
+				{/each}
 			</div>
 		{/each}
 	</nav>
-	<div class="p-4 border-t border-zinc-200 bg-zinc-50/60">
-		<div class="text-[11px] font-medium text-zinc-400 mb-0.5">当前登录</div>
-		<div class="text-sm font-semibold text-zinc-900 truncate mb-2.5">{getUser()?.username ?? ''}</div>
+	<div class="p-4 border-t border-neutral-200 bg-neutral-50">
+		<div class="font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-400 mb-1">当前用户</div>
+		<div class="text-sm font-bold text-black truncate mb-2.5">{getUser()?.username ?? ''}</div>
 		<button
 			type="button"
 			onclick={logout}
-			class="inline-flex items-center gap-1.5 text-xs font-semibold text-red-600 hover:text-red-700 transition-colors"
+			class="inline-flex items-center gap-1.5 text-xs font-semibold text-accent hover:text-black transition-colors"
 		>
 			<LogOut size={13} aria-hidden="true" />
-			退出登录
+			退出登录 →
 		</button>
 	</div>
 {/snippet}
 
 <div class="min-h-screen flex flex-col md:flex-row">
-	<!-- 移动端顶栏 -->
-	<header class="md:hidden sticky top-16 z-40 bg-white/95 backdrop-blur-md border-b border-zinc-200 flex items-center justify-between px-4 h-13">
+	<header class="md:hidden sticky top-14 z-40 bg-white border-b border-black flex items-center justify-between px-4 h-12">
 		<div class="flex items-center gap-2.5 min-w-0">
-			<button
-				type="button"
-				onclick={() => (sidebarOpen = true)}
-				class="p-1.5 -ml-1.5 rounded-lg text-zinc-700 hover:bg-zinc-100 transition-colors"
-				aria-label="打开菜单"
-				aria-expanded={sidebarOpen}
-				aria-controls="admin-sidebar-mobile"
-			>
+			<button onclick={() => (sidebarOpen = true)} class="p-1.5 -ml-1.5 press" aria-label="打开菜单" aria-expanded={sidebarOpen} aria-controls="admin-sidebar-mobile">
 				<Menu size={20} aria-hidden="true" />
 			</button>
-			<h2 class="font-bold text-sm tracking-tight text-zinc-950 truncate">管理后台</h2>
+			<h2 class="font-bold text-sm tracking-tight text-black truncate">管理后台</h2>
 		</div>
-		<span class="rounded-full bg-zinc-100 text-zinc-600 px-2.5 py-0.5 text-[10px] font-semibold">Admin</span>
+		<span class="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500">Admin</span>
 	</header>
 
-	<!-- 移动端遮罩 -->
 	{#if sidebarOpen}
-		<div
-			class="fixed inset-0 z-40 bg-black/40 backdrop-blur-xs md:hidden"
-			onclick={() => (sidebarOpen = false)}
-			aria-hidden="true"
-		></div>
+		<div class="fixed inset-0 z-40 bg-black/40 md:hidden" onclick={() => (sidebarOpen = false)} aria-hidden="true"></div>
 	{/if}
 
-	<!-- 移动端抽屉 -->
 	<aside
 		id="admin-sidebar-mobile"
-		class="md:hidden fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-zinc-200 shadow-2xl flex flex-col transition-transform duration-200 ease-out {sidebarOpen ? 'translate-x-0' : '-translate-x-full'}"
+		class="md:hidden fixed inset-y-0 left-0 z-50 w-64 bg-white border-r border-black flex flex-col transition-transform duration-200 ease-out {sidebarOpen ? 'translate-x-0' : '-translate-x-full'}"
 		aria-label="管理后台导航（移动端）"
 	>
-		<div class="p-4 border-b border-zinc-200 flex items-center justify-between">
+		<div class="p-4 border-b border-black flex items-center justify-between">
 			<div>
-				<h2 class="font-bold text-base tracking-tight text-zinc-950">管理后台</h2>
-				<p class="text-[11px] text-zinc-400 font-medium mt-0.5">Admin Console</p>
+				<h2 class="font-black text-base tracking-tight text-black">管理后台</h2>
+				<p class="font-mono text-[10px] text-neutral-400 uppercase tracking-[0.14em] mt-0.5">Admin Console</p>
 			</div>
-			<button type="button" onclick={() => (sidebarOpen = false)} class="p-2 rounded-lg text-zinc-500 hover:bg-zinc-100" aria-label="关闭菜单">
+			<button onclick={() => (sidebarOpen = false)} class="p-2 press" aria-label="关闭菜单">
 				<X size={18} aria-hidden="true" />
 			</button>
 		</div>
 		{@render navContent(() => (sidebarOpen = false))}
 	</aside>
 
-	<!-- 桌面端侧边栏 -->
-	<aside class="hidden md:flex w-60 border-r border-zinc-200 bg-white flex-col shrink-0">
-		<div class="px-5 py-4 border-b border-zinc-200">
-			<h2 class="font-bold text-base tracking-tight text-zinc-950">管理后台</h2>
-			<p class="text-[11px] text-zinc-400 font-medium mt-0.5">Admin Console</p>
+	<aside class="hidden md:flex w-56 border-r border-neutral-300 bg-white flex-col shrink-0">
+		<div class="p-4 border-b border-black">
+			<h2 class="font-black text-base tracking-tight text-black">管理后台</h2>
+			<p class="font-mono text-[10px] text-neutral-400 uppercase tracking-[0.14em] mt-0.5">Admin Console</p>
 		</div>
 		{@render navContent(() => {})}
 	</aside>
 
-	<div class="flex-1 p-4 md:p-8 overflow-auto">
+	<div class="flex-1 p-4 md:p-6 overflow-auto">
 		{@render children()}
 	</div>
 </div>

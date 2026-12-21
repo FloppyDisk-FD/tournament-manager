@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { api } from '$lib/api/client';
 	import { success, error } from '$lib/stores/toast.svelte';
-	import { Check } from 'lucide-svelte';
 
 	interface Props {
 		tournamentId: string;
@@ -49,24 +48,20 @@
 	{#each teams as t (teamIdOf(t))}
 		{@const checked = isChecked(t)}
 		{@const busy = checking === teamIdOf(t)}
-		<div class="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3 flex-wrap shadow-xs">
+		<div class="flex items-center justify-between gap-3 border border-neutral-300 bg-white px-3.5 py-2.5 flex-wrap">
 			<div class="flex items-center gap-2.5 min-w-0">
 				<span class="shrink-0 text-lg leading-none" aria-hidden="true">{logoEmojiOf(t)}</span>
-				<span class="text-sm font-semibold text-zinc-900 truncate">{t.name}</span>
+				<span class="text-sm font-semibold text-black truncate">{t.name}</span>
 				{#if checked}
-					<span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20 px-2 py-0.5 text-[11px] font-semibold shrink-0">
-						<Check size={11} strokeWidth={2.5} aria-hidden="true" />
-						已签到
-					</span>
+					<span class="font-mono text-[10px] font-semibold uppercase tracking-wider bg-neutral-100 text-neutral-700 border border-neutral-300 px-1.5 py-0.5 shrink-0">已签到</span>
 				{/if}
 			</div>
 			<button
-				type="button"
 				onclick={() => doCheckin(t)}
 				disabled={checked || busy}
-				class="rounded-lg font-semibold px-3.5 py-1.5 text-xs transition-colors disabled:opacity-60 {checked
-					? 'bg-emerald-50 text-emerald-700 border border-emerald-200 cursor-default'
-					: 'bg-zinc-950 text-white hover:bg-zinc-800'}"
+				class="font-semibold border px-3 py-1.5 text-xs transition-colors disabled:opacity-50 {checked
+					? 'bg-neutral-50 text-neutral-500 border-neutral-300'
+					: 'bg-black text-white border-black hover:bg-accent hover:border-accent'}"
 			>
 				{busy ? '处理中...' : checked ? '已签到' : '我队签到'}
 			</button>

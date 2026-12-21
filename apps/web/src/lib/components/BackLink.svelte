@@ -12,7 +12,7 @@
 
 	const cls = $derived(
 		cn(
-			'inline-flex items-center gap-1.5 text-sm font-medium text-zinc-600 hover:text-zinc-950 transition-colors duration-150',
+			'inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.06em] text-neutral-600 hover:text-black transition-colors duration-150',
 			klass,
 		)
 	);

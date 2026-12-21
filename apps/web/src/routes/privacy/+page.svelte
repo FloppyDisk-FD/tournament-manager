@@ -22,22 +22,22 @@
 	</div>
 
 	<!-- 标题栏 -->
-	<div class="relative overflow-hidden bg-zinc-950 text-white px-4 py-5 mb-8">
+	<div class="relative overflow-hidden bg-black text-white px-4 py-5 mb-8">
 		<div class="relative z-10">
 			<div class="flex items-center gap-2 mb-1">
 				<span class="inline-block w-1 h-1 bg-accent" aria-hidden="true"></span>
-				<span class="text-xs font-bold uppercase tracking-widest text-white/60">Privacy</span>
+				<span class="text-xs font-semibold uppercase tracking-widest text-white/60">Privacy</span>
 			</div>
-			<h1 class="font-bold text-2xl md:text-3xl tracking-tight">隐私政策</h1>
+			<h1 class="font-black text-2xl md:text-3xl tracking-tight">隐私政策</h1>
 			<p class="text-sm text-white/70 mt-1">最后更新：{new Date().toLocaleDateString('zh-CN')}</p>
 		</div>
 	</div>
 
-	<div class="rounded-xl shadow-xs border border-zinc-200 bg-white divide-y divide-zinc-200">
+	<div class="border border-black bg-white divide-y divide-neutral-200">
 		{#each sections as item}
 			<section class="px-4 md:px-6 py-4">
-				<h2 class="font-bold text-base tracking-tight text-zinc-950 mb-2">{item.title}</h2>
-				<p class="text-sm text-zinc-600 leading-relaxed">{item.body}</p>
+				<h2 class="font-black text-base tracking-tight text-black mb-2">{item.title}</h2>
+				<p class="text-sm text-neutral-600 leading-relaxed">{item.body}</p>
 			</section>
 		{/each}
 	</div>

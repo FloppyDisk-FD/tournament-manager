@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Eye, EyeOff, Check, Trophy } from 'lucide-svelte';
+	import { Eye, EyeOff, Check } from 'lucide-svelte';
 	import { getAuthToken, getNeonAuth, resetAuthTokenCache } from '$lib/neon-auth';
 	import { page } from '$app/state';
 	import Button from '$lib/components/Button.svelte';
@@ -248,34 +248,31 @@
 	<title>登录 / 注册 — Tournix</title>
 </svelte:head>
 
-<div class="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-12 md:px-8">
+<div class="min-h-[calc(100vh-3.5rem)] flex items-center justify-center px-4 py-12 md:px-8">
 	<div class="w-full max-w-md">
-		<div class="rounded-2xl border border-zinc-200 bg-white shadow-xl p-7 md:p-8">
-			<div class="flex items-center gap-2.5 mb-6">
-				<span class="w-9 h-9 rounded-xl bg-red-600 flex items-center justify-center shadow-sm shrink-0">
-					<Trophy size={18} strokeWidth={2.25} class="text-white" aria-hidden="true" />
+		<div class="bg-white border-t-4 border-t-black border-x border-b border-neutral-300 p-7 md:p-8 shadow-sm">
+			<div class="flex items-center gap-2 mb-3">
+				<span class="inline-block w-1.5 h-1.5 bg-accent shrink-0" aria-hidden="true"></span>
+				<span class="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-neutral-500">
+					{isForgot ? 'Reset // Tournix' : isRegister ? 'Register // Tournix' : 'Access // Tournix'}
 				</span>
-				<div>
-					<div class="font-bold text-base text-zinc-950 leading-none">Tournix</div>
-					<div class="text-[11px] text-zinc-400 mt-0.5">电竞赛事管理平台</div>
-				</div>
 			</div>
 
-			<h1 class="font-bold text-2xl tracking-tight text-zinc-950 mb-1">
+			<h1 class="font-black text-2xl md:text-3xl tracking-[-0.03em] text-black mb-1">
 				{isForgot ? '重置密码' : isRegister ? '创建账号' : '欢迎回来'}
 			</h1>
-			<p class="text-sm text-zinc-500 mb-6">
-				{isForgot ? '通过注册邮箱验证码重置登录密码' : '登录以管理战队、报名参赛或创建赛事'}
+			<p class="text-sm text-neutral-500 mb-6">
+				{isForgot ? '通过注册邮箱验证码重置登录密码' : isRegister ? '选择身份并创建你的 Tournix 账号' : '登录以管理战队、报名参赛或创建赛事'}
 			</p>
 
 			{#if !isForgot}
-				<div class="grid grid-cols-2 rounded-lg bg-zinc-100 p-1 mb-5" role="tablist" aria-label="登录或注册">
+				<div class="grid grid-cols-2 border border-black mb-5" role="tablist" aria-label="登录或注册">
 					<button
 						type="button"
 						role="tab"
 						aria-selected={!isRegister}
 						onclick={() => setMode(false)}
-						class="py-2 rounded-md text-sm font-semibold transition-all duration-150 {!isRegister ? 'bg-white text-zinc-950 shadow-xs' : 'text-zinc-500 hover:text-zinc-900'}"
+						class="py-2 text-xs font-semibold tracking-wide transition-colors duration-150 {!isRegister ? 'bg-black text-white' : 'bg-white text-neutral-600 hover:text-black hover:bg-neutral-50'}"
 					>
 						登录
 					</button>
@@ -284,7 +281,7 @@
 						role="tab"
 						aria-selected={isRegister}
 						onclick={() => setMode(true)}
-						class="py-2 rounded-md text-sm font-semibold transition-all duration-150 {isRegister ? 'bg-white text-zinc-950 shadow-xs' : 'text-zinc-500 hover:text-zinc-900'}"
+						class="py-2 text-xs font-semibold tracking-wide border-l border-black transition-colors duration-150 {isRegister ? 'bg-black text-white' : 'bg-white text-neutral-600 hover:text-black hover:bg-neutral-50'}"
 					>
 						注册
 					</button>
@@ -292,13 +289,13 @@
 			{/if}
 
 			{#if error}
-				<div role="alert" aria-live="assertive" class="rounded-lg border border-red-200 bg-red-50 text-red-700 text-sm px-3.5 py-2.5 mb-4 font-medium">{error}</div>
+				<div role="alert" aria-live="assertive" class="border border-accent bg-accent/10 text-accent text-sm p-3 mb-4 font-bold">{error}</div>
 			{/if}
 			{#if resetMessage}
-				<div role="status" aria-live="polite" class="rounded-lg border border-zinc-200 bg-zinc-50 text-zinc-800 text-sm px-3.5 py-2.5 mb-4 font-medium">{resetMessage}</div>
+				<div role="status" aria-live="polite" class="border border-black bg-neutral-100 text-black text-sm p-3 mb-4 font-bold">{resetMessage}</div>
 			{/if}
 			{#if registered}
-				<div role="status" aria-live="polite" class="rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 text-sm px-3.5 py-2.5 mb-4 font-medium">注册成功，正在进入平台…</div>
+				<div role="status" aria-live="polite" class="border border-black bg-black text-white text-sm p-3 mb-4 font-bold">注册成功，正在登录…</div>
 			{/if}
 
 			{#if isForgot}
@@ -383,12 +380,12 @@
 						<div class="space-y-2">
 							{#each roleOptions as opt}
 								<label
-									class="flex items-start gap-3 rounded-xl border px-3.5 py-2.5 cursor-pointer transition-all duration-150 {regRole === opt.value ? 'border-zinc-900 bg-zinc-50 ring-1 ring-zinc-900' : 'border-zinc-200 bg-white hover:border-zinc-300'}"
+									class="flex items-start gap-3 border border-l-[3px] px-3.5 py-2.5 cursor-pointer transition-colors duration-150 {regRole === opt.value ? 'border-black border-l-accent bg-neutral-50' : 'border-neutral-300 border-l-transparent bg-white hover:border-neutral-500'}"
 								>
-									<input type="radio" name="role" value={opt.value} bind:group={regRole} class="mt-0.5 accent-zinc-950" />
+									<input type="radio" name="role" value={opt.value} bind:group={regRole} class="mt-0.5 accent-black" />
 									<div class="min-w-0">
-										<div class="text-sm font-semibold text-zinc-950 leading-snug">{opt.label}</div>
-										<div class="text-xs text-zinc-500 leading-snug mt-0.5">{opt.desc}</div>
+										<div class="text-sm font-bold text-black leading-snug">{opt.label}</div>
+										<div class="text-xs text-neutral-500 leading-snug mt-0.5">{opt.desc}</div>
 									</div>
 								</label>
 							{/each}
@@ -449,13 +446,13 @@
 				</Button>
 			</form>
 
-			<div class="mt-6 pt-4 border-t border-zinc-200 text-center text-sm">
+			<div class="mt-6 pt-4 border-t border-black/20 text-center text-sm">
 				{#if isRegister}
-					<span class="text-zinc-500">已有账号？</span>
-					<button type="button" onclick={toggleMode} class="font-semibold text-zinc-950 hover:text-red-600 transition-colors">去登录 →</button>
+					<span class="text-neutral-600">已有账号？</span>
+					<button type="button" onclick={toggleMode} class="font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150">去登录 →</button>
 				{:else}
-					<span class="text-zinc-500">没有账号？</span>
-					<button type="button" onclick={toggleMode} class="font-semibold text-zinc-950 hover:text-red-600 transition-colors">去注册 →</button>
+					<span class="text-neutral-600">没有账号？</span>
+					<button type="button" onclick={toggleMode} class="font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150">去注册 →</button>
 				{/if}
 			</div>
 			{/if}
