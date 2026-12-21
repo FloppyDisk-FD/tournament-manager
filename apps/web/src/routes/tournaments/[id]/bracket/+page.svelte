@@ -200,7 +200,7 @@
 					{data.tournament.name} — 赛程图
 				</h1>
 				{#if lastUpdated && viewMode === 'tree'}
-					<div class="text-[10px] font-bold text-neutral-400 tabular-nums hidden sm:block">
+					<div class="text-[11px] font-bold text-neutral-400 tabular-nums hidden sm:block">
 						更新于 {lastUpdated}{autoRefresh ? ' · 自动刷新中 (15s)' : ''}
 					</div>
 				{/if}
@@ -294,7 +294,7 @@
 								(m.bracket_pos ?? m.bracketPos) == null}
 							<div class="border-2 {ongoing ? 'border-accent' : 'border-black'} bg-white">
 								<div class="flex items-center justify-between px-3 py-1.5 border-b border-neutral-200 bg-neutral-50">
-									<span class="text-[10px] font-black uppercase tracking-widest {ongoing ? 'text-accent' : isForfeit ? 'text-amber-700' : 'text-neutral-500'} inline-flex items-center gap-1.5">
+									<span class="text-[11px] font-black uppercase tracking-widest {ongoing ? 'text-accent' : isForfeit ? 'text-amber-700' : 'text-neutral-500'} inline-flex items-center gap-1.5">
 										{#if isThird}
 											<span class="px-1 py-0.5 bg-neutral-200 text-black text-[9px]">季军赛</span>
 										{/if}
@@ -312,13 +312,13 @@
 										{/if}
 									</span>
 									{#if gamesSummary(m)}
-										<span class="text-[10px] font-bold text-neutral-500 tabular-nums">{gamesSummary(m)}</span>
+										<span class="text-[11px] font-bold text-neutral-500 tabular-nums">{gamesSummary(m)}</span>
 									{/if}
 								</div>
 								<div class="divide-y divide-neutral-200">
 									<div class="flex items-center gap-2.5 pl-0 pr-3 h-12 {t1Win ? 'font-black bg-neutral-50' : t2Win ? 'text-neutral-400' : 'font-bold'}">
 										<span class="w-1 h-full shrink-0 {t1Win ? 'bg-black' : ''}" aria-hidden="true"></span>
-										<span class="w-6 text-[10px] font-bold text-neutral-400 tabular-nums shrink-0">{m.team1?.seed != null ? `#${m.team1.seed}` : ''}</span>
+										<span class="w-6 text-[11px] font-bold text-neutral-400 tabular-nums shrink-0">{m.team1?.seed != null ? `#${m.team1.seed}` : ''}</span>
 										{#if logoUrlOf(m.team1)}
 											<img src={logoUrlOf(m.team1)} alt="" class="w-5 h-5 object-contain shrink-0" loading="lazy" />
 										{:else if logoEmojiOf(m.team1)}
@@ -331,7 +331,7 @@
 									</div>
 									<div class="flex items-center gap-2.5 pl-0 pr-3 h-12 {t2Win ? 'font-black bg-neutral-50' : t1Win ? 'text-neutral-400' : 'font-bold'}">
 										<span class="w-1 h-full shrink-0 {t2Win ? 'bg-black' : ''}" aria-hidden="true"></span>
-										<span class="w-6 text-[10px] font-bold text-neutral-400 tabular-nums shrink-0">{m.team2?.seed != null ? `#${m.team2.seed}` : ''}</span>
+										<span class="w-6 text-[11px] font-bold text-neutral-400 tabular-nums shrink-0">{m.team2?.seed != null ? `#${m.team2.seed}` : ''}</span>
 										{#if logoUrlOf(m.team2)}
 											<img src={logoUrlOf(m.team2)} alt="" class="w-5 h-5 object-contain shrink-0" loading="lazy" />
 										{:else if logoEmojiOf(m.team2)}

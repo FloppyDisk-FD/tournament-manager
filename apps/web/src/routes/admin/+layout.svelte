@@ -63,7 +63,7 @@
 	<nav class="flex-1 p-3" aria-label="管理后台导航">
 		{#each navGroups as group}
 			<div class="px-3 pt-2 pb-2">
-				<span class="font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-neutral-400">{group.label}</span>
+				<span class="font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-neutral-400">{group.label}</span>
 			</div>
 			<div class="space-y-0.5">
 				{#each group.items as item}
@@ -86,7 +86,7 @@
 		{/each}
 	</nav>
 	<div class="p-4 border-t border-neutral-200 bg-neutral-50">
-		<div class="font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-400 mb-1">当前用户</div>
+		<div class="font-mono text-[11px] uppercase tracking-[0.12em] text-neutral-400 mb-1">当前用户</div>
 		<div class="text-sm font-bold text-black truncate mb-2.5">{getUser()?.username ?? ''}</div>
 		<button
 			type="button"
@@ -107,7 +107,7 @@
 			</button>
 			<h2 class="font-bold text-sm tracking-tight text-black truncate">管理后台</h2>
 		</div>
-		<span class="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500">Admin</span>
+		<span class="font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500">Admin</span>
 	</header>
 
 	{#if sidebarOpen}
@@ -122,7 +122,7 @@
 		<div class="p-4 border-b border-black flex items-center justify-between">
 			<div>
 				<h2 class="font-black text-base tracking-tight text-black">管理后台</h2>
-				<p class="font-mono text-[10px] text-neutral-400 uppercase tracking-[0.14em] mt-0.5">Admin Console</p>
+				<p class="font-mono text-[11px] text-neutral-400 uppercase tracking-[0.14em] mt-0.5">Admin Console</p>
 			</div>
 			<button onclick={() => (sidebarOpen = false)} class="p-2 press" aria-label="关闭菜单">
 				<X size={18} aria-hidden="true" />
@@ -134,7 +134,7 @@
 	<aside class="hidden md:flex w-56 border-r border-neutral-300 bg-white flex-col shrink-0">
 		<div class="p-4 border-b border-black">
 			<h2 class="font-black text-base tracking-tight text-black">管理后台</h2>
-			<p class="font-mono text-[10px] text-neutral-400 uppercase tracking-[0.14em] mt-0.5">Admin Console</p>
+			<p class="font-mono text-[11px] text-neutral-400 uppercase tracking-[0.14em] mt-0.5">Admin Console</p>
 		</div>
 		{@render navContent(() => {})}
 	</aside>

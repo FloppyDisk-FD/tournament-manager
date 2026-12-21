@@ -1,8 +1,16 @@
-@import '@fontsource-variable/inter';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/ibm-plex-sans/700.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource/ibm-plex-mono/600.css';
+@import '@fontsource-variable/noto-sans-sc';
 @import 'tailwindcss';
 
 @theme {
-	--font-sans: 'Inter Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+	--font-sans: 'IBM Plex Sans', 'Noto Sans SC Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', sans-serif;
+	--font-mono: 'IBM Plex Mono', 'Noto Sans SC Variable', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', ui-monospace, monospace;
 	--color-background: #f7f7f5;
 	--color-foreground: #0a0a0a;
 	--color-card: #ffffff;
@@ -53,7 +61,8 @@
 		@apply bg-background text-foreground;
 		font-family: var(--font-sans);
 		-webkit-font-smoothing: antialiased;
-		text-rendering: optimizeLegibility;
+		-moz-osx-font-smoothing: grayscale;
+		text-rendering: auto;
 	}
 	/* 交互控件鼠标手型（禁用态排除） */
 	button:not(:disabled),

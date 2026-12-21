@@ -53,7 +53,7 @@
 				<span class="shrink-0 text-lg leading-none" aria-hidden="true">{logoEmojiOf(t)}</span>
 				<span class="text-sm font-semibold text-black truncate">{t.name}</span>
 				{#if checked}
-					<span class="font-mono text-[10px] font-semibold uppercase tracking-wider bg-neutral-100 text-neutral-700 border border-neutral-300 px-1.5 py-0.5 shrink-0">已签到</span>
+					<span class="font-mono text-[11px] font-semibold uppercase tracking-wider bg-neutral-100 text-neutral-700 border border-neutral-300 px-1.5 py-0.5 shrink-0">已签到</span>
 				{/if}
 			</div>
 			<button

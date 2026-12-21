@@ -186,7 +186,7 @@
 		</div>
 		<div class="flex flex-wrap gap-x-6 gap-y-2.5 items-center pt-1 border-t border-neutral-200">
 			<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="按状态筛选">
-				<span class="font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-400 mr-0.5">状态</span>
+				<span class="font-mono text-[11px] uppercase tracking-[0.12em] text-neutral-400 mr-0.5">状态</span>
 				{#each STATUS_OPTIONS as o}
 					<button
 						type="button"
@@ -197,7 +197,7 @@
 				{/each}
 			</div>
 			<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="按赛制筛选">
-				<span class="font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-400 mr-0.5">赛制</span>
+				<span class="font-mono text-[11px] uppercase tracking-[0.12em] text-neutral-400 mr-0.5">赛制</span>
 				{#each FORMAT_OPTIONS as o}
 					<button
 						type="button"
@@ -208,7 +208,7 @@
 				{/each}
 			</div>
 			<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="按费用筛选">
-				<span class="font-mono text-[10px] uppercase tracking-[0.12em] text-neutral-400 mr-0.5">费用</span>
+				<span class="font-mono text-[11px] uppercase tracking-[0.12em] text-neutral-400 mr-0.5">费用</span>
 				{#each FEE_OPTIONS as o}
 					<button
 						type="button"

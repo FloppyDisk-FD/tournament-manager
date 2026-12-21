@@ -66,7 +66,7 @@
 		<div class="grid grid-cols-2 md:grid-cols-4 border-l border-t border-black mb-6">
 			{#each statItems as item}
 				<div class="border-r border-b border-black bg-white px-4 py-3">
-					<div class="flex items-center gap-1.5 text-[10px] font-black uppercase tracking-widest text-neutral-400 mb-1">
+					<div class="flex items-center gap-1.5 text-[11px] font-black uppercase tracking-widest text-neutral-400 mb-1">
 						<item.icon size={11} class="shrink-0" aria-hidden="true" />
 						{item.label}
 					</div>
@@ -80,7 +80,7 @@
 			<div class="relative overflow-hidden flex items-center gap-2 px-4 py-3 bg-black text-white">
 				<span class="inline-block w-1 h-1 bg-accent shrink-0" aria-hidden="true"></span>
 				<span class="font-semibold text-sm tracking-tight relative z-10">赛事规则</span>
-				<span class="text-[10px] font-bold text-white/50 ml-auto">官方发布</span>
+				<span class="text-[11px] font-bold text-white/50 ml-auto">官方发布</span>
 			</div>
 			{#if rulesHtml}
 				<div class="p-4 md:p-6 rules-markdown">{@html rulesHtml}</div>

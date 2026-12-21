@@ -213,9 +213,9 @@
 					<div class="absolute bottom-0 left-0 right-0 p-4 md:p-5">
 						<div class="flex items-center gap-2 mb-1.5">
 							<StatusBadge status={carouselItem.status} class="bg-black text-white" />
-							<span class="text-[10px] font-bold text-white/80 uppercase tracking-widest">{FORMAT_MAP[carouselItem.format] ?? carouselItem.format}</span>
+							<span class="text-[11px] font-bold text-white/80 uppercase tracking-widest">{FORMAT_MAP[carouselItem.format] ?? carouselItem.format}</span>
 							{#if (carouselItem.entryFee ?? 0) > 0}
-								<span class="text-[10px] font-black bg-accent text-white px-1.5 py-0.5 shrink-0">报名费 ¥{carouselItem.entryFee}</span>
+								<span class="text-[11px] font-black bg-accent text-white px-1.5 py-0.5 shrink-0">报名费 ¥{carouselItem.entryFee}</span>
 							{/if}
 						</div>
 						<h3 class="font-black text-xl md:text-2xl tracking-tight text-white truncate">{carouselItem.name}</h3>
@@ -282,7 +282,7 @@
 							<span class="inline-block w-2 h-2 bg-accent status-dot" aria-hidden="true"></span>
 							Live Snapshot
 						</span>
-						<span class="text-[10px] font-bold uppercase tracking-widest text-white/50">Tournix</span>
+						<span class="text-[11px] font-bold uppercase tracking-widest text-white/50">Tournix</span>
 					</div>
 					<div class="grid grid-cols-3 border-b-2 border-black divide-x divide-black">
 						<div class="px-4 py-4">
@@ -343,7 +343,7 @@
 			<div>
 				<div class="flex items-center gap-2 mb-1">
 					<span class="w-1.5 h-1.5 bg-accent shrink-0" aria-hidden="true"></span>
-					<span class="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-500">Index</span>
+					<span class="font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500">Index</span>
 				</div>
 				<h2 class="font-black text-2xl tracking-[-0.03em] text-black">全部赛事</h2>
 			</div>

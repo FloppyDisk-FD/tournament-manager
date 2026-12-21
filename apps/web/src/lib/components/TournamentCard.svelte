@@ -54,14 +54,14 @@
 				class="relative w-full h-full flex flex-col items-center justify-center bg-neutral-950 text-white px-4"
 				style="background-image: linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px); background-size: 24px 24px;"
 			>
-				<span class="font-mono text-[10px] uppercase tracking-[0.2em] text-white/40 mb-1.5">
+				<span class="font-mono text-[11px] uppercase tracking-[0.2em] text-white/40 mb-1.5">
 					{t.game || 'TOURNIX'}
 				</span>
 				<span class="font-bold text-sm tracking-[0.14em] uppercase text-white/85">
 					{formatLabel || 'TOURNAMENT'}
 				</span>
 				{#if t.maxTeams}
-					<span class="font-mono text-[10px] text-white/40 mt-2 tabular-nums">
+					<span class="font-mono text-[11px] text-white/40 mt-2 tabular-nums">
 						{t.maxTeams} TEAMS · BO{t.boCount ?? 3}
 					</span>
 				{/if}

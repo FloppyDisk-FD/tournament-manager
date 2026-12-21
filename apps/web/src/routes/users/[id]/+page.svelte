@@ -42,7 +42,7 @@
 				{/if}
 				<div>
 					<h1 class="font-black text-lg tracking-tight">{profile.displayName ?? profile.username}</h1>
-					<div class="text-[10px] font-bold text-white/50 uppercase tracking-widest">@{profile.username}{joinedAt ? ` · ${joinedAt} 加入` : ''}</div>
+					<div class="text-[11px] font-bold text-white/50 uppercase tracking-widest">@{profile.username}{joinedAt ? ` · ${joinedAt} 加入` : ''}</div>
 				</div>
 			</div>
 		</div>
@@ -65,7 +65,7 @@
 							<li class="px-4 py-2.5">
 								<div class="flex items-center justify-between gap-3">
 									<a href="/tournaments/{r.tournamentId}" class="text-sm font-bold hover:text-accent transition-colors duration-150 truncate">{r.tournamentName}</a>
-									<span class="text-[10px] font-black px-1.5 py-0.5 shrink-0 {r.status === 'approved' ? 'bg-black text-white' : r.status === 'rejected' ? 'bg-accent text-white' : 'bg-neutral-100 text-black border border-black'}">{r.status === 'approved' ? '已通过' : r.status === 'rejected' ? '已拒绝' : '待审核'}</span>
+									<span class="text-[11px] font-black px-1.5 py-0.5 shrink-0 {r.status === 'approved' ? 'bg-black text-white' : r.status === 'rejected' ? 'bg-accent text-white' : 'bg-neutral-100 text-black border border-black'}">{r.status === 'approved' ? '已通过' : r.status === 'rejected' ? '已拒绝' : '待审核'}</span>
 								</div>
 								<div class="flex items-center gap-2 mt-1 text-xs text-neutral-500 font-bold">
 									{#if r.teamId}
@@ -92,7 +92,7 @@
 						{#each profile.hosted as t}
 							<li class="flex items-center justify-between gap-3 px-4 py-2.5">
 								<a href="/tournaments/{t.id}" class="text-sm font-bold hover:text-accent transition-colors duration-150 truncate">{t.name}</a>
-								<span class="text-[10px] font-bold text-neutral-500 shrink-0">{t.status}</span>
+								<span class="text-[11px] font-bold text-neutral-500 shrink-0">{t.status}</span>
 							</li>
 						{/each}
 					</ul>

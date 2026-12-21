@@ -118,7 +118,7 @@
                         </div>
                         <span class="font-bold">{p.player_name}</span>
                         {#if p.is_captain}
-                          <span class="inline-flex items-center gap-1 text-[10px] font-black bg-black text-white px-1.5 py-0.5">
+                          <span class="inline-flex items-center gap-1 text-[11px] font-black bg-black text-white px-1.5 py-0.5">
                             <Star size={10} class="text-accent" aria-hidden="true" />
                             队长
                           </span>

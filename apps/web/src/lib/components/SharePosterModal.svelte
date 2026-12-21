@@ -147,7 +147,7 @@
 									<Trophy size={13} class="text-accent shrink-0" aria-hidden="true" />
 									TOURNIX
 								</span>
-								<span class="text-[10px] font-black px-2 py-0.5 border {posterTheme === 'dark' ? 'border-white/40 bg-accent text-white' : 'border-black bg-black text-white'}">
+								<span class="text-[11px] font-black px-2 py-0.5 border {posterTheme === 'dark' ? 'border-white/40 bg-accent text-white' : 'border-black bg-black text-white'}">
 									{statusInfo.label}
 								</span>
 							</div>
@@ -165,19 +165,19 @@
 							<!-- 2x2 Info Grid -->
 							<div class="grid grid-cols-2 border {posterTheme === 'dark' ? 'border-white/25 bg-black/50' : 'border-black bg-white/90'}">
 								<div class="p-3 border-r border-b {posterTheme === 'dark' ? 'border-white/25' : 'border-black'}">
-									<div class="text-[10px] font-bold uppercase tracking-widest {posterTheme === 'dark' ? 'text-white/50' : 'text-neutral-500'}">赛制</div>
+									<div class="text-[11px] font-bold uppercase tracking-widest {posterTheme === 'dark' ? 'text-white/50' : 'text-neutral-500'}">赛制</div>
 									<div class="font-black text-sm mt-0.5">{formatLabel}</div>
 								</div>
 								<div class="p-3 border-b {posterTheme === 'dark' ? 'border-white/25' : 'border-black'}">
-									<div class="text-[10px] font-bold uppercase tracking-widest {posterTheme === 'dark' ? 'text-white/50' : 'text-neutral-500'}">规模</div>
+									<div class="text-[11px] font-bold uppercase tracking-widest {posterTheme === 'dark' ? 'text-white/50' : 'text-neutral-500'}">规模</div>
 									<div class="font-black text-sm mt-0.5 tabular-nums">{teamScaleText}</div>
 								</div>
 								<div class="p-3 border-r {posterTheme === 'dark' ? 'border-white/25' : 'border-black'}">
-									<div class="text-[10px] font-bold uppercase tracking-widest {posterTheme === 'dark' ? 'text-white/50' : 'text-neutral-500'}">局数</div>
+									<div class="text-[11px] font-bold uppercase tracking-widest {posterTheme === 'dark' ? 'text-white/50' : 'text-neutral-500'}">局数</div>
 									<div class="font-black text-sm mt-0.5 tabular-nums">BO{boCount}</div>
 								</div>
 								<div class="p-3">
-									<div class="text-[10px] font-bold uppercase tracking-widest {posterTheme === 'dark' ? 'text-white/50' : 'text-neutral-500'}">报名费</div>
+									<div class="text-[11px] font-bold uppercase tracking-widest {posterTheme === 'dark' ? 'text-white/50' : 'text-neutral-500'}">报名费</div>
 									<div class="font-black text-sm mt-0.5 tabular-nums {entryFee > 0 ? 'text-accent' : ''}">{entryFee > 0 ? `¥${entryFee}` : '免费'}</div>
 								</div>
 							</div>
@@ -188,14 +188,14 @@
 									{#if qrDataUrl}
 										<img src={qrDataUrl} alt="赛事二维码" class="w-full h-full object-contain" />
 									{:else}
-										<span class="text-[10px] font-bold text-neutral-400">生成中</span>
+										<span class="text-[11px] font-bold text-neutral-400">生成中</span>
 									{/if}
 								</div>
 								<div class="min-w-0">
 									<div class="font-black text-sm leading-snug">扫码查看赛程</div>
 									<div class="font-black text-sm leading-snug text-accent">立即报名参赛</div>
 									{#if shareHost}
-										<div class="text-[10px] font-bold mt-1.5 truncate {posterTheme === 'dark' ? 'text-white/45' : 'text-neutral-500'}">{shareHost}</div>
+										<div class="text-[11px] font-bold mt-1.5 truncate {posterTheme === 'dark' ? 'text-white/45' : 'text-neutral-500'}">{shareHost}</div>
 									{/if}
 								</div>
 							</div>
@@ -255,7 +255,7 @@
 
 					{#if shareUrl}
 						<div class="border border-black/25 bg-neutral-50 p-3">
-							<div class="text-[10px] font-bold uppercase tracking-widest text-neutral-400 mb-1">直达链接</div>
+							<div class="text-[11px] font-bold uppercase tracking-widest text-neutral-400 mb-1">直达链接</div>
 							<div class="text-xs font-mono text-neutral-700 break-all">{shareUrl}</div>
 						</div>
 					{/if}

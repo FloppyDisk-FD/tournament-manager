@@ -617,7 +617,7 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 			<a href={bannerLink} target="_blank" rel="noopener noreferrer" class="block" aria-label="赛事合作横幅">
 				<img src={bannerUrlValue} alt="赛事合作横幅" onerror={() => (failedBanner = true)} class="w-full h-24 md:h-32 object-cover" />
 			</a>
-			<span class="absolute top-2 left-2 px-2 py-0.5 bg-black text-white text-[10px] font-black uppercase tracking-widest pointer-events-none">
+			<span class="absolute top-2 left-2 px-2 py-0.5 bg-black text-white text-[11px] font-black uppercase tracking-widest pointer-events-none">
 				SPONSORED · 赛事合作
 			</span>
 		</div>
@@ -628,7 +628,7 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 			<div class="bg-black text-white px-4 py-2.5 flex items-center gap-2 shrink-0">
 				<span class="w-[3px] h-4 bg-accent shrink-0" aria-hidden="true"></span>
 				<span class="font-bold text-xs tracking-wide whitespace-nowrap">赛事赞助</span>
-				<span class="font-mono text-[10px] text-white/50 uppercase tracking-[0.14em] whitespace-nowrap">Partners</span>
+				<span class="font-mono text-[11px] text-white/50 uppercase tracking-[0.14em] whitespace-nowrap">Partners</span>
 			</div>
 			<div class="flex-1 px-3 py-2 bg-neutral-50 flex flex-wrap items-center gap-2">
 				{#each sponsorList as s, i}
@@ -648,7 +648,7 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 									loading="lazy"
 								/>
 							{:else}
-								<span class="w-5 h-5 bg-black text-white font-mono text-[10px] font-semibold flex items-center justify-center shrink-0 uppercase">
+								<span class="w-5 h-5 bg-black text-white font-mono text-[11px] font-semibold flex items-center justify-center shrink-0 uppercase">
 									{s.name.slice(0, 1)}
 								</span>
 							{/if}
@@ -666,7 +666,7 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 									loading="lazy"
 								/>
 							{:else}
-								<span class="w-5 h-5 bg-black text-white font-mono text-[10px] font-semibold flex items-center justify-center shrink-0 uppercase">
+								<span class="w-5 h-5 bg-black text-white font-mono text-[11px] font-semibold flex items-center justify-center shrink-0 uppercase">
 									{s.name.slice(0, 1)}
 								</span>
 							{/if}
@@ -747,7 +747,7 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 			<div class="grid grid-cols-2 md:grid-cols-4 border-y border-black bg-white mb-6 divide-x divide-neutral-200">
 				{#each [{ label: 'FORMAT / 赛制', value: FORMAT_MAP[t.format] }, { label: 'TEAMS / 队伍', value: `${teams.length} / ${t.maxTeams}` }, { label: 'SERIES / 局数', value: `BO${t.boCount}` }, { label: 'STATUS / 状态', value: TOURNAMENT_STATUS_MAP[t.status]?.label ?? t.status }] as stat}
 					<div class="p-4 md:p-5">
-						<div class="font-mono text-[10px] text-neutral-400 uppercase tracking-[0.12em]">{stat.label}</div>
+						<div class="font-mono text-[11px] text-neutral-400 uppercase tracking-[0.12em]">{stat.label}</div>
 						<div class="font-bold text-lg md:text-xl mt-1.5 text-black tabular-nums">{stat.value}</div>
 					</div>
 				{/each}
@@ -761,7 +761,7 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 							<span class="inline-block w-[3px] h-4 bg-accent shrink-0" aria-hidden="true"></span>
 							<span class="font-bold text-sm tracking-tight text-black">报名参赛</span>
 						</div>
-						<span class="font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-400">Register</span>
+						<span class="font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-400">Register</span>
 					</div>
 					<div class="p-4">
 						{#if t.status === 'ongoing'}
@@ -984,18 +984,18 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 									{#if row.avatarUrl}
 										<img src={row.avatarUrl} alt={row.displayName ?? row.username} class="w-6 h-6 rounded-full object-cover shrink-0" loading="lazy" />
 									{:else}
-										<span class="w-6 h-6 rounded-full bg-neutral-200 border border-neutral-200 flex items-center justify-center text-[10px] font-black text-neutral-500 shrink-0" aria-hidden="true">
+										<span class="w-6 h-6 rounded-full bg-neutral-200 border border-neutral-200 flex items-center justify-center text-[11px] font-black text-neutral-500 shrink-0" aria-hidden="true">
 											{(row.displayName ?? row.username).slice(0, 1).toUpperCase()}
 										</span>
 									{/if}
 									<span class="font-bold text-sm truncate min-w-0">
 										{row.displayName ?? row.username}
 										{#if row.userId === user?.id}
-											<span class="text-[10px] font-black text-accent ml-1">我</span>
+											<span class="text-[11px] font-black text-accent ml-1">我</span>
 										{/if}
 									</span>
 									<span class="ml-auto flex items-center gap-3 shrink-0">
-										<span class="inline-flex items-center gap-1 text-[10px] font-bold text-neutral-400 tabular-nums">
+										<span class="inline-flex items-center gap-1 text-[11px] font-bold text-neutral-400 tabular-nums">
 											<ChartLine size={12} class="shrink-0" aria-hidden="true" />
 											预测 {row.votes} 场
 										</span>
@@ -1007,7 +1007,7 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 								</div>
 							{/each}
 						</div>
-						<p class="text-[10px] font-bold text-neutral-400 mt-3">规则：预测正确一场 +1 分，同分按命中率排名；仅统计已结束比赛</p>
+						<p class="text-[11px] font-bold text-neutral-400 mt-3">规则：预测正确一场 +1 分，同分按命中率排名；仅统计已结束比赛</p>
 					{/if}
 				</div>
 			</div>
@@ -1032,7 +1032,7 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 										<div class="flex items-center gap-3 px-4 py-2 border-b border-neutral-200">
 											<span class="text-xs font-bold text-neutral-500 tabular-nums">{timeLabel(m.scheduled_at ?? null)}</span>
 											<span class="text-xs font-bold text-neutral-400">{m.stage_name ?? '赛程'} · 第 {m.round ?? 1} 轮</span>
-											<span class="ml-auto text-[10px] font-black px-2 py-0.5 uppercase tracking-wider {st.cls}">{st.text}</span>
+											<span class="ml-auto text-[11px] font-black px-2 py-0.5 uppercase tracking-wider {st.cls}">{st.text}</span>
 										</div>
 										<div class="grid md:grid-cols-[1fr_auto_1fr] items-center gap-2 px-4 py-3">
 											<!-- 队伍 A -->
@@ -1052,7 +1052,7 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 											<div class="text-center shrink-0">
 												<span class="font-black text-xl tabular-nums">{m.team1_score ?? 0}<span class="text-neutral-400 mx-1 text-sm">:</span>{m.team2_score ?? 0}</span>
 												{#if m.status === 'in_progress'}
-													<span class="block text-[10px] font-black text-accent uppercase tracking-wider animate-pulse">LIVE</span>
+													<span class="block text-[11px] font-black text-accent uppercase tracking-wider animate-pulse">LIVE</span>
 												{/if}
 											</div>
 											<!-- 队伍 B -->
@@ -1077,7 +1077,7 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 												<p class="text-xs font-bold text-neutral-500">比赛已结束 · 预测 {ps.total} 票（A {ps.team1Votes} / B {ps.team2Votes}）</p>
 											{:else}
 												<div class="flex items-center gap-3">
-													<span class="text-[10px] font-black uppercase tracking-wider text-neutral-500 shrink-0">预测</span>
+													<span class="text-[11px] font-black uppercase tracking-wider text-neutral-500 shrink-0">预测</span>
 													<button
 														class="flex-1 border text-xs font-bold px-2 py-1.5 transition-colors {ps.myPick === m.team1?.id ? 'bg-black text-white border-black' : 'bg-white text-black border-black hover:bg-neutral-100'}"
 														type="button"
@@ -1096,7 +1096,7 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 													</button>
 													{#if ps.myPick}
 														<button
-															class="text-[10px] font-bold text-neutral-500 underline underline-offset-2 shrink-0"
+															class="text-[11px] font-bold text-neutral-500 underline underline-offset-2 shrink-0"
 															type="button"
 															disabled={predicting === m.id}
 															onclick={() => cancelVote(m.id)}
@@ -1104,14 +1104,14 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 													{/if}
 												</div>
 												<div class="flex items-center gap-2 mt-2">
-													<span class="text-[10px] font-bold text-neutral-500 tabular-nums shrink-0">
+													<span class="text-[11px] font-bold text-neutral-500 tabular-nums shrink-0">
 														<span class="inline-block w-2 h-2 bg-black align-[-1px]" aria-hidden="true"></span> {t1VotePct}%
 													</span>
 													<div class="flex flex-1 h-1.5 border border-neutral-200" role="img" aria-label="预测票数分布">
 														<div class="h-full bg-black" style="width: {t1VotePct}%"></div>
 														<div class="h-full bg-accent" style="width: {t2VotePct}%"></div>
 													</div>
-													<span class="text-[10px] font-bold text-neutral-500 tabular-nums shrink-0">
+													<span class="text-[11px] font-bold text-neutral-500 tabular-nums shrink-0">
 														<span class="inline-block w-2 h-2 bg-accent align-[-1px]" aria-hidden="true"></span> {t2VotePct}%
 													</span>
 												</div>

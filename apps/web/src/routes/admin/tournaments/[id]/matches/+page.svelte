@@ -349,7 +349,7 @@
 									</button>
 								{/if}
 								{#if match.status === 'completed' || match.status === 'walkthrough'}
-									<span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+									<span class="text-[11px] font-bold uppercase tracking-wider text-neutral-400">
 										{match.status === 'walkthrough' ? '判负/轮空' : '已结束'}
 									</span>
 									{#if t.status !== 'cancelled'}
@@ -368,7 +368,7 @@
 										← 取消
 									</button>
 								{:else if !teamId(match, 1) || !teamId(match, 2)}
-									<span class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-neutral-400">
+									<span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-neutral-400">
 										<span class="w-1.5 h-1.5 bg-neutral-400 status-dot"></span>
 										待定
 									</span>

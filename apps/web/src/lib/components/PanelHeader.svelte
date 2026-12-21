@@ -26,7 +26,7 @@
 		{#if right}
 			{@render right()}
 		{:else if watermark}
-			<span class="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.14em] text-neutral-400 select-none">
+			<span class="hidden sm:inline font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-400 select-none">
 				{watermark}
 			</span>
 		{/if}

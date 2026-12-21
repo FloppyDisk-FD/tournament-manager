@@ -435,7 +435,7 @@
 		{#each organizerSteps as step}
 			<div class="border-r border-b border-black px-4 py-3 {step.done ? 'bg-black text-white' : 'bg-white text-black'}">
 				<div class="flex items-center justify-between gap-2">
-					<span class="text-[10px] font-black uppercase tracking-widest {step.done ? 'text-accent' : 'text-neutral-400'}">STEP {step.num}</span>
+					<span class="text-[11px] font-black uppercase tracking-widest {step.done ? 'text-accent' : 'text-neutral-400'}">STEP {step.num}</span>
 					{#if step.done}
 						<Check size={13} class="text-accent shrink-0" aria-hidden="true" />
 					{:else}
@@ -452,7 +452,7 @@
 	<div class="border border-black bg-white mb-6">
 		<PanelHeader title="导播与推广" watermark="Broadcast">
 			{#snippet right()}
-				<span class="hidden md:block text-[10px] font-bold text-neutral-400 uppercase tracking-wider">OBS 透明挂件 · 扫码招募海报</span>
+				<span class="hidden md:block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">OBS 透明挂件 · 扫码招募海报</span>
 			{/snippet}
 		</PanelHeader>
 		<div class="p-4 space-y-4">
@@ -519,7 +519,7 @@
 							<Radio size={13} class="text-accent shrink-0" aria-hidden="true" />
 							OBS 实时比分条
 						</span>
-						<span class="text-[10px] font-bold text-neutral-500">推荐 1920×160</span>
+						<span class="text-[11px] font-bold text-neutral-500">推荐 1920×160</span>
 					</div>
 					<div class="text-[11px] font-mono text-neutral-700 bg-white border border-neutral-200 px-2.5 py-1.5 truncate mb-2.5">
 						{scoreboardOverlayUrl}
@@ -540,7 +540,7 @@
 							<Radio size={13} class="text-accent shrink-0" aria-hidden="true" />
 							OBS 纯净赛程图
 						</span>
-						<span class="text-[10px] font-bold text-neutral-500">推荐 1920×1080</span>
+						<span class="text-[11px] font-bold text-neutral-500">推荐 1920×1080</span>
 					</div>
 					<div class="text-[11px] font-mono text-neutral-700 bg-white border border-neutral-200 px-2.5 py-1.5 truncate mb-2.5">
 						{bracketOverlayUrl}
@@ -577,7 +577,7 @@
 	<div class="border border-black bg-white mb-6" bind:this={settingsCard}>
 		<PanelHeader title="赛事设置" watermark="Settings">
 			{#snippet right()}
-				<span class="hidden md:block text-[10px] font-bold text-neutral-400 uppercase tracking-wider">Banner · 直播 · 报名费 · 赞助商 · 表单 · 规则</span>
+				<span class="hidden md:block text-[11px] font-bold text-neutral-400 uppercase tracking-wider">Banner · 直播 · 报名费 · 赞助商 · 表单 · 规则</span>
 			{/snippet}
 		</PanelHeader>
 		<div class="grid grid-cols-1 md:grid-cols-2 gap-px bg-black">
@@ -595,7 +595,7 @@
 							{basicOpen ? '收起' : '编辑'}
 						</span>
 					{:else}
-						<span class="text-[10px] font-bold uppercase tracking-wider text-neutral-400 shrink-0">赛事已开始，不可修改</span>
+						<span class="text-[11px] font-bold uppercase tracking-wider text-neutral-400 shrink-0">赛事已开始，不可修改</span>
 					{/if}
 				</button>
 				{#if basicOpen}
@@ -725,7 +725,7 @@
 							{feePanelOpen ? '收起' : entryFeeValue > 0 ? '修改' : '+ 设置'}
 						</span>
 					{:else}
-						<span class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider shrink-0">已锁定</span>
+						<span class="text-[11px] font-bold text-neutral-400 uppercase tracking-wider shrink-0">已锁定</span>
 					{/if}
 				</button>
 				{#if feePanelOpen && t.status === 'draft'}
@@ -839,7 +839,7 @@
 							{customPanelOpen ? '收起' : customFields.length > 0 ? '编辑' : '+ 配置'}
 						</span>
 					{:else}
-						<span class="text-[10px] font-bold text-neutral-400 uppercase tracking-wider shrink-0">已锁定</span>
+						<span class="text-[11px] font-bold text-neutral-400 uppercase tracking-wider shrink-0">已锁定</span>
 					{/if}
 				</button>
 				{#if customPanelOpen && t.status === 'draft'}
@@ -850,8 +850,8 @@
 									<div class="flex items-center justify-between gap-2 px-3 py-2">
 										<div class="flex items-center gap-2 min-w-0 flex-wrap">
 											<span class="font-semibold text-sm truncate">{f.label}</span>
-											{#if f.required}<span class="text-[10px] font-black bg-accent text-white px-1">必填</span>{/if}
-											<span class="text-[10px] font-bold text-neutral-400 border border-black px-1">{FIELD_TYPES[f.type] ?? f.type}</span>
+											{#if f.required}<span class="text-[11px] font-black bg-accent text-white px-1">必填</span>{/if}
+											<span class="text-[11px] font-bold text-neutral-400 border border-black px-1">{FIELD_TYPES[f.type] ?? f.type}</span>
 											{#if f.type === 'select' && f.options?.length}
 												<span class="text-[11px] text-neutral-500 font-bold truncate">选项：{f.options.join(' / ')}</span>
 											{/if}
@@ -898,7 +898,7 @@
 					<div class="flex items-center gap-2.5 min-w-0">
 						<ScrollTextIcon size={15} class="shrink-0" aria-hidden="true" />
 						<span class="font-semibold text-sm tracking-tight shrink-0">赛事规则</span>
-						<span class="text-[10px] font-bold text-neutral-400 border border-black px-1 shrink-0">Markdown</span>
+						<span class="text-[11px] font-bold text-neutral-400 border border-black px-1 shrink-0">Markdown</span>
 						{#if t.rules}
 							<span class="text-xs font-semibold bg-black text-white px-1.5 py-0.5 shrink-0">已添加</span>
 						{:else}

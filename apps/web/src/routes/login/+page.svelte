@@ -253,7 +253,7 @@
 		<div class="bg-white border-t-4 border-t-black border-x border-b border-neutral-300 p-7 md:p-8 shadow-sm">
 			<div class="flex items-center gap-2 mb-3">
 				<span class="inline-block w-1.5 h-1.5 bg-accent shrink-0" aria-hidden="true"></span>
-				<span class="font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-neutral-500">
+				<span class="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-neutral-500">
 					{isForgot ? 'Reset // Tournix' : isRegister ? 'Register // Tournix' : 'Access // Tournix'}
 				</span>
 			</div>

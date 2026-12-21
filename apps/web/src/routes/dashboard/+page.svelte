@@ -127,7 +127,7 @@
 			<p class="text-sm text-neutral-600 mt-1 flex items-center gap-2 flex-wrap">
 				<span>{getUser()?.username ?? (isAuthReady() ? '未登录' : '')}</span>
 				{#if userRole}
-					<span class="text-[10px] font-black bg-black text-white px-1.5 py-0.5">{roleLabel}</span>
+					<span class="text-[11px] font-black bg-black text-white px-1.5 py-0.5">{roleLabel}</span>
 				{/if}
 			</p>
 		</div>

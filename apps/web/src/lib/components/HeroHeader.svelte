@@ -29,7 +29,7 @@
 			{/if}
 		</div>
 		{#if en && badge && en.toLowerCase() !== badge.toLowerCase()}
-			<span class="hidden sm:inline font-mono text-[10px] uppercase tracking-[0.16em] text-neutral-400 pt-1 shrink-0 select-none">
+			<span class="hidden sm:inline font-mono text-[11px] uppercase tracking-[0.16em] text-neutral-400 pt-1 shrink-0 select-none">
 				// {en}
 			</span>
 		{/if}

@@ -277,7 +277,7 @@
 						<Bell size={18} class="shrink-0" aria-hidden="true" />
 						{#if unread > 0}
 							<span
-								class="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-0.5 bg-accent text-white text-[10px] font-black flex items-center justify-center tabular-nums"
+								class="absolute -top-0.5 -right-0.5 min-w-4 h-4 px-0.5 bg-accent text-white text-[11px] font-black flex items-center justify-center tabular-nums"
 								aria-hidden="true"
 							>{unread > 99 ? '99+' : unread}</span>
 						{/if}
@@ -295,7 +295,7 @@
 									<span class="inline-block w-[3px] h-3.5 bg-accent shrink-0" aria-hidden="true"></span>
 									<span class="text-xs font-bold uppercase tracking-[0.1em] text-black">通知</span>
 									{#if unread > 0}
-										<span class="font-mono text-[10px] font-semibold bg-accent text-white px-1.5 py-0.5 leading-none">{unread}</span>
+										<span class="font-mono text-[11px] font-semibold bg-accent text-white px-1.5 py-0.5 leading-none">{unread}</span>
 									{/if}
 								</div>
 								{#if unread > 0}
@@ -330,7 +330,7 @@
 													<span class="w-1.5 h-1.5 shrink-0 mt-1 {n.read ? 'bg-neutral-300' : 'bg-accent'}" aria-hidden="true"></span>
 													<span class="text-sm font-bold truncate">{n.title}</span>
 												</div>
-												<span class="text-[10px] text-neutral-400 font-bold shrink-0 tabular-nums">{formatTime(n.createdAt)}</span>
+												<span class="text-[11px] text-neutral-400 font-bold shrink-0 tabular-nums">{formatTime(n.createdAt)}</span>
 											</div>
 											<p class="text-xs text-neutral-500 mt-1 ml-3.5 line-clamp-2 leading-relaxed">{n.message}</p>
 										</a>
@@ -340,10 +340,10 @@
 							<div class="border-t border-black px-3 py-2.5 flex items-center justify-between gap-3 bg-neutral-50">
 								<div class="min-w-0">
 									<p class="text-xs font-bold text-black">系统通知</p>
-									<p class="text-[10px] text-neutral-400 font-bold">浏览器桌面推送提醒</p>
+									<p class="text-[11px] text-neutral-400 font-bold">浏览器桌面推送提醒</p>
 								</div>
 								{#if !pushSupported}
-									<span class="text-[10px] text-neutral-400 font-bold shrink-0">浏览器不支持</span>
+									<span class="text-[11px] text-neutral-400 font-bold shrink-0">浏览器不支持</span>
 								{:else}
 									<button
 										onclick={togglePush}

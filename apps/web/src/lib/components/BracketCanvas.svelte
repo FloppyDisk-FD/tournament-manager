@@ -841,7 +841,7 @@
 		style="width:{opts.width ?? (opts.isFinal ? COL_W_FINAL : COL_W)}px; height:{CARD_H}px;"
 	>
 		<!-- 顶栏元信息条（h-5 = 20px，彻底消除徽章重叠） -->
-		<div class="h-5 px-2 flex items-center justify-between gap-2 bg-neutral-50 border-b border-neutral-200 text-[10px] leading-none">
+		<div class="h-5 px-2 flex items-center justify-between gap-2 bg-neutral-50 border-b border-neutral-200 text-[11px] leading-none">
 			<div class="flex items-center gap-1.5 min-w-0 truncate text-neutral-500 font-mono tabular-nums">
 				{#if opts.matchTag}
 					<span class="font-semibold text-black uppercase">{opts.matchTag}</span>
@@ -895,7 +895,7 @@
 				<span class="w-[3px] h-full shrink-0" aria-hidden="true"></span>
 			{/if}
 			<div class="flex-1 min-w-0 flex items-center gap-1.5 px-2">
-				<span class="w-5 shrink-0 text-[10px] font-bold text-neutral-400 tabular-nums">
+				<span class="w-5 shrink-0 text-[11px] font-bold text-neutral-400 tabular-nums">
 					{m.team1?.seed != null ? `#${m.team1.seed}` : ''}
 				</span>
 				{@render teamAvatar(m.team1)}
@@ -947,7 +947,7 @@
 				<span class="w-[3px] h-full shrink-0" aria-hidden="true"></span>
 			{/if}
 			<div class="flex-1 min-w-0 flex items-center gap-1.5 px-2">
-				<span class="w-5 shrink-0 text-[10px] font-bold text-neutral-400 tabular-nums">
+				<span class="w-5 shrink-0 text-[11px] font-bold text-neutral-400 tabular-nums">
 					{m.team2?.seed != null ? `#${m.team2.seed}` : ''}
 				</span>
 				{@render teamAvatar(m.team2)}
@@ -1004,7 +1004,7 @@
 						<div class="min-w-0 flex-1">
 							<div class="font-black text-sm truncate">{hoveredTeam.name}</div>
 							{#if hoverSeed != null}
-								<div class="text-[10px] font-bold text-white/50 uppercase tracking-wider">种子 #{hoverSeed}</div>
+								<div class="text-[11px] font-bold text-white/50 uppercase tracking-wider">种子 #{hoverSeed}</div>
 							{/if}
 						</div>
 					</div>
@@ -1024,7 +1024,7 @@
 					{:else}
 						<p class="border-t border-white/20 pt-1.5 text-[11px] text-white/60 font-bold">暂无成员信息</p>
 					{/if}
-					<div class="mt-2 pt-1.5 border-t border-white/20 flex items-center justify-between text-[10px] font-bold">
+					<div class="mt-2 pt-1.5 border-t border-white/20 flex items-center justify-between text-[11px] font-bold">
 						<span class="text-white/50">点击队伍行锁定路径</span>
 						<a
 							href="/teams/{hoveredTeam.id}"
@@ -1069,11 +1069,11 @@
 			></span>
 			<h3 class="font-black text-sm md:text-base tracking-tight">{stage.name}</h3>
 			{#if stage.type === 'winners_bracket' && tournament?.format !== 'single_elim'}
-				<span class="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 bg-black text-white">胜者组</span>
+				<span class="text-[11px] font-black uppercase tracking-wider px-1.5 py-0.5 bg-black text-white">胜者组</span>
 			{:else if stage.type === 'losers_bracket'}
-				<span class="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 bg-accent text-white">败者组</span>
+				<span class="text-[11px] font-black uppercase tracking-wider px-1.5 py-0.5 bg-accent text-white">败者组</span>
 			{:else if stage.type === 'grand_final'}
-				<span class="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 bg-accent text-white">总决赛</span>
+				<span class="text-[11px] font-black uppercase tracking-wider px-1.5 py-0.5 bg-accent text-white">总决赛</span>
 			{/if}
 		</div>
 
@@ -1085,7 +1085,7 @@
 					style="left:{r.colX}px; width:{r.colW}px;"
 				>
 					<span class="truncate">{r.label}</span>
-					<span class="text-[10px] font-bold text-neutral-400 tabular-nums shrink-0">{r.matches.length} 场</span>
+					<span class="text-[11px] font-bold text-neutral-400 tabular-nums shrink-0">{r.matches.length} 场</span>
 				</div>
 			{/each}
 
@@ -1167,7 +1167,7 @@
 					class="absolute"
 					style="left:{finalR.colX}px; top:{HEADER_H + layout.thirdTop}px;"
 				>
-					<div class="text-[10px] font-black uppercase tracking-wider text-neutral-500 mb-1.5 flex items-center gap-1.5">
+					<div class="text-[11px] font-black uppercase tracking-wider text-neutral-500 mb-1.5 flex items-center gap-1.5">
 						<span class="w-1.5 h-1.5 bg-neutral-400 inline-block" aria-hidden="true"></span>
 						季军赛 · 3RD PLACE
 					</div>
@@ -1188,7 +1188,7 @@
 				>
 					<div class="bg-black text-white px-3 py-1.5 flex items-center gap-1.5 border-b-2 border-accent">
 						<Trophy size={13} class="text-accent shrink-0" aria-hidden="true" />
-						<span class="text-[10px] font-black uppercase tracking-[0.18em]">CHAMPION · 冠军</span>
+						<span class="text-[11px] font-black uppercase tracking-[0.18em]">CHAMPION · 冠军</span>
 					</div>
 					<div class="p-3 flex items-center gap-2.5 min-w-0">
 						{#if champUrl && !brokenLogos[champUrl]}
@@ -1208,14 +1208,14 @@
 						<div class="min-w-0 flex-1">
 							<div class="font-black text-sm text-black truncate">{champ.name}</div>
 							<div class="flex items-center justify-between gap-2 mt-0.5">
-								<span class="text-[10px] font-bold text-neutral-400 tabular-nums">
+								<span class="text-[11px] font-bold text-neutral-400 tabular-nums">
 									{champ.seed != null ? `种子 #${champ.seed}` : '总冠军'}
 								</span>
 								{#if champ.id}
 									<a
 										href="/teams/{champ.id}"
 										onclick={(e) => e.stopPropagation()}
-										class="text-[10px] font-black text-black hover:text-accent underline underline-offset-2 shrink-0"
+										class="text-[11px] font-black text-black hover:text-accent underline underline-offset-2 shrink-0"
 									>
 										主页 →
 									</a>
@@ -1244,7 +1244,7 @@
 					<div class="flex flex-col gap-3 shrink-0">
 						<div class="h-8 flex items-center justify-between px-2 border-b-2 border-black bg-neutral-50 text-[11px] font-black uppercase tracking-wider">
 							<span>第 {round.round} 轮</span>
-							<span class="text-[10px] font-bold text-neutral-400 tabular-nums">{round.matches.length} 场</span>
+							<span class="text-[11px] font-bold text-neutral-400 tabular-nums">{round.matches.length} 场</span>
 						</div>
 						{#each sortRound(round.matches) as m, mi (m.id)}
 							{@render matchCard(m, { matchTag: `M${mi + 1}` })}
@@ -1444,7 +1444,7 @@
 											onclick={() => selectSearchTeam(t.id)}
 											class="w-full px-2.5 py-2 text-left text-xs font-bold flex items-center gap-2 hover:bg-neutral-100 transition-colors {pinnedTeamId === t.id ? 'bg-accent/10 text-accent font-black' : 'text-black'}"
 										>
-											<span class="w-6 text-[10px] text-neutral-400 tabular-nums shrink-0">{t.seed != null ? `#${t.seed}` : ''}</span>
+											<span class="w-6 text-[11px] text-neutral-400 tabular-nums shrink-0">{t.seed != null ? `#${t.seed}` : ''}</span>
 											{@render teamAvatar(t)}
 											<span class="flex-1 min-w-0 truncate">{t.name}</span>
 										</button>
@@ -1600,7 +1600,7 @@
 		</div>
 
 		<!-- 图例栏 -->
-		<div class="border-t border-neutral-200 bg-neutral-50 px-4 py-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono text-[10px] font-medium uppercase tracking-wider text-neutral-600">
+		<div class="border-t border-neutral-200 bg-neutral-50 px-4 py-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono text-[11px] font-medium uppercase tracking-wider text-neutral-600">
 			<span class="inline-flex items-center gap-1.5">
 				<span class="w-4 h-[2px] bg-black inline-block"></span>
 				已决晋级

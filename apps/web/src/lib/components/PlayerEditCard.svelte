@@ -19,7 +19,7 @@
 			<span class="font-mono text-xs font-semibold tabular-nums text-neutral-400 shrink-0">{String(index + 1).padStart(2, '0')}</span>
 			<span class="text-sm font-bold text-black truncate">{player.player_name || '未命名选手'}</span>
 			{#if player.is_captain}
-				<span class="text-[10px] font-semibold bg-black text-white px-1.5 py-0.5 shrink-0">队长</span>
+				<span class="text-[11px] font-semibold bg-black text-white px-1.5 py-0.5 shrink-0">队长</span>
 			{/if}
 		</div>
 		<div class="flex items-center gap-1.5 shrink-0">
@@ -53,19 +53,19 @@
 
 		<div class="flex-1 min-w-0 grid grid-cols-1 md:grid-cols-2 gap-2.5">
 			<div>
-				<label for="player-{index}-name" class="block font-mono text-[10px] uppercase tracking-[0.1em] text-neutral-500 mb-1">选手名</label>
+				<label for="player-{index}-name" class="block font-mono text-[11px] uppercase tracking-[0.1em] text-neutral-500 mb-1">选手名</label>
 				<Input id="player-{index}-name" bind:value={player.player_name} placeholder="选手名" />
 			</div>
 			<div>
-				<label for="player-{index}-role" class="block font-mono text-[10px] uppercase tracking-[0.1em] text-neutral-500 mb-1">角色</label>
+				<label for="player-{index}-role" class="block font-mono text-[11px] uppercase tracking-[0.1em] text-neutral-500 mb-1">角色</label>
 				<Select id="player-{index}-role" bind:value={player.player_role} options={Object.entries(PLAYER_ROLE_MAP).map(([value, label]) => ({ value, label }))} />
 			</div>
 			<div>
-				<label for="player-{index}-game-id" class="block font-mono text-[10px] uppercase tracking-[0.1em] text-neutral-500 mb-1">游戏 ID</label>
+				<label for="player-{index}-game-id" class="block font-mono text-[11px] uppercase tracking-[0.1em] text-neutral-500 mb-1">游戏 ID</label>
 				<Input id="player-{index}-game-id" bind:value={player.game_id} placeholder="游戏内 ID" />
 			</div>
 			<div>
-				<label for="player-{index}-avatar" class="block font-mono text-[10px] uppercase tracking-[0.1em] text-neutral-500 mb-1">头像 URL</label>
+				<label for="player-{index}-avatar" class="block font-mono text-[11px] uppercase tracking-[0.1em] text-neutral-500 mb-1">头像 URL</label>
 				<Input id="player-{index}-avatar" type="url" bind:value={player.avatar_url} placeholder="https://..." />
 			</div>
 		</div>
