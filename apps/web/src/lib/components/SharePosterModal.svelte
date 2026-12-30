@@ -74,9 +74,9 @@
 			label: '钴蓝白',
 			bg: '#ffffff',
 			swatchBg: '#1d568f',
-			swatchFg: '#ffffff',
+			swatchFg: '#d9483b',
 			primary: '#1d568f',
-			accent: '#1d568f',
+			accent: '#d9483b',
 			muted: '#7a8a99',
 			faint: '#a8b3bd',
 			hairline: '#1d568f',
@@ -88,9 +88,9 @@
 			label: '森绿米纸',
 			bg: '#f4f2ea',
 			swatchBg: '#135e3d',
-			swatchFg: '#f4f2ea',
+			swatchFg: '#c85a32',
 			primary: '#135e3d',
-			accent: '#135e3d',
+			accent: '#c85a32',
 			muted: '#4d6b5b',
 			faint: '#7b9486',
 			hairline: '#135e3d',
@@ -468,7 +468,7 @@
 								</p>
 								<div class="flex items-start gap-1.5 shrink-0 pt-0.5">
 									<div class="flex flex-col items-center">
-										<span class="text-[8px] font-mono tracking-wider leading-none" style="color: {activePalette.muted}; writing-mode: vertical-rl;">
+										<span class="text-[8px] font-mono font-semibold tracking-wider leading-none" style="color: {activePalette.accent}; writing-mode: vertical-rl;">
 											{dateMeta.year}
 										</span>
 										<span
@@ -506,10 +506,10 @@
 									<span class="truncate max-w-[135px]">{kickerRight}</span>
 								</div>
 								<div class="relative border px-3.5 py-5" style="border-color: {activePalette.hairline};">
-									<span class="absolute -top-[3px] -left-[3px] w-[5px] h-[5px] border" style="background-color: {activePalette.washBg}; border-color: {activePalette.hairline};"></span>
-									<span class="absolute -top-[3px] -right-[3px] w-[5px] h-[5px] border" style="background-color: {activePalette.washBg}; border-color: {activePalette.hairline};"></span>
-									<span class="absolute -bottom-[3px] -left-[3px] w-[5px] h-[5px] border" style="background-color: {activePalette.washBg}; border-color: {activePalette.hairline};"></span>
-									<span class="absolute -bottom-[3px] -right-[3px] w-[5px] h-[5px] border" style="background-color: {activePalette.washBg}; border-color: {activePalette.hairline};"></span>
+									<span class="absolute -top-[3px] -left-[3px] w-[5px] h-[5px] border" style="background-color: {activePalette.accent}; border-color: {activePalette.accent};"></span>
+									<span class="absolute -top-[3px] -right-[3px] w-[5px] h-[5px] border" style="background-color: {activePalette.accent}; border-color: {activePalette.accent};"></span>
+									<span class="absolute -bottom-[3px] -left-[3px] w-[5px] h-[5px] border" style="background-color: {activePalette.accent}; border-color: {activePalette.accent};"></span>
+									<span class="absolute -bottom-[3px] -right-[3px] w-[5px] h-[5px] border" style="background-color: {activePalette.accent}; border-color: {activePalette.accent};"></span>
 									<h2 class="font-black leading-[1.08] tracking-[-0.02em] break-words {titleParts.frameSize}">
 										{rawName}
 									</h2>
@@ -528,16 +528,17 @@
 
 							<!-- 底部：左 X 阵列 / 右二维码与注记 -->
 							<div class="mt-auto flex items-end justify-between gap-3 pt-4">
-								<div class="space-y-1.5" style="color: {activePalette.primary};">
-									{@render crossRow(7, 11)}
-									{@render crossRow(4, 11)}
+								<div class="space-y-1.5">
+									<div style="color: {activePalette.primary};">{@render crossRow(7, 11)}</div>
+									<div style="color: {activePalette.accent};">{@render crossRow(4, 11)}</div>
 								</div>
 								<div class="flex items-end gap-2.5">
 									<div class="text-right max-w-[110px]">
 										<div class="font-mono text-[8.5px] leading-tight truncate" style="color: {activePalette.muted};">
 											{shareHost || 'tournix'}
 										</div>
-										<div class="font-mono text-[8.5px] leading-tight mt-0.5" style="color: {activePalette.faint};">
+										<div class="font-mono text-[8.5px] leading-tight mt-0.5 inline-flex items-center justify-end gap-1" style="color: {activePalette.faint};">
+											<span class="inline-block w-[5px] h-[5px] shrink-0" style="background-color: {activePalette.accent};" aria-hidden="true"></span>
 											{feeShort} · {statusInfo.label}
 										</div>
 									</div>
@@ -638,16 +639,21 @@
 								<div class="space-y-2.5 shrink-0">
 									<div>
 										<div class="flex items-center gap-1.5 leading-none">
-											<span class="text-[8px] leading-[1.15]" style="color: {activePalette.muted};">赛事<br />时间</span>
+											<span class="text-[8px] font-semibold leading-[1.15]" style="color: {activePalette.accent};">赛事<br />时间</span>
 											<span class="font-mono text-[22px] font-medium tabular-nums tracking-tight" style="color: {activePalette.primary};">{dateMeta.year}</span>
 										</div>
 										<div class="font-mono text-[11px] tabular-nums mt-1 tracking-wide" style="color: {activePalette.primary};">
-											{dateMeta.startDot}{dateMeta.hasEnd ? ` — ${dateMeta.endDot}` : ` · BO${boCount}`}
+											{dateMeta.startDot}
+											{#if dateMeta.hasEnd}
+												<span class="mx-1" style="color: {activePalette.accent};">—</span>{dateMeta.endDot}
+											{:else}
+												<span class="mx-1" style="color: {activePalette.accent};">·</span>BO{boCount}
+											{/if}
 										</div>
 									</div>
-									<div class="space-y-1.5" style="color: {activePalette.primary};">
-										{@render crossRow(7, 10)}
-										{@render crossRow(4, 10)}
+									<div class="space-y-1.5">
+										<div style="color: {activePalette.primary};">{@render crossRow(7, 10)}</div>
+										<div style="color: {activePalette.accent};">{@render crossRow(4, 10)}</div>
 									</div>
 								</div>
 								<p class="text-[8px] leading-[1.55] max-w-[118px] text-right line-clamp-7" style="color: {activePalette.faint};">
@@ -658,6 +664,7 @@
 							<!-- 底部区域：中左 kicker + 左下大标题 + 右下副标与 QR -->
 							<div class="space-y-5">
 								<div class="font-mono text-[17px] leading-[1.12] tracking-[0.14em] uppercase" style="color: {activePalette.faint};">
+									<span class="block w-4 h-[2px] mb-1.5" style="background-color: {activePalette.accent};" aria-hidden="true"></span>
 									<div>{kickerLeft}</div>
 									<div class="pl-1">{kickerRight}</div>
 								</div>
@@ -672,14 +679,14 @@
 										</h2>
 										<div class="mt-2 font-mono text-[11px] leading-snug" style="color: {activePalette.faint};">
 											<span>{formatLabel}</span>
-											<span class="mx-1.5">/</span>
+											<span class="mx-1.5" style="color: {activePalette.accent};">/</span>
 											<span>{teamScaleText} · BO{boCount}</span>
 										</div>
 									</div>
 									<div class="flex flex-col items-end gap-1.5 shrink-0">
 										{@render qrChip('w-12 h-12')}
 										<span class="font-mono text-[8px] tracking-wider" style="color: {activePalette.faint};">
-											{feeShort} · {statusInfo.label}
+											<span class="font-semibold" style="color: {activePalette.accent};">{feeShort}</span> · {statusInfo.label}
 										</span>
 									</div>
 								</div>
@@ -707,7 +714,8 @@
 										</div>
 										<div class="flex-1 min-w-0 pt-1">
 											<div class="font-mono text-[12px] leading-[1.15] tracking-[0.12em] uppercase" style="color: {activePalette.faint};">
-												<div>{kickerLeft}</div>
+												<span class="block w-3.5 h-[2px] mb-1" style="background-color: {activePalette.accent};" aria-hidden="true"></span>
+												<div class="font-semibold" style="color: {activePalette.accent};">{kickerLeft}</div>
 												<div class="truncate">{kickerRight}</div>
 											</div>
 											{#if titleParts.tail}
@@ -726,9 +734,9 @@
 
 							<!-- 中下偏左：X 阵列 + 细长说明 -->
 							<div class="space-y-3">
-								<div class="space-y-1.5" style="color: {activePalette.primary};">
-									{@render crossRow(7, 10)}
-									{@render crossRow(4, 10)}
+								<div class="space-y-1.5">
+									<div style="color: {activePalette.primary};">{@render crossRow(7, 10)}</div>
+									<div style="color: {activePalette.accent};">{@render crossRow(4, 10)}</div>
 								</div>
 								<p class="text-[8.5px] leading-[1.6] max-w-[125px] line-clamp-5" style="color: {activePalette.faint};">
 									{microCopy}
@@ -737,11 +745,14 @@
 
 							<!-- 底部日期条 + 右下角二维码 -->
 							<div class="flex items-end justify-between gap-3 pt-2">
-								<div class="font-mono text-[11px] tabular-nums leading-snug" style="color: {activePalette.primary};">
-									<span style="color: {activePalette.muted};">赛事时间：</span>{dateMeta.year}.{dateMeta.startDot}<span class="text-[8.5px]">{dateMeta.startDow}</span>
-									{#if dateMeta.hasEnd}
-										<span> — {dateMeta.endDot}<span class="text-[8.5px]">{dateMeta.endDow}</span></span>
-									{/if}
+								<div class="font-mono text-[11px] tabular-nums leading-snug inline-flex items-center gap-1.5 flex-wrap" style="color: {activePalette.primary};">
+									<span class="inline-block w-[5px] h-[5px] shrink-0" style="background-color: {activePalette.accent};" aria-hidden="true"></span>
+									<span>
+										<span style="color: {activePalette.muted};">赛事时间：</span>{dateMeta.year}.{dateMeta.startDot}<span class="text-[8.5px]">{dateMeta.startDow}</span>
+										{#if dateMeta.hasEnd}
+											<span class="mx-1" style="color: {activePalette.accent};">—</span>{dateMeta.endDot}<span class="text-[8.5px]">{dateMeta.endDow}</span>
+										{/if}
+									</span>
 								</div>
 								<div class="flex flex-col items-end gap-1 shrink-0">
 									{@render qrChip('w-12 h-12')}
@@ -859,10 +870,10 @@
 									<span class="absolute bottom-0 left-0 right-0 h-px" style="background-color: {activePalette.hairline}; opacity: 0.35;" aria-hidden="true"></span>
 									<span class="absolute top-0 bottom-0 left-0 w-px" style="background-color: {activePalette.hairline}; opacity: 0.35;" aria-hidden="true"></span>
 									<span class="absolute top-0 bottom-0 right-0 w-px" style="background-color: {activePalette.hairline}; opacity: 0.35;" aria-hidden="true"></span>
-									<span class="absolute -top-[4px] -left-[3px] font-mono text-[8px] leading-none" style="color: {activePalette.hairline}; opacity: 0.6;" aria-hidden="true">+</span>
-									<span class="absolute -top-[4px] -right-[3px] font-mono text-[8px] leading-none" style="color: {activePalette.hairline}; opacity: 0.6;" aria-hidden="true">+</span>
-									<span class="absolute -bottom-[4px] -left-[3px] font-mono text-[8px] leading-none" style="color: {activePalette.hairline}; opacity: 0.6;" aria-hidden="true">+</span>
-									<span class="absolute -bottom-[4px] -right-[3px] font-mono text-[8px] leading-none" style="color: {activePalette.hairline}; opacity: 0.6;" aria-hidden="true">+</span>
+									<span class="absolute -top-[4px] -left-[3px] font-mono text-[8px] leading-none" style="color: {activePalette.accent}; opacity: 0.85;" aria-hidden="true">+</span>
+									<span class="absolute -top-[4px] -right-[3px] font-mono text-[8px] leading-none" style="color: {activePalette.accent}; opacity: 0.85;" aria-hidden="true">+</span>
+									<span class="absolute -bottom-[4px] -left-[3px] font-mono text-[8px] leading-none" style="color: {activePalette.accent}; opacity: 0.85;" aria-hidden="true">+</span>
+									<span class="absolute -bottom-[4px] -right-[3px] font-mono text-[8px] leading-none" style="color: {activePalette.accent}; opacity: 0.85;" aria-hidden="true">+</span>
 
 									<div class="font-mono text-[7.5px] leading-[1.4] space-y-0.5" style="color: {activePalette.primary};">
 										<div class="font-semibold truncate">{gameLabel}</div>
