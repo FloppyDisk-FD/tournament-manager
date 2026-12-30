@@ -884,8 +884,8 @@
 								class="shrink-0 h-[136px] px-4 py-3.5 grid grid-cols-[1.32fr_0.92fr_1fr] items-stretch gap-0"
 								style="background-color: {isInvertedBg ? '#0a0a0a' : palette.bg}; color: {activePalette.primary};"
 							>
-								<!-- 左栏：英文 Anton 满高字形 / 中文思源黑体 Heavy 横向压缩 85% -->
-								<div class="pr-2.5 flex flex-col justify-between overflow-hidden h-full">
+								<!-- 左栏：满高满宽紧凑主标题（英文 Anton / 中文思源黑体 Heavy） -->
+								<div class="pr-2.5 flex items-stretch overflow-hidden h-full">
 									{#if isLatinTitle && titleParts.cLen <= 9}
 										<svg
 											viewBox="0 0 132 108"
@@ -909,42 +909,94 @@
 											</text>
 										</svg>
 									{:else if isLatinTitle}
-										<div class="flex items-center gap-1 font-mono text-[7px] uppercase tracking-[0.16em]" style="color: {activePalette.faint};">
-											<span class="inline-block w-3 h-[1.5px] shrink-0" style="background-color: {activePalette.accent};" aria-hidden="true"></span>
-											<span class="truncate">{kickerLeft} // {dateMeta.year}</span>
-										</div>
-										<h2
-											class="uppercase leading-[0.92] tracking-[-0.01em] line-clamp-2"
-											style="font-family: 'Anton', sans-serif; font-weight: 400; font-size: 32px;"
+										<svg
+											viewBox="0 0 132 108"
+											class="w-full h-full block"
+											preserveAspectRatio="none"
+											role="img"
+											aria-label={rawName}
 										>
-											<span class="block">{titleParts.line1}</span>
-											{#if titleParts.line2}
-												<span class="block">{titleParts.line2}</span>
-											{/if}
-										</h2>
-									{:else}
-										<div class="flex items-center gap-1 font-mono text-[7px] uppercase tracking-[0.16em]" style="color: {activePalette.faint};">
-											<span class="inline-block w-3 h-[1.5px] shrink-0" style="background-color: {activePalette.accent};" aria-hidden="true"></span>
-											<span class="truncate">{kickerLeft} // {dateMeta.year}</span>
-										</div>
-										{#if titleParts.cLen <= 3}
-											<h2
-												class="font-black leading-[0.95] tracking-[-0.03em] whitespace-nowrap {titleParts.zineSingleSize}"
-												style="font-family: 'Anton', 'Noto Sans SC Variable', 'PingFang SC', sans-serif; font-weight: 900; transform: scaleX(0.85); transform-origin: left bottom; width: 117.65%;"
+											<text
+												x="0"
+												y="48"
+												font-size="50"
+												font-weight="400"
+												letter-spacing="-0.5"
+												textLength="130"
+												lengthAdjust="spacingAndGlyphs"
+												fill={activePalette.primary}
+												font-family="'Anton', sans-serif"
+											>
+												{titleParts.line1.toUpperCase()}
+											</text>
+											<text
+												x="0"
+												y="102"
+												font-size="50"
+												font-weight="400"
+												letter-spacing="-0.5"
+												textLength="130"
+												lengthAdjust="spacingAndGlyphs"
+												fill={activePalette.primary}
+												font-family="'Anton', sans-serif"
+											>
+												{titleParts.line2.toUpperCase()}
+											</text>
+										</svg>
+									{:else if titleParts.cLen <= 3}
+										<svg
+											viewBox="0 0 132 108"
+											class="w-full h-full block"
+											preserveAspectRatio="none"
+											role="img"
+											aria-label={rawName}
+										>
+											<text
+												x="0"
+												y="96"
+												font-size="94"
+												font-weight="900"
+												textLength="130"
+												lengthAdjust="spacingAndGlyphs"
+												fill={activePalette.primary}
+												font-family="'Anton', 'Noto Sans SC Variable', 'PingFang SC', sans-serif"
 											>
 												{rawName}
-											</h2>
-										{:else}
-											<h2
-												class="font-black leading-[1.02] tracking-[-0.03em] line-clamp-2 {titleParts.zineSize}"
-												style="font-family: 'Anton', 'Noto Sans SC Variable', 'PingFang SC', sans-serif; font-weight: 900; transform: scaleX(0.85); transform-origin: left bottom; width: 117.65%;"
+											</text>
+										</svg>
+									{:else}
+										<svg
+											viewBox="0 0 132 108"
+											class="w-full h-full block"
+											preserveAspectRatio="none"
+											role="img"
+											aria-label={rawName}
+										>
+											<text
+												x="0"
+												y="48"
+												font-size="49"
+												font-weight="900"
+												textLength="130"
+												lengthAdjust="spacingAndGlyphs"
+												fill={activePalette.primary}
+												font-family="'Anton', 'Noto Sans SC Variable', 'PingFang SC', sans-serif"
 											>
-												<span class="block truncate">{titleParts.line1}</span>
-												{#if titleParts.line2}
-													<span class="block truncate">{titleParts.line2}</span>
-												{/if}
-											</h2>
-										{/if}
+												{titleParts.line1}
+											</text>
+											<text
+												x="0"
+												y="102"
+												font-size="49"
+												font-weight="900"
+												textLength="130"
+												lengthAdjust="spacingAndGlyphs"
+												fill={activePalette.primary}
+												font-family="'Anton', 'Noto Sans SC Variable', 'PingFang SC', sans-serif"
+											>
+												{titleParts.line2}
+											</text>
+										</svg>
 									{/if}
 								</div>
 
