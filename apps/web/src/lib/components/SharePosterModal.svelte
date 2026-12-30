@@ -181,6 +181,7 @@
 	const gameLabel = $derived(String(tournament?.game || '综合电竞赛事').trim());
 	const feeShort = $derived(entryFee > 0 ? `¥${entryFee}` : '免费');
 	const tournamentCover = $derived(String(tournament?.coverImage ?? tournament?.cover_image ?? '').trim());
+	const isLatinTitle = $derived(/^[A-Za-z0-9\s\-_#]+$/.test(rawName));
 
 	const microCopy = $derived.by(() => {
 		const desc = String(tournament?.description ?? '')
@@ -244,9 +245,10 @@
 		const anchorSize = maxLineLen <= 3 ? 'text-[36px]' : maxLineLen <= 4 ? 'text-[28px]' : maxLineLen <= 6 ? 'text-[22px]' : 'text-[18px]';
 		const diagSize = maxLineLen <= 3 ? 'text-[42px]' : maxLineLen <= 4 ? 'text-[34px]' : maxLineLen <= 6 ? 'text-[27px]' : 'text-[22px]';
 		const stagSize = cLen <= 4 ? 'text-[46px]' : cLen <= 7 ? 'text-[38px]' : cLen <= 10 ? 'text-[30px]' : 'text-[24px]';
-		const zineSize = cLen <= 5 ? 'text-[34px]' : cLen <= 8 ? 'text-[24px]' : cLen <= 12 ? 'text-[19px]' : 'text-[16px]';
+		const zineSize = maxLineLen <= 3 ? 'text-[40px]' : maxLineLen <= 4 ? 'text-[32px]' : maxLineLen <= 6 ? 'text-[23px]' : 'text-[18px]';
+		const zineSingleSize = cLen <= 2 ? 'text-[52px]' : 'text-[40px]';
 
-		return { line1, line2, top, lead, tail, frameSize, anchorSize, diagSize, stagSize, zineSize, cLen };
+		return { line1, line2, top, lead, tail, frameSize, anchorSize, diagSize, stagSize, zineSize, zineSingleSize, cLen };
 	});
 
 	$effect(() => {
@@ -882,9 +884,9 @@
 								class="shrink-0 h-[136px] px-4 py-3.5 grid grid-cols-[1.32fr_0.92fr_1fr] items-stretch gap-0"
 								style="background-color: {isInvertedBg ? '#0a0a0a' : palette.bg}; color: {activePalette.primary};"
 							>
-								<!-- 左栏：满高紧凑主标题（消除顶部留白） -->
+								<!-- 左栏：英文 Anton 满高字形 / 中文思源黑体 Heavy 横向压缩 85% -->
 								<div class="pr-2.5 flex flex-col justify-between overflow-hidden h-full">
-									{#if titleParts.cLen <= 6 && /^[A-Za-z0-9\s\-_#]+$/.test(rawName)}
+									{#if isLatinTitle && titleParts.cLen <= 9}
 										<svg
 											viewBox="0 0 132 108"
 											class="w-full h-full block"
@@ -894,29 +896,55 @@
 										>
 											<text
 												x="0"
-												y="95"
-												font-size="94"
-												font-weight="900"
-												letter-spacing="-3"
+												y="96"
+												font-size="96"
+												font-weight="400"
+												letter-spacing="-1"
 												textLength="130"
 												lengthAdjust="spacingAndGlyphs"
 												fill={activePalette.primary}
-												font-family="'IBM Plex Sans', 'Arial Narrow', Impact, sans-serif"
+												font-family="'Anton', sans-serif"
 											>
 												{rawName.toUpperCase()}
 											</text>
 										</svg>
-									{:else}
+									{:else if isLatinTitle}
 										<div class="flex items-center gap-1 font-mono text-[7px] uppercase tracking-[0.16em]" style="color: {activePalette.faint};">
 											<span class="inline-block w-3 h-[1.5px] shrink-0" style="background-color: {activePalette.accent};" aria-hidden="true"></span>
 											<span class="truncate">{kickerLeft} // {dateMeta.year}</span>
 										</div>
 										<h2
-											class="font-black leading-[0.94] tracking-[-0.04em] uppercase break-words {titleParts.zineSize}"
-											style={titleParts.cLen <= 8 ? 'transform: scaleY(1.22); transform-origin: left bottom;' : undefined}
+											class="uppercase leading-[0.92] tracking-[-0.01em] line-clamp-2"
+											style="font-family: 'Anton', sans-serif; font-weight: 400; font-size: 32px;"
 										>
-											{rawName}
+											<span class="block">{titleParts.line1}</span>
+											{#if titleParts.line2}
+												<span class="block">{titleParts.line2}</span>
+											{/if}
 										</h2>
+									{:else}
+										<div class="flex items-center gap-1 font-mono text-[7px] uppercase tracking-[0.16em]" style="color: {activePalette.faint};">
+											<span class="inline-block w-3 h-[1.5px] shrink-0" style="background-color: {activePalette.accent};" aria-hidden="true"></span>
+											<span class="truncate">{kickerLeft} // {dateMeta.year}</span>
+										</div>
+										{#if titleParts.cLen <= 3}
+											<h2
+												class="font-black leading-[0.95] tracking-[-0.03em] whitespace-nowrap {titleParts.zineSingleSize}"
+												style="font-family: 'Anton', 'Noto Sans SC Variable', 'PingFang SC', sans-serif; font-weight: 900; transform: scaleX(0.85); transform-origin: left bottom; width: 117.65%;"
+											>
+												{rawName}
+											</h2>
+										{:else}
+											<h2
+												class="font-black leading-[1.02] tracking-[-0.03em] line-clamp-2 {titleParts.zineSize}"
+												style="font-family: 'Anton', 'Noto Sans SC Variable', 'PingFang SC', sans-serif; font-weight: 900; transform: scaleX(0.85); transform-origin: left bottom; width: 117.65%;"
+											>
+												<span class="block truncate">{titleParts.line1}</span>
+												{#if titleParts.line2}
+													<span class="block truncate">{titleParts.line2}</span>
+												{/if}
+											</h2>
+										{/if}
 									{/if}
 								</div>
 
