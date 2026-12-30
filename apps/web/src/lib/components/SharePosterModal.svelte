@@ -157,21 +157,29 @@
 	const titleParts = $derived.by(() => {
 		const text = rawName;
 		const len = text.length;
-		// 2-line split for anchor / diagonal
+		const compact = text.replace(/\s+/g, '');
+		const cLen = compact.length;
+		// 2-line split for anchor / diagonal (avoid unbalanced splits like "16" / "队单败淘汰")
 		let line1 = text;
 		let line2 = '';
 		const spaceIdx = text.indexOf(' ');
 		if (spaceIdx > 0 && spaceIdx < len - 1 && len <= 18) {
-			line1 = text.slice(0, spaceIdx).trim();
-			line2 = text.slice(spaceIdx + 1).trim();
-		} else if (len > 4) {
-			const mid = Math.ceil(len / 2);
-			line1 = text.slice(0, mid);
-			line2 = text.slice(mid);
+			const a = text.slice(0, spaceIdx).trim();
+			const b = text.slice(spaceIdx + 1).trim();
+			if (Math.abs(a.length - b.length) <= 2) {
+				line1 = a;
+				line2 = b;
+			} else {
+				const mid = Math.ceil(cLen / 2);
+				line1 = compact.slice(0, mid);
+				line2 = compact.slice(mid);
+			}
+		} else if (cLen > 4) {
+			const mid = Math.ceil(cLen / 2);
+			line1 = compact.slice(0, mid);
+			line2 = compact.slice(mid);
 		}
 		// 3-cluster split for staggered (Ref 4)
-		const compact = text.replace(/\s+/g, '');
-		const cLen = compact.length;
 		let top = compact;
 		let lead = '';
 		let tail = '';
@@ -193,11 +201,12 @@
 			lead = compact.slice(1, 2);
 		}
 
-		// Adaptive font sizes so long names never clip
-		const frameSize = len <= 3 ? 'text-[52px]' : len <= 6 ? 'text-[34px]' : len <= 10 ? 'text-[25px]' : 'text-[20px]';
-		const anchorSize = Math.max(line1.length, line2.length) <= 3 ? 'text-[40px]' : Math.max(line1.length, line2.length) <= 5 ? 'text-[31px]' : 'text-[24px]';
-		const diagSize = Math.max(line1.length, line2.length) <= 3 ? 'text-[42px]' : Math.max(line1.length, line2.length) <= 5 ? 'text-[33px]' : 'text-[26px]';
-		const stagSize = cLen <= 4 ? 'text-[46px]' : cLen <= 7 ? 'text-[40px]' : cLen <= 10 ? 'text-[32px]' : 'text-[26px]';
+		// Adaptive font sizes so long names never clip or awkwardly orphan
+		const maxLineLen = Math.max(line1.length, line2.length);
+		const frameSize = cLen <= 3 ? 'text-[52px]' : cLen <= 6 ? 'text-[34px]' : cLen <= 10 ? 'text-[26px]' : 'text-[20px]';
+		const anchorSize = maxLineLen <= 3 ? 'text-[36px]' : maxLineLen <= 4 ? 'text-[28px]' : maxLineLen <= 6 ? 'text-[22px]' : 'text-[18px]';
+		const diagSize = maxLineLen <= 3 ? 'text-[42px]' : maxLineLen <= 4 ? 'text-[34px]' : maxLineLen <= 6 ? 'text-[27px]' : 'text-[22px]';
+		const stagSize = cLen <= 4 ? 'text-[46px]' : cLen <= 7 ? 'text-[38px]' : cLen <= 10 ? 'text-[30px]' : 'text-[24px]';
 
 		return { line1, line2, top, lead, tail, frameSize, anchorSize, diagSize, stagSize };
 	});
@@ -341,7 +350,7 @@
 							<!-- 顶部行：左 micro-copy / 右竖排日期 -->
 							<div class="flex items-start justify-between gap-4">
 								<p
-									class="text-[8.5px] leading-[1.55] max-w-[138px] line-clamp-6"
+									class="text-[8.5px] leading-[1.55] max-w-[152px] line-clamp-6"
 									style="color: {palette.faint};"
 								>
 									{microCopy}
@@ -377,7 +386,7 @@
 							</div>
 
 							<!-- 中央偏左：选框标题 -->
-							<div class="mt-9 w-[238px] max-w-[78%]">
+							<div class="mt-9 w-[262px] max-w-[86%]">
 								<div
 									class="flex items-baseline justify-between font-mono text-[13px] tracking-[0.12em] uppercase leading-none mb-1"
 									style="color: {palette.faint};"
@@ -488,12 +497,12 @@
 											{dateMeta.year}.{dateMeta.startDot}<span class="text-[8px] font-normal">{dateMeta.startDow}</span>
 										</div>
 										{#if dateMeta.hasEnd}
-											<div class="text-[11px] font-semibold tabular-nums" style="color: {palette.primary};">
+											<div class="text-[11px] font-semibold tabular-nums whitespace-nowrap" style="color: {palette.primary};">
 												\ {dateMeta.endDot}<span class="text-[8px] font-normal">{dateMeta.endDow}</span>
 											</div>
 										{:else}
-											<div class="text-[9px]" style="color: {palette.muted};">
-												\ {shareHost || 'tournix'}
+											<div class="text-[10px] font-semibold tabular-nums whitespace-nowrap" style="color: {palette.muted};">
+												\ BO{boCount} · {feeShort}
 											</div>
 										{/if}
 									</div>
@@ -569,7 +578,7 @@
 							<!-- 上部居中错位标题集群 -->
 							<div class="pt-5 flex flex-col items-center">
 								<div class="w-full max-w-[290px]">
-									<div class="text-right pr-6">
+									<div class="text-center pl-8">
 										<span class="font-black leading-none tracking-[-0.02em] {titleParts.stagSize}">{titleParts.top}</span>
 									</div>
 									<div class="flex items-start justify-between gap-2 mt-1.5">
