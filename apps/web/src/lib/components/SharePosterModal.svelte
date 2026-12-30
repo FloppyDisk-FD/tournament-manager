@@ -1,6 +1,6 @@
 <script lang="ts">
 	import QRCode from 'qrcode';
-	import { X, Download, Copy, MessageSquareText, Trophy } from 'lucide-svelte';
+	import { X, Download, Copy, MessageSquareText, Trophy, ImagePlus, Image as ImageIcon, Layers, Droplets } from 'lucide-svelte';
 	import { FORMAT_MAP, TOURNAMENT_STATUS_MAP } from '$lib/constants/tournament';
 	import { success, error } from '$lib/stores/toast.svelte';
 
@@ -18,6 +18,11 @@
 
 	let posterPreset = $state<PosterPreset>('frame');
 	let posterPalette = $state<PosterPalette>('ink');
+	let bgImageUrl = $state('');
+	let bgImageName = $state('');
+	let bgOverlay = $state(40);
+	let bgBlur = $state(0);
+	let bgInputEl: HTMLInputElement | undefined = $state();
 	let qrDataUrl = $state('');
 	let shareUrl = $state('');
 	let shareHost = $state('');
@@ -144,6 +149,7 @@
 	);
 	const gameLabel = $derived(String(tournament?.game || '综合电竞赛事').trim());
 	const feeShort = $derived(entryFee > 0 ? `¥${entryFee}` : '免费');
+	const tournamentCover = $derived(String(tournament?.coverImage ?? tournament?.cover_image ?? '').trim());
 
 	const microCopy = $derived.by(() => {
 		const desc = String(tournament?.description ?? '')
@@ -240,6 +246,53 @@
 		return () => window.removeEventListener('keydown', onKey);
 	});
 
+	$effect(() => {
+		tournament?.id;
+		bgImageUrl = '';
+		bgImageName = '';
+		bgOverlay = 40;
+		bgBlur = 0;
+	});
+
+	function handleBgFile(e: Event) {
+		const input = e.currentTarget as HTMLInputElement;
+		const file = input.files?.[0];
+		if (!file) return;
+		if (!file.type.startsWith('image/')) {
+			error('请选择图片文件');
+			input.value = '';
+			return;
+		}
+		if (file.size > 10 * 1024 * 1024) {
+			error('图片大小不能超过 10MB');
+			input.value = '';
+			return;
+		}
+		const reader = new FileReader();
+		reader.onload = () => {
+			if (typeof reader.result === 'string') {
+				bgImageUrl = reader.result;
+				bgImageName = file.name;
+			}
+		};
+		reader.onerror = () => error('读取图片失败，请重试');
+		reader.readAsDataURL(file);
+		input.value = '';
+	}
+
+	function useTournamentCover() {
+		if (!tournamentCover) return;
+		bgImageUrl = tournamentCover;
+		bgImageName = '赛事封面';
+	}
+
+	function clearBgImage() {
+		bgImageUrl = '';
+		bgImageName = '';
+		bgOverlay = 40;
+		bgBlur = 0;
+	}
+
 	async function downloadPoster() {
 		if (!posterEl || exporting) return;
 		exporting = true;
@@ -296,6 +349,28 @@
 	</div>
 {/snippet}
 
+{#snippet posterBg()}
+	{#if bgImageUrl}
+		<div class="absolute inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
+			<img
+				src={bgImageUrl}
+				alt=""
+				crossorigin={bgImageUrl.startsWith('data:') ? undefined : 'anonymous'}
+				onerror={() => {
+					error('背景图加载失败');
+					clearBgImage();
+				}}
+				class="w-full h-full object-cover"
+				style={bgBlur > 0 ? `filter: blur(${bgBlur}px); transform: scale(1.06);` : undefined}
+			/>
+			<div
+				class="absolute inset-0"
+				style="background-color: {palette.bg}; opacity: {bgOverlay / 100};"
+			></div>
+		</div>
+	{/if}
+{/snippet}
+
 {#snippet qrChip(sizeClass: string)}
 	<div
 		class="bg-white p-1 shrink-0 flex items-center justify-center border"
@@ -344,9 +419,11 @@
 						<!-- 预设 1：选框纵排 (Ref 1) -->
 						<div
 							bind:this={posterEl}
-							class="w-[360px] h-[480px] max-w-full border border-neutral-300 relative overflow-hidden select-none p-6 flex flex-col"
+							class="w-[360px] h-[480px] max-w-full border border-neutral-300 relative overflow-hidden select-none"
 							style="background-color: {palette.bg}; color: {palette.primary};"
 						>
+							{@render posterBg()}
+							<div class="relative z-10 w-full h-full p-6 flex flex-col">
 							<!-- 顶部行：左 micro-copy / 右竖排日期 -->
 							<div class="flex items-start justify-between gap-4">
 								<p
@@ -433,14 +510,17 @@
 									{@render qrChip('w-12 h-12')}
 								</div>
 							</div>
+							</div>
 						</div>
 					{:else if posterPreset === 'anchor'}
 						<!-- 预设 2：底锚三栏 (Ref 2) -->
 						<div
 							bind:this={posterEl}
-							class="w-[360px] h-[480px] max-w-full border border-neutral-300 relative overflow-hidden select-none p-6 flex flex-col justify-between"
+							class="w-[360px] h-[480px] max-w-full border border-neutral-300 relative overflow-hidden select-none"
 							style="background-color: {palette.bg}; color: {palette.primary};"
 						>
+							{@render posterBg()}
+							<div class="relative z-10 w-full h-full p-6 flex flex-col justify-between">
 							<!-- 顶部双栏 micro-copy -->
 							<div class="grid grid-cols-[1fr_1.45fr] gap-5">
 								<p class="text-[8.5px] leading-[1.55] line-clamp-6" style="color: {palette.faint};">
@@ -508,14 +588,17 @@
 									</div>
 								</div>
 							</div>
+							</div>
 						</div>
 					{:else if posterPreset === 'diagonal'}
 						<!-- 预设 3：对角落版 (Ref 3) -->
 						<div
 							bind:this={posterEl}
-							class="w-[360px] h-[480px] max-w-full border border-neutral-300 relative overflow-hidden select-none p-6 flex flex-col justify-between"
+							class="w-[360px] h-[480px] max-w-full border border-neutral-300 relative overflow-hidden select-none"
 							style="background-color: {palette.bg}; color: {palette.primary};"
 						>
+							{@render posterBg()}
+							<div class="relative z-10 w-full h-full p-6 flex flex-col justify-between">
 							<!-- 顶部对角：左上日期+X / 右上 micro-copy -->
 							<div class="flex items-start justify-between gap-4">
 								<div class="space-y-2.5 shrink-0">
@@ -567,14 +650,17 @@
 									</div>
 								</div>
 							</div>
+							</div>
 						</div>
 					{:else if posterPreset === 'staggered'}
 						<!-- 预设 4：错位居中 (Ref 4) -->
 						<div
 							bind:this={posterEl}
-							class="w-[360px] h-[480px] max-w-full border border-neutral-300 relative overflow-hidden select-none p-6 flex flex-col justify-between"
+							class="w-[360px] h-[480px] max-w-full border border-neutral-300 relative overflow-hidden select-none"
 							style="background-color: {palette.bg}; color: {palette.primary};"
 						>
+							{@render posterBg()}
+							<div class="relative z-10 w-full h-full p-6 flex flex-col justify-between">
 							<!-- 上部居中错位标题集群 -->
 							<div class="pt-5 flex flex-col items-center">
 								<div class="w-full max-w-[290px]">
@@ -628,6 +714,7 @@
 									<span class="font-mono text-[8px]" style="color: {palette.faint};">{feeShort}</span>
 								</div>
 							</div>
+							</div>
 						</div>
 					{:else}
 						<!-- 预设 5：经典网格 (Classic) -->
@@ -636,6 +723,8 @@
 							class="w-[340px] max-w-full border-2 overflow-hidden relative"
 							style="background-color: {palette.bg}; color: {palette.primary}; border-color: {posterPalette === 'cobalt' ? palette.hairline : '#0a0a0a'}; background-image: linear-gradient(to right, {palette.gridLine} 1px, transparent 1px), linear-gradient(to bottom, {palette.gridLine} 1px, transparent 1px); background-size: 20px 20px;"
 						>
+							{@render posterBg()}
+							<div class="relative z-10">
 							<div class="h-1.5 w-full" style="background-color: {palette.accent};"></div>
 							<div class="p-5 space-y-5">
 								<!-- Brand & Status -->
@@ -696,6 +785,7 @@
 										{/if}
 									</div>
 								</div>
+							</div>
 							</div>
 						</div>
 					{/if}
@@ -802,6 +892,87 @@
 								</button>
 							{/each}
 						</div>
+					</div>
+
+					<!-- 背景图 -->
+					<div class="space-y-2">
+						<div class="flex items-center justify-between gap-2">
+							<span class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">背景</span>
+							{#if bgImageUrl}
+								<div class="flex items-center gap-1.5 min-w-0">
+									<span class="text-xs font-medium text-neutral-700 truncate max-w-[140px]" title={bgImageName}>{bgImageName}</span>
+									<button
+										type="button"
+										onclick={clearBgImage}
+										aria-label="清除背景图"
+										title="清除背景图"
+										class="w-5 h-5 inline-flex items-center justify-center border border-neutral-300 text-neutral-500 hover:border-black hover:text-black transition-colors shrink-0"
+									>
+										<X size={11} aria-hidden="true" />
+									</button>
+								</div>
+							{/if}
+						</div>
+						<input
+							bind:this={bgInputEl}
+							type="file"
+							accept="image/*"
+							onchange={handleBgFile}
+							class="hidden"
+							aria-label="上传海报背景图"
+						/>
+						<div class="flex items-center gap-2">
+							<button
+								type="button"
+								onclick={() => bgInputEl?.click()}
+								class="flex-1 py-2 px-3 bg-white text-black font-semibold text-xs border border-neutral-300 hover:border-black transition-colors inline-flex items-center justify-center gap-1.5"
+							>
+								<ImagePlus size={14} class="shrink-0" aria-hidden="true" />
+								{bgImageUrl ? '更换背景图' : '上传背景图'}
+							</button>
+							{#if tournamentCover}
+								<button
+									type="button"
+									onclick={useTournamentCover}
+									title="使用赛事封面"
+									aria-label="使用赛事封面"
+									class="py-2 px-3 bg-white text-black font-semibold text-xs border border-neutral-300 hover:border-black transition-colors inline-flex items-center justify-center gap-1.5 shrink-0"
+								>
+									<ImageIcon size={14} class="shrink-0" aria-hidden="true" />
+									封面
+								</button>
+							{/if}
+						</div>
+						{#if bgImageUrl}
+							<div class="border border-neutral-200 bg-neutral-50 p-2.5 space-y-2">
+								<label class="flex items-center gap-2.5" title="遮罩浓度">
+									<Layers size={13} class="text-neutral-500 shrink-0" aria-hidden="true" />
+									<input
+										type="range"
+										min="0"
+										max="85"
+										step="5"
+										bind:value={bgOverlay}
+										aria-label="背景遮罩浓度"
+										class="flex-1 accent-black h-1.5 cursor-pointer"
+									/>
+									<span class="font-mono text-[11px] text-neutral-600 tabular-nums w-8 text-right shrink-0">{bgOverlay}%</span>
+								</label>
+								<label class="flex items-center gap-2.5" title="背景模糊">
+									<Droplets size={13} class="text-neutral-500 shrink-0" aria-hidden="true" />
+									<input
+										type="range"
+										min="0"
+										max="8"
+										step="1"
+										bind:value={bgBlur}
+										aria-label="背景模糊度"
+										class="flex-1 accent-black h-1.5 cursor-pointer"
+									/>
+									<span class="font-mono text-[11px] text-neutral-600 tabular-nums w-8 text-right shrink-0">{bgBlur}px</span>
+								</label>
+							</div>
+						{/if}
 					</div>
 
 					<div class="space-y-2 pt-1">
