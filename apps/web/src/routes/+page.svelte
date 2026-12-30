@@ -9,7 +9,7 @@
 	import { FORMAT_MAP } from '$lib/constants/tournament';
 	import { detectLang, translate, type Lang, type TKey } from '$lib/stores/i18n.svelte';
 
-	import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play, Trophy } from 'lucide-svelte';
+	import { ArrowRight, ArrowUpRight, ChevronLeft, ChevronRight, Pause, Play, Trophy } from 'lucide-svelte';
 
 	let lang = $state<Lang>(detectLang());
 	function t(key: TKey) { return translate(key, lang); }
@@ -134,28 +134,28 @@
 <!-- Hero: 瑞士编辑部白底头版 -->
 <section class="bg-white border-b-2 border-black px-4 md:px-8 lg:px-16 pt-6 pb-12 md:pt-8 md:pb-16">
 	<div class="max-w-7xl mx-auto">
-		<!-- 顶部精密等宽索引条 -->
-		<div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-8 md:mb-10 border-b border-neutral-200 font-mono text-[11px] uppercase tracking-[0.12em] text-neutral-500">
-			<span class="inline-flex items-center gap-2">
-				<span class="w-1.5 h-1.5 bg-accent shrink-0" aria-hidden="true"></span>
-				TOURNIX // 电竞赛事编排平台
+		<!-- 顶部精密等宽数据条 -->
+		<div class="flex flex-wrap items-center justify-end gap-5 pb-4 mb-8 md:mb-10 border-b border-neutral-200 font-mono text-xs tabular-nums">
+			<span class="inline-flex items-center gap-1.5 text-neutral-600" title="公开赛事">
+				<Trophy size={13} class="text-neutral-400 shrink-0" aria-hidden="true" />
+				<strong class="text-black font-semibold">{allTournaments.length}</strong>
 			</span>
-			<div class="flex items-center gap-5 tabular-nums">
-				<span>公开 <strong class="text-black font-semibold">{allTournaments.length}</strong></span>
-				<span>进行中 <strong class="text-accent font-semibold">{ongoingCount}</strong></span>
-				<span>报名中 <strong class="text-black font-semibold">{openCount}</strong></span>
-			</div>
+			<span class="inline-flex items-center gap-1.5 text-neutral-600" title="进行中">
+				<span class="w-1.5 h-1.5 rounded-full bg-accent status-dot shrink-0" aria-hidden="true"></span>
+				<strong class="text-accent font-semibold">{ongoingCount}</strong>
+			</span>
+			<span class="inline-flex items-center gap-1.5 text-neutral-600" title="报名中">
+				<span class="w-1.5 h-1.5 rounded-full bg-black shrink-0" aria-hidden="true"></span>
+				<strong class="text-black font-semibold">{openCount}</strong>
+			</span>
 		</div>
 
 		<div class="grid grid-cols-1 lg:grid-cols-[1.1fr_1fr] gap-8 lg:gap-14 items-center">
-			<!-- 左侧：标题 + 说明 + 克制 CTA -->
+			<!-- 左侧：标题 + 克制 CTA -->
 			<div>
-				<h1 class="font-black text-4xl md:text-6xl leading-[1.08] tracking-[-0.035em] text-black mb-5">
+				<h1 class="font-black text-4xl md:text-6xl leading-[1.08] tracking-[-0.035em] text-black mb-8">
 					电竞赛事<br />管理平台
 				</h1>
-				<p class="text-sm md:text-base text-neutral-600 max-w-lg leading-relaxed mb-8">
-					创建和管理你的电竞赛事。支持单败淘汰、双败淘汰、循环联赛与瑞士轮四种赛制，内置签到排种与 OBS 实时直播挂件。
-				</p>
 
 				<div class="flex flex-wrap items-center gap-3">
 					<a
@@ -173,9 +173,9 @@
 					</a>
 					<a
 						href="/tournaments/archived"
-						class="inline-flex items-center justify-center min-h-11 px-3 text-xs font-semibold uppercase tracking-[0.08em] text-neutral-500 hover:text-black transition-colors duration-150"
+						class="inline-flex items-center justify-center min-h-11 px-3 text-xs font-semibold text-neutral-500 hover:text-black transition-colors duration-150"
 					>
-						历史归档 →
+						归档
 					</a>
 				</div>
 			</div>
@@ -338,63 +338,53 @@
 <!-- Tournament List -->
 <section id="tournaments" class="px-4 md:px-8 lg:px-16 py-10 md:py-14">
 	<div class="max-w-7xl mx-auto">
-		<!-- 标题行 -->
-		<div class="flex items-end justify-between gap-4 pb-4 border-b border-black mb-6 flex-wrap">
-			<div>
-				<div class="flex items-center gap-2 mb-1">
-					<span class="w-1.5 h-1.5 bg-accent shrink-0" aria-hidden="true"></span>
-					<span class="font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-500">Index</span>
-				</div>
+		<!-- 标题 + 筛选 + 目录入口（单行瑞士标尺） -->
+		<div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-black mb-7">
+			<div class="flex flex-wrap items-center gap-5">
 				<h2 class="font-black text-2xl tracking-[-0.03em] text-black">全部赛事</h2>
+				<div class="flex flex-wrap gap-0 border border-black bg-white w-fit" role="tablist" aria-label="赛事状态筛选">
+					{#each filters as f, i}
+						{#if f.href}
+							<a
+								href={f.href}
+								class={cn(
+									'px-4 py-1.5 text-xs font-semibold tracking-wide transition-colors duration-150 inline-flex items-center justify-center gap-1',
+									i > 0 ? 'border-l border-neutral-300' : '',
+									currentStatus === f.value
+										? 'bg-black text-white'
+										: 'bg-white text-neutral-700 hover:text-black hover:bg-neutral-50'
+								)}
+							>
+								{f.label}
+								<ArrowUpRight size={12} class="shrink-0" aria-hidden="true" />
+							</a>
+						{:else}
+							<button
+								role="tab"
+								aria-selected={currentStatus === f.value}
+								onclick={() => setFilter(f.value)}
+								class={cn(
+									'px-4 py-1.5 text-xs font-semibold tracking-wide transition-colors duration-150',
+									i > 0 ? 'border-l border-neutral-300' : '',
+									currentStatus === f.value
+										? 'bg-black text-white'
+										: 'bg-white text-neutral-700 hover:text-black hover:bg-neutral-50'
+								)}
+							>
+								{f.label}
+							</button>
+						{/if}
+					{/each}
+				</div>
 			</div>
-			<div class="flex items-center gap-5 font-mono text-xs text-neutral-500">
-				{#if allTournaments.length > 0}
-					<span class="tabular-nums">
-						{currentStatus
-							? `${visibleTournaments.length} 场匹配`
-							: `共 ${allTournaments.length} 场`}
-					</span>
-				{/if}
-				<a href="/tournaments" class="font-sans font-semibold text-black hover:text-accent transition-colors inline-flex items-center gap-1">
-					全部目录 <ArrowRight size={12} aria-hidden="true" />
-				</a>
-			</div>
-		</div>
-
-		<!-- Filter -->
-		<div class="flex flex-wrap gap-0 mb-7 border border-black bg-white w-fit" role="tablist" aria-label="赛事状态筛选">
-			{#each filters as f, i}
-				{#if f.href}
-					<a
-						href={f.href}
-						class={cn(
-							'px-5 py-2 text-xs font-semibold tracking-wide transition-colors duration-150 inline-flex items-center justify-center gap-1',
-							i > 0 ? 'border-l border-neutral-300' : '',
-							currentStatus === f.value
-								? 'bg-black text-white'
-								: 'bg-white text-neutral-700 hover:text-black hover:bg-neutral-50'
-						)}
-					>
-						{f.label}
-						<ArrowRight size={11} class="shrink-0" aria-hidden="true" />
-					</a>
-				{:else}
-					<button
-						role="tab"
-						aria-selected={currentStatus === f.value}
-						onclick={() => setFilter(f.value)}
-						class={cn(
-							'px-5 py-2 text-xs font-semibold tracking-wide transition-colors duration-150',
-							i > 0 ? 'border-l border-neutral-300' : '',
-							currentStatus === f.value
-								? 'bg-black text-white'
-								: 'bg-white text-neutral-700 hover:text-black hover:bg-neutral-50'
-						)}
-					>
-						{f.label}
-					</button>
-				{/if}
-			{/each}
+			<a
+				href="/tournaments"
+				aria-label="查看全部赛事"
+				title="全部赛事"
+				class="w-9 h-9 inline-flex items-center justify-center border border-neutral-300 bg-white text-black hover:border-black hover:bg-black hover:text-white transition-colors shrink-0"
+			>
+				<ArrowUpRight size={16} aria-hidden="true" />
+			</a>
 		</div>
 
 		{#if visibleTournaments.length === 0}

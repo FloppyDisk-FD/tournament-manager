@@ -8,7 +8,7 @@
 		right?: import('svelte').Snippet;
 	}
 
-	let { title, watermark = '', badge, meta, right }: Props = $props();
+	let { title, watermark: _watermark = '', badge, meta, right }: Props = $props();
 </script>
 
 <div class="flex items-center justify-between gap-3 px-4 py-3 bg-neutral-50 border-b border-black">
@@ -22,13 +22,9 @@
 			<span class="text-xs font-mono text-neutral-500 tabular-nums shrink-0">{meta}</span>
 		{/if}
 	</div>
-	<div class="flex items-center gap-3 shrink-0">
-		{#if right}
+	{#if right}
+		<div class="flex items-center gap-3 shrink-0">
 			{@render right()}
-		{:else if watermark}
-			<span class="hidden sm:inline font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-400 select-none">
-				{watermark}
-			</span>
-		{/if}
-	</div>
+		</div>
+	{/if}
 </div>

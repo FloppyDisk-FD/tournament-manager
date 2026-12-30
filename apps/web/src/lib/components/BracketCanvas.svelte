@@ -2,6 +2,7 @@
 	import { onMount, tick } from 'svelte';
 	import {
 		ArrowRight,
+		HelpCircle,
 		Maximize2,
 		RefreshCw,
 		Search,
@@ -69,6 +70,7 @@
 	let hoveredTeamId = $state<string | null>(null);
 	let pinnedTeamId = $state<string | null>(null);
 	let searchOpen = $state(false);
+	let legendOpen = $state(false);
 	let searchQuery = $state('');
 	let searchWrapEl: HTMLElement | undefined = $state();
 	const activeTeamId = $derived(pinnedTeamId ?? hoveredTeamId);
@@ -1420,10 +1422,11 @@
 						<button
 							type="button"
 							onclick={() => (searchOpen = !searchOpen)}
-							class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-black border border-black bg-white hover:bg-neutral-100 transition-colors duration-150 whitespace-nowrap"
+							aria-label="定位战队"
+							title="定位战队"
+							class="inline-flex items-center justify-center w-8 h-7 border border-black bg-white hover:bg-neutral-100 transition-colors duration-150"
 						>
-							<Search size={12} class="shrink-0" aria-hidden="true" />
-							<span>定位战队</span>
+							<Search size={14} class="shrink-0" aria-hidden="true" />
 						</button>
 						{#if searchOpen}
 							<div class="absolute left-0 top-full mt-1 w-60 bg-white border border-black shadow-lg z-50">
@@ -1478,21 +1481,22 @@
 							type="button"
 							onclick={() => onRefresh?.()}
 							disabled={refreshing}
-							class="px-2 py-1 text-xs font-black inline-flex items-center gap-1 hover:bg-neutral-100 disabled:opacity-50 transition-colors whitespace-nowrap"
-							title="立即刷新赛程"
+							aria-label="刷新赛程"
+							title="刷新赛程"
+							class="w-8 h-7 inline-flex items-center justify-center hover:bg-neutral-100 disabled:opacity-50 transition-colors"
 						>
-							<RefreshCw size={12} class="{refreshing ? 'animate-spin' : ''} shrink-0" aria-hidden="true" />
-							<span class="hidden sm:inline">刷新</span>
+							<RefreshCw size={14} class="{refreshing ? 'animate-spin' : ''} shrink-0" aria-hidden="true" />
 						</button>
 						{#if onToggleAutoRefresh}
 							<button
 								type="button"
 								onclick={onToggleAutoRefresh}
-								class="px-2 py-1 text-xs font-black border-l border-black inline-flex items-center gap-1 transition-colors whitespace-nowrap {autoRefresh ? 'bg-black text-white' : 'bg-white text-neutral-600 hover:bg-neutral-100'}"
+								aria-label="15 秒自动刷新"
+								title="15 秒自动刷新"
+								class="w-7 h-7 border-l border-black inline-flex items-center justify-center transition-colors {autoRefresh ? 'bg-black text-white' : 'bg-white text-neutral-600 hover:bg-neutral-100'}"
 								aria-pressed={autoRefresh}
 							>
-								<span class="w-1.5 h-1.5 rounded-full {autoRefresh ? 'bg-accent status-dot' : 'bg-neutral-300'}" aria-hidden="true"></span>
-								<span>15s 自动</span>
+								<span class="w-2 h-2 rounded-full {autoRefresh ? 'bg-accent status-dot' : 'bg-neutral-300'}" aria-hidden="true"></span>
 							</button>
 						{/if}
 					</div>
@@ -1503,45 +1507,83 @@
 					<button
 						type="button"
 						onclick={() => zoomBy(-0.1)}
-						class="px-2 py-1 hover:bg-neutral-100 transition-colors"
+						class="w-7 h-7 inline-flex items-center justify-center hover:bg-neutral-100 transition-colors"
 						aria-label="缩小"
+						title="缩小"
 					>
-						<ZoomOut size={13} aria-hidden="true" />
+						<ZoomOut size={14} aria-hidden="true" />
 					</button>
 					<button
 						type="button"
 						onclick={() => setScale(1)}
-						class="px-2 py-1 text-xs font-black border-x border-black tabular-nums hover:bg-neutral-100 transition-colors min-w-[46px]"
+						class="px-2 h-7 text-xs font-mono font-semibold border-x border-black tabular-nums hover:bg-neutral-100 transition-colors min-w-[48px]"
 						aria-label="重置缩放为 100%"
+						title="重置为 100%"
 					>
 						{Math.round(scale * 100)}%
 					</button>
 					<button
 						type="button"
 						onclick={() => zoomBy(0.1)}
-						class="px-2 py-1 hover:bg-neutral-100 transition-colors"
+						class="w-7 h-7 inline-flex items-center justify-center hover:bg-neutral-100 transition-colors"
 						aria-label="放大"
+						title="放大"
 					>
-						<ZoomIn size={13} aria-hidden="true" />
+						<ZoomIn size={14} aria-hidden="true" />
 					</button>
 					<button
 						type="button"
 						onclick={() => fitToScreen(SCALE_MIN)}
-						class="px-2 py-1 text-xs font-black border-l border-black inline-flex items-center gap-1 hover:bg-neutral-100 transition-colors whitespace-nowrap"
-						title="适应屏幕宽度"
+						aria-label="适应屏幕"
+						title="适应屏幕"
+						class="w-7 h-7 border-l border-black inline-flex items-center justify-center hover:bg-neutral-100 transition-colors"
 					>
-						<Maximize2 size={11} class="shrink-0" aria-hidden="true" />
-						<span class="hidden sm:inline">适应屏幕</span>
+						<Maximize2 size={14} class="shrink-0" aria-hidden="true" />
 					</button>
+				</div>
+
+				<!-- 图例说明弹窗 -->
+				<div class="relative">
+					<button
+						type="button"
+						onclick={() => (legendOpen = !legendOpen)}
+						aria-label="图例说明"
+						title="图例说明"
+						aria-expanded={legendOpen}
+						class="w-8 h-7 inline-flex items-center justify-center border border-black transition-colors {legendOpen ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-100'}"
+					>
+						<HelpCircle size={14} aria-hidden="true" />
+					</button>
+					{#if legendOpen}
+						<div class="absolute right-0 top-full mt-1 w-48 bg-white border border-black shadow-lg z-50 p-3 space-y-2 font-mono text-[11px] text-neutral-700">
+							<div class="flex items-center gap-2">
+								<span class="w-5 h-[2px] bg-black inline-block shrink-0"></span>
+								<span>已决晋级</span>
+							</div>
+							<div class="flex items-center gap-2">
+								<span class="w-5 h-0 border-t-[1.5px] border-dashed border-neutral-400 inline-block shrink-0"></span>
+								<span>待决路线</span>
+							</div>
+							<div class="flex items-center gap-2">
+								<span class="w-5 h-[2.5px] bg-accent inline-block shrink-0"></span>
+								<span>路径追踪</span>
+							</div>
+							<div class="flex items-center gap-2">
+								<span class="w-2 h-2 rounded-full bg-accent inline-block shrink-0"></span>
+								<span>LIVE 进行中</span>
+							</div>
+						</div>
+					{/if}
 				</div>
 
 				{#if embedded && tournament?.id}
 					<a
 						href="/tournaments/{tournament.id}/bracket"
-						class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-black bg-black text-white hover:bg-accent transition-colors whitespace-nowrap"
+						aria-label="全屏赛程图"
+						title="全屏赛程图"
+						class="inline-flex items-center justify-center w-8 h-7 bg-black text-white hover:bg-accent transition-colors"
 					>
-						<span>全屏树状图</span>
-						<ExternalLink size={11} class="shrink-0" aria-hidden="true" />
+						<ExternalLink size={14} class="shrink-0" aria-hidden="true" />
 					</a>
 				{/if}
 			</div>
@@ -1597,31 +1639,6 @@
 					{/if}
 				</div>
 			</div>
-		</div>
-
-		<!-- 图例栏 -->
-		<div class="border-t border-neutral-200 bg-neutral-50 px-4 py-2 flex flex-wrap items-center gap-x-5 gap-y-1.5 font-mono text-[11px] font-medium uppercase tracking-wider text-neutral-600">
-			<span class="inline-flex items-center gap-1.5">
-				<span class="w-4 h-[2px] bg-black inline-block"></span>
-				已决晋级
-			</span>
-			<span class="inline-flex items-center gap-1.5">
-				<span class="w-4 h-0 border-t-[1.5px] border-dashed border-neutral-400 inline-block"></span>
-				待决路线
-			</span>
-			<span class="inline-flex items-center gap-1.5">
-				<span class="w-4 h-[2.5px] bg-accent inline-block"></span>
-				路径追踪
-			</span>
-			<span class="inline-flex items-center gap-1.5">
-				<span class="w-1.5 h-1.5 rounded-full bg-accent inline-block"></span>
-				LIVE 进行中
-			</span>
-			<span class="inline-flex items-center gap-1.5 text-amber-700">弃权 W/O</span>
-			<span class="inline-flex items-center gap-1.5 text-neutral-400">轮空 BYE</span>
-			<span class="ml-auto text-neutral-400 normal-case font-bold hidden sm:inline">
-				提示：拖拽画布平移 · Ctrl/⌘ + 滚轮缩放 · 点击队名锁定晋级路线
-			</span>
 		</div>
 	</div>
 {/if}

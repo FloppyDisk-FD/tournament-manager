@@ -1,6 +1,5 @@
 <script lang="ts">
-	import { ArrowRight, History, Trophy } from 'lucide-svelte';
-	import BackLink from '$lib/components/BackLink.svelte';
+	import { ArrowUpRight, History, Trophy } from 'lucide-svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import HeroHeader from '$lib/components/HeroHeader.svelte';
 	import { FORMAT_MAP } from '$lib/constants/tournament';
@@ -23,11 +22,7 @@
 </svelte:head>
 
 <div class="max-w-5xl mx-auto px-4 md:px-8 py-8 md:py-10 animate-enter">
-	<div class="mb-5">
-		<BackLink href="/">← 返回首页</BackLink>
-	</div>
-
-	<HeroHeader title="历史赛事" en="Records" badge="Archive" subtitle="已结束赛事自动归档，可回溯查看赛程、比分与最终排名" />
+	<HeroHeader title="历史赛事" meta={String(tournaments.length)} />
 
 	{#if tournaments.length === 0}
 		<EmptyState icon={Trophy} title="暂无已结束赛事" description="赛事结束后会自动出现在这里" />
@@ -52,17 +47,18 @@
 						<span class="font-mono text-xs text-neutral-400 hidden sm:block mr-2 tabular-nums">{fmtDate(t.startDate ?? t.createdAt)}</span>
 						<a
 							href="/tournaments/{t.id}"
-							class="inline-flex items-center gap-1 text-xs font-semibold text-black border border-neutral-300 px-3 py-1.5 bg-white hover:border-black transition-colors"
+							aria-label="查看赛事详情"
+							title="赛事详情"
+							class="inline-flex items-center justify-center w-8 h-8 text-black border border-neutral-300 bg-white hover:border-black transition-colors"
 						>
-							查看详情
+							<ArrowUpRight size={15} class="shrink-0" aria-hidden="true" />
 						</a>
 						<a
 							href="/tournaments/{t.id}/review"
 							class="inline-flex items-center gap-1.5 text-xs font-semibold bg-black text-white border border-black px-3 py-1.5 hover:bg-accent hover:border-accent transition-colors"
 						>
 							<History size={13} class="shrink-0" aria-hidden="true" />
-							赛事回顾
-							<ArrowRight size={13} class="shrink-0 group-hover:translate-x-0.5 transition-transform" aria-hidden="true" />
+							回顾
 						</a>
 					</div>
 				</div>

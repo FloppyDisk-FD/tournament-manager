@@ -236,26 +236,29 @@
 				<a
 					href="/tournaments"
 					aria-current={isNavActive('/tournaments') ? 'page' : undefined}
+					title="发现赛事"
 					class="py-1.5 text-sm font-medium border-b-2 transition-colors duration-150 inline-flex items-center gap-1.5 whitespace-nowrap {isNavActive('/tournaments') ? 'text-white border-accent font-semibold' : 'text-neutral-400 border-transparent hover:text-white'}"
 				>
 					<Compass size={14} class="shrink-0" aria-hidden="true" />
-					发现赛事
+					赛事
 				</a>
 				<a
 					href="/teams"
 					aria-current={isNavActive('/teams') ? 'page' : undefined}
+					title="队伍库"
 					class="py-1.5 text-sm font-medium border-b-2 transition-colors duration-150 inline-flex items-center gap-1.5 whitespace-nowrap {isNavActive('/teams') ? 'text-white border-accent font-semibold' : 'text-neutral-400 border-transparent hover:text-white'}"
 				>
 					<Users size={14} class="shrink-0" aria-hidden="true" />
-					队伍库
+					队伍
 				</a>
 				<a
 					href="/tournaments/archived"
 					aria-current={isNavActive('/tournaments/archived') ? 'page' : undefined}
+					title="历史归档"
 					class="py-1.5 text-sm font-medium border-b-2 transition-colors duration-150 inline-flex items-center gap-1.5 whitespace-nowrap {isNavActive('/tournaments/archived') ? 'text-white border-accent font-semibold' : 'text-neutral-400 border-transparent hover:text-white'}"
 				>
 					<Archive size={14} class="shrink-0" aria-hidden="true" />
-					历史归档
+					归档
 				</a>
 			</div>
 		</div>
@@ -338,12 +341,9 @@
 								{/if}
 							</div>
 							<div class="border-t border-black px-3 py-2.5 flex items-center justify-between gap-3 bg-neutral-50">
-								<div class="min-w-0">
-									<p class="text-xs font-bold text-black">系统通知</p>
-									<p class="text-[11px] text-neutral-400 font-bold">浏览器桌面推送提醒</p>
-								</div>
+								<p class="text-xs font-bold text-black">桌面推送</p>
 								{#if !pushSupported}
-									<span class="text-[11px] text-neutral-400 font-bold shrink-0">浏览器不支持</span>
+									<span class="text-[11px] text-neutral-400 font-bold shrink-0">不支持</span>
 								{:else}
 									<button
 										onclick={togglePush}
@@ -385,9 +385,8 @@
 						{t('nav.admin')}
 					</a>
 				{/if}
-				<button onclick={logout} class="hidden md:inline-flex py-1.5 text-sm font-bold text-neutral-400 hover:text-accent transition-colors duration-150 press items-center gap-1.5 whitespace-nowrap" aria-label={t('nav.logout')}>
-					<LogOut size={15} class="shrink-0" aria-hidden="true" />
-					{t('nav.logout')}
+				<button onclick={logout} class="hidden md:inline-flex min-h-9 min-w-9 text-neutral-400 hover:text-accent transition-colors duration-150 press items-center justify-center" aria-label={t('nav.logout')} title={t('nav.logout')}>
+					<LogOut size={16} class="shrink-0" aria-hidden="true" />
 				</button>
 			{:else}
 				<a

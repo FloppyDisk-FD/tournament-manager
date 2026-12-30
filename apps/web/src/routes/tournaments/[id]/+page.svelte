@@ -19,7 +19,7 @@
 	import { renderMarkdown } from '$lib/utils/markdown';
 	import SharePosterModal from '$lib/components/SharePosterModal.svelte';
 	import BracketCanvas from '$lib/components/BracketCanvas.svelte';
-import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'lucide-svelte';
+import { ArrowRight, ArrowUpRight, Award, ChartLine, Coins, GitFork, History, Maximize2, Share2, Swords, Trophy, Users } from 'lucide-svelte';
 
 	let { data } = $props();
 
@@ -555,9 +555,9 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 		<div class="min-w-0 flex-1">
 			<div class="flex items-center gap-2.5 mb-2 flex-wrap">
 				<StatusBadge status={t.status} />
-				<span class="font-mono text-[11px] uppercase tracking-[0.08em] text-neutral-500">
-					{[t.game, FORMAT_MAP[t.format], `${teams.length}/${t.maxTeams} 队`].filter(Boolean).join(' / ')}
-				</span>
+				{#if t.game}
+					<span class="font-mono text-[11px] uppercase tracking-[0.08em] text-neutral-500">{t.game}</span>
+				{/if}
 			</div>
 			<h1 class="font-black text-2xl md:text-4xl tracking-[-0.03em] text-black">{t.name}</h1>
 		</div>
@@ -565,18 +565,21 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 			<button
 				type="button"
 				onclick={() => (shareOpen = true)}
-				class="inline-flex items-center gap-1.5 min-h-10 px-4 text-xs font-semibold border border-neutral-300 bg-white text-black hover:border-black transition-colors whitespace-nowrap"
+				aria-label="分享或生成海报"
+				title="分享 / 海报"
+				class="inline-flex items-center justify-center w-10 h-10 border border-neutral-300 bg-white text-black hover:border-black transition-colors shrink-0"
 			>
-				<Share2 size={14} class="shrink-0" aria-hidden="true" />
-				分享 / 海报
+				<Share2 size={15} class="shrink-0" aria-hidden="true" />
 			</button>
 			{#if t.status === 'completed'}
 				<Button href="/tournaments/{t.id}/review" variant="secondary" class="whitespace-nowrap">
-					赛事回顾 →
+					<History size={14} class="shrink-0" aria-hidden="true" />
+					回顾
 				</Button>
 			{/if}
 			<Button href="/tournaments/{t.id}/bracket" class="whitespace-nowrap">
-				全屏赛程图 →
+				<Maximize2 size={14} class="shrink-0" aria-hidden="true" />
+				赛程图
 			</Button>
 		</div>
 	</div>
@@ -624,11 +627,9 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 	{/if}
 
 	{#if sponsorList.length > 0}
-		<div class="border border-black bg-white mb-6 flex flex-col sm:flex-row sm:items-stretch overflow-hidden">
-			<div class="bg-black text-white px-4 py-2.5 flex items-center gap-2 shrink-0">
-				<span class="w-[3px] h-4 bg-accent shrink-0" aria-hidden="true"></span>
-				<span class="font-bold text-xs tracking-wide whitespace-nowrap">赛事赞助</span>
-				<span class="font-mono text-[11px] text-white/50 uppercase tracking-[0.14em] whitespace-nowrap">Partners</span>
+		<div class="border border-black bg-white mb-6 flex items-stretch overflow-hidden">
+			<div class="bg-black text-white px-3.5 py-2.5 flex items-center justify-center shrink-0" title="赛事赞助" aria-label="赛事赞助">
+				<Award size={15} class="text-accent shrink-0" aria-hidden="true" />
 			</div>
 			<div class="flex-1 px-3 py-2 bg-neutral-50 flex flex-wrap items-center gap-2">
 				{#each sponsorList as s, i}
@@ -745,32 +746,33 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 				</div>
 			{/if}
 			<div class="grid grid-cols-2 md:grid-cols-4 border-y border-black bg-white mb-6 divide-x divide-neutral-200">
-				{#each [{ label: 'FORMAT / 赛制', value: FORMAT_MAP[t.format] }, { label: 'TEAMS / 队伍', value: `${teams.length} / ${t.maxTeams}` }, { label: 'SERIES / 局数', value: `BO${t.boCount}` }, { label: 'STATUS / 状态', value: TOURNAMENT_STATUS_MAP[t.status]?.label ?? t.status }] as stat}
-					<div class="p-4 md:p-5">
-						<div class="font-mono text-[11px] text-neutral-400 uppercase tracking-[0.12em]">{stat.label}</div>
-						<div class="font-bold text-lg md:text-xl mt-1.5 text-black tabular-nums">{stat.value}</div>
-					</div>
-				{/each}
+				<div class="p-4 flex items-center gap-3" title="赛制">
+					<GitFork size={16} class="text-neutral-400 shrink-0" aria-hidden="true" />
+					<span class="font-bold text-base md:text-lg text-black truncate">{FORMAT_MAP[t.format]}</span>
+				</div>
+				<div class="p-4 flex items-center gap-3" title="队伍数量">
+					<Users size={16} class="text-neutral-400 shrink-0" aria-hidden="true" />
+					<span class="font-bold text-base md:text-lg text-black tabular-nums">{teams.length} / {t.maxTeams}</span>
+				</div>
+				<div class="p-4 flex items-center gap-3" title="局数">
+					<Swords size={16} class="text-neutral-400 shrink-0" aria-hidden="true" />
+					<span class="font-bold text-base md:text-lg text-black tabular-nums">BO{t.boCount}</span>
+				</div>
+				<div class="p-4 flex items-center gap-3" title="报名费">
+					<Coins size={16} class="text-neutral-400 shrink-0" aria-hidden="true" />
+					<span class="font-bold text-base md:text-lg text-black tabular-nums">{t.entryFee > 0 ? `¥${t.entryFee}` : '免费'}</span>
+				</div>
 			</div>
 
 			<div class="grid grid-cols-1 {myEntryTeams.length > 0 ? 'lg:grid-cols-2' : ''} gap-4 mb-8">
 				{#if regOpen}
 					<div class="border border-neutral-300 bg-white">
-					<div class="flex items-center justify-between px-4 py-3 bg-neutral-50 border-b border-black">
-						<div class="flex items-center gap-2.5">
-							<span class="inline-block w-[3px] h-4 bg-accent shrink-0" aria-hidden="true"></span>
-							<span class="font-bold text-sm tracking-tight text-black">报名参赛</span>
-						</div>
-						<span class="font-mono text-[11px] uppercase tracking-[0.14em] text-neutral-400">Register</span>
-					</div>
+					<PanelHeader title="报名参赛" />
 					<div class="p-4">
-						{#if t.status === 'ongoing'}
-							<p class="text-sm font-bold text-neutral-500 mb-3">赛事进行中，仍可报名加入</p>
-						{/if}
 						{#if !getUser()}
 							<div class="flex items-center justify-between gap-3 flex-wrap">
-								<p class="text-sm text-neutral-500 font-bold">登录后可报名参赛</p>
-								<a href="/login?redirect=/tournaments/{data.tournament.id}" class="text-sm font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150">去登录 →</a>
+								<StatusBadge status={t.status} />
+								<a href="/login?redirect=/tournaments/{data.tournament.id}" class="inline-flex items-center gap-1.5 text-sm font-semibold border border-black bg-black text-white px-4 py-2 hover:bg-accent hover:border-accent transition-colors duration-150">登录报名</a>
 							</div>
 						{:else if myReg && !showRegForm}
 							<div class="flex items-center justify-between gap-3 flex-wrap">
@@ -801,21 +803,26 @@ import { ArrowRight, ArrowUpRight, ChartLine, Share2, Swords, Trophy } from 'luc
 						{:else if !showRegForm}
 							{#if myTeams.length === 0}
 								<div class="flex items-center justify-between gap-3 flex-wrap">
-									<p class="text-sm text-neutral-500 font-bold">你还没有自己的队伍，报名需先创建队伍。</p>
+									<span class="inline-flex items-center gap-1.5 text-xs font-mono text-neutral-500">
+										<Users size={13} class="text-neutral-400 shrink-0" aria-hidden="true" />
+										0
+									</span>
 									{#if user?.role === 'team_manager' || user?.role === 'admin'}
-										<a href="/dashboard" class="text-sm font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150">前往我的后台创建队伍 →</a>
+										<a href="/dashboard" class="inline-flex items-center gap-1.5 text-sm font-semibold border border-black bg-black text-white px-4 py-2 hover:bg-accent hover:border-accent transition-colors duration-150">创建队伍</a>
 									{:else}
 										<button type="button" onclick={switchToTeamManager} disabled={switchingRole} class="text-sm font-semibold border border-black px-3 py-1.5 bg-black text-white hover:bg-accent hover:border-accent disabled:opacity-50 transition-colors duration-150">
-											{switchingRole ? '切换中...' : '切换为队伍管理员并去建队 →'}
+											{switchingRole ? '切换中...' : '创建队伍'}
 										</button>
 									{/if}
 								</div>
 							{:else}
 								<div class="flex items-center gap-3 flex-wrap">
 									{#if t.entryFee > 0}
-										<span class="text-xs font-semibold bg-black text-white border border-black px-2 py-1 inline-flex items-center">报名费 ¥{t.entryFee}</span>
+										<span class="text-xs font-semibold font-mono bg-black text-white border border-black px-2 py-1 inline-flex items-center gap-1 tabular-nums">
+											<Coins size={12} aria-hidden="true" />¥{t.entryFee}
+										</span>
 									{/if}
-									<Button onclick={openRegForm} en="Register" class="rounded-none">报名参赛 →</Button>
+									<Button onclick={openRegForm} class="rounded-none">报名</Button>
 								</div>
 							{/if}
 						{:else}

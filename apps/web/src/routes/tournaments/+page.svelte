@@ -6,7 +6,7 @@
 	import Input from '$lib/components/Input.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import { FORMAT_MAP } from '$lib/constants/tournament';
-	import { Search, ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-svelte';
+	import { Search, Archive, ChevronLeft, ChevronRight, X, Activity, GitFork, Coins } from 'lucide-svelte';
 	import TournamentCard from '$lib/components/TournamentCard.svelte';
 	import HeroHeader from '$lib/components/HeroHeader.svelte';
 	import type { PageData } from './$types';
@@ -142,16 +142,7 @@
 
 <div class="max-w-7xl mx-auto px-4 md:px-8 lg:px-16 py-8 md:py-12 animate-enter">
 	<!-- 标题栏（公共组件） -->
-	<HeroHeader title="发现赛事" en="Discover" badge="Discover" subtitle="搜索名称或游戏，按状态、赛制、费用筛选" />
-
-	<!-- 结果状态 -->
-	<p class="text-xs font-bold text-neutral-500 mb-4 tabular-nums" role="status" aria-live="polite">
-		{#if isSearchPending}
-			正在筛选…
-		{:else}
-			共 {total} 场公开赛事 · 匹配 {filtered.length} 场{filtered.length > 0 ? ` · 第 ${clampedPage} / ${totalPages} 页` : ''}
-		{/if}
-	</p>
+	<HeroHeader title="发现赛事" meta={isSearchPending ? '…' : `${filtered.length} / ${total}`} />
 
 	<!-- 搜索 + 筛选 -->
 	<div class="border border-black bg-white p-4 mb-6 space-y-3.5">
@@ -173,20 +164,20 @@
 						type="button"
 						onclick={clearSearch}
 						aria-label="清空搜索词"
+						title="清空搜索词"
 						class="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 inline-flex items-center justify-center text-neutral-400 hover:text-black transition-colors"
 					>
 						<X size={14} class="shrink-0" aria-hidden="true" />
 					</button>
 				{/if}
 			</div>
-			<button type="button" onclick={applySearch} class="bg-black text-white px-5 h-10 text-xs font-semibold tracking-wide border-l border-black hover:bg-accent hover:border-accent transition-colors inline-flex items-center gap-1.5 shrink-0">
-				<Search size={13} class="shrink-0" aria-hidden="true" />
-				搜索
+			<button type="button" onclick={applySearch} aria-label="搜索" title="搜索" class="bg-black text-white w-11 h-10 border-l border-black hover:bg-accent hover:border-accent transition-colors inline-flex items-center justify-center shrink-0">
+				<Search size={16} class="shrink-0" aria-hidden="true" />
 			</button>
 		</div>
-		<div class="flex flex-wrap gap-x-6 gap-y-2.5 items-center pt-1 border-t border-neutral-200">
-			<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="按状态筛选">
-				<span class="font-mono text-[11px] uppercase tracking-[0.12em] text-neutral-400 mr-0.5">状态</span>
+		<div class="flex flex-wrap gap-x-5 gap-y-2.5 items-center pt-2 border-t border-neutral-200">
+			<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="按状态筛选" title="状态">
+				<Activity size={13} class="text-neutral-400 mr-0.5 shrink-0" aria-hidden="true" />
 				{#each STATUS_OPTIONS as o}
 					<button
 						type="button"
@@ -196,8 +187,9 @@
 					>{o.label}</button>
 				{/each}
 			</div>
-			<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="按赛制筛选">
-				<span class="font-mono text-[11px] uppercase tracking-[0.12em] text-neutral-400 mr-0.5">赛制</span>
+			<span class="hidden sm:inline-block w-px h-4 bg-neutral-200 shrink-0" aria-hidden="true"></span>
+			<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="按赛制筛选" title="赛制">
+				<GitFork size={13} class="text-neutral-400 mr-0.5 shrink-0" aria-hidden="true" />
 				{#each FORMAT_OPTIONS as o}
 					<button
 						type="button"
@@ -207,8 +199,9 @@
 					>{o.label}</button>
 				{/each}
 			</div>
-			<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="按费用筛选">
-				<span class="font-mono text-[11px] uppercase tracking-[0.12em] text-neutral-400 mr-0.5">费用</span>
+			<span class="hidden sm:inline-block w-px h-4 bg-neutral-200 shrink-0" aria-hidden="true"></span>
+			<div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="按费用筛选" title="费用">
+				<Coins size={13} class="text-neutral-400 mr-0.5 shrink-0" aria-hidden="true" />
 				{#each FEE_OPTIONS as o}
 					<button
 						type="button"
@@ -218,11 +211,15 @@
 					>{o.label}</button>
 				{/each}
 			</div>
-			<div class="flex items-center gap-3 ml-auto">
-				<a href="/tournaments/archived" class="text-xs font-semibold text-black hover:text-accent transition-colors inline-flex items-center gap-1 whitespace-nowrap">已结束赛事 <ArrowRight size={11} class="shrink-0" aria-hidden="true" /></a>
+			<div class="flex items-center gap-2 ml-auto">
 				{#if (searchQ || searchStatus || searchFormat || searchFee)}
-					<button type="button" onclick={clearFilters} class="text-xs font-semibold text-accent hover:text-black transition-colors whitespace-nowrap">清除筛选</button>
+					<button type="button" onclick={clearFilters} aria-label="清除筛选" title="清除筛选" class="w-8 h-8 inline-flex items-center justify-center border border-accent text-accent hover:bg-accent hover:text-white transition-colors">
+						<X size={14} class="shrink-0" aria-hidden="true" />
+					</button>
 				{/if}
+				<a href="/tournaments/archived" aria-label="已结束赛事归档" title="历史归档" class="w-8 h-8 inline-flex items-center justify-center border border-neutral-300 text-neutral-700 hover:border-black hover:text-black transition-colors">
+					<Archive size={14} class="shrink-0" aria-hidden="true" />
+				</a>
 			</div>
 		</div>
 	</div>
@@ -257,12 +254,12 @@
 		<!-- 分页 -->
 		{#if totalPages > 1}
 			<nav class="flex items-center justify-center gap-2 mt-8" aria-label="分页">
-				<button type="button" onclick={() => goPage(clampedPage - 1)} disabled={clampedPage <= 1} class="border border-black px-3 py-1.5 min-h-[44px] min-w-[44px] text-sm font-bold bg-white hover:bg-neutral-100 disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1">
-					<ChevronLeft size={14} class="shrink-0" aria-hidden="true" />上一页
+				<button type="button" onclick={() => goPage(clampedPage - 1)} disabled={clampedPage <= 1} aria-label="上一页" title="上一页" class="border border-black w-10 h-10 bg-white hover:bg-neutral-100 disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center">
+					<ChevronLeft size={16} class="shrink-0" aria-hidden="true" />
 				</button>
-				<span class="text-sm font-black tabular-nums px-2" aria-current="page">第 {clampedPage} / {totalPages} 页</span>
-				<button type="button" onclick={() => goPage(clampedPage + 1)} disabled={clampedPage >= totalPages} class="border border-black px-3 py-1.5 min-h-[44px] min-w-[44px] text-sm font-bold bg-white hover:bg-neutral-100 disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center gap-1">
-					下一页<ChevronRight size={14} class="shrink-0" aria-hidden="true" />
+				<span class="font-mono text-sm font-semibold tabular-nums px-3" aria-current="page">{clampedPage} / {totalPages}</span>
+				<button type="button" onclick={() => goPage(clampedPage + 1)} disabled={clampedPage >= totalPages} aria-label="下一页" title="下一页" class="border border-black w-10 h-10 bg-white hover:bg-neutral-100 disabled:opacity-40 disabled:cursor-not-allowed inline-flex items-center justify-center">
+					<ChevronRight size={16} class="shrink-0" aria-hidden="true" />
 				</button>
 			</nav>
 		{/if}

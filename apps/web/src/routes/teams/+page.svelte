@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Users, ArrowRight } from 'lucide-svelte';
+	import { Users, ArrowUpRight } from 'lucide-svelte';
 	import HeroHeader from '$lib/components/HeroHeader.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 
@@ -12,7 +12,7 @@
 </svelte:head>
 
 <div class="max-w-6xl mx-auto px-4 md:px-8 py-8 md:py-10 animate-enter">
-	<HeroHeader title="队伍库" en="Directory" badge="Team Library" subtitle={`共收录 ${teams.length} 支注册战队`} class="mb-6" />
+	<HeroHeader title="队伍库" meta={String(teams.length)} class="mb-6" />
 
 	{#if teams.length === 0}
 		<EmptyState icon={Users} title="暂无队伍" description="队伍加入赛事后将在队伍库展示" />
@@ -32,12 +32,12 @@
 					{/if}
 					<div class="min-w-0 flex-1">
 						<div class="font-bold tracking-tight text-black truncate group-hover:text-accent transition-colors">{t.name}</div>
-						<div class="font-mono text-xs text-neutral-500 mt-1 flex items-center gap-1.5 tabular-nums">
+						<div class="font-mono text-xs text-neutral-500 mt-1 flex items-center gap-1.5 tabular-nums" title="选手数">
 							<Users size={12} class="text-neutral-400 shrink-0" aria-hidden="true" />
-							<span>{t.playerCount} 名选手</span>
+							<span>{t.playerCount}</span>
 						</div>
 					</div>
-					<ArrowRight size={14} class="text-neutral-400 group-hover:text-accent group-hover:translate-x-0.5 transition-all shrink-0" aria-hidden="true" />
+					<ArrowUpRight size={15} class="text-neutral-400 group-hover:text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" aria-hidden="true" />
 				</a>
 			{/each}
 		</div>

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { cn } from '$lib/utils';
 	import { FORMAT_MAP, TOURNAMENT_STATUS_MAP } from '$lib/constants/tournament';
-	import { ArrowRight, Users } from 'lucide-svelte';
+	import { ArrowUpRight, Users } from 'lucide-svelte';
 
 	interface Props {
 		tournament: any;
@@ -62,7 +62,7 @@
 				</span>
 				{#if t.maxTeams}
 					<span class="font-mono text-[11px] text-white/40 mt-2 tabular-nums">
-						{t.maxTeams} TEAMS · BO{t.boCount ?? 3}
+						{t.maxTeams} · BO{t.boCount ?? 3}
 					</span>
 				{/if}
 			</div>
@@ -94,14 +94,11 @@
 			{t.name}
 		</h3>
 		<div class="mt-auto pt-4 flex items-center justify-between border-t border-neutral-200 text-xs text-neutral-500 font-medium">
-			<span class="inline-flex items-center gap-1.5 font-mono tabular-nums">
+			<span class="inline-flex items-center gap-1.5 font-mono tabular-nums" title="队伍上限">
 				<Users size={12} class="text-neutral-400 shrink-0" aria-hidden="true" />
-				{t.maxTeams ?? '—'} 队
+				<span>{t.maxTeams ?? '—'}</span>
 			</span>
-			<span class="inline-flex items-center gap-1 text-black font-semibold group-hover:text-accent transition-colors duration-150">
-				详情
-				<ArrowRight size={13} class="shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
-			</span>
+			<ArrowUpRight size={15} class="text-neutral-400 group-hover:text-accent group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" aria-hidden="true" />
 		</div>
 	</div>
 </a>

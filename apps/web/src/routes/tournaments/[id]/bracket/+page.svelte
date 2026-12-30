@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { GitFork, LayoutList } from 'lucide-svelte';
+	import { ArrowLeft, Download, GitFork, LayoutList } from 'lucide-svelte';
 	import Button from '$lib/components/Button.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import BracketCanvas from '$lib/components/BracketCanvas.svelte';
@@ -191,18 +191,24 @@
 						window.history.back();
 					}
 				}}
-				class="shrink-0 text-sm font-bold text-black border-b border-black hover:text-neutral-500 hover:border-neutral-500 transition-colors duration-150"
+				aria-label="返回赛事详情"
+				title="返回赛事详情"
+				class="shrink-0 w-9 h-9 inline-flex items-center justify-center border border-black bg-white text-black hover:bg-black hover:text-white transition-colors duration-150"
 			>
-				← 返回详情
+				<ArrowLeft size={16} aria-hidden="true" />
 			</a>
-			<div class="min-w-0">
+			<div class="min-w-0 flex items-center gap-3">
 				<h1 class="font-black text-base md:text-xl tracking-tight truncate">
-					{data.tournament.name} — 赛程图
+					{data.tournament.name}
 				</h1>
 				{#if lastUpdated && viewMode === 'tree'}
-					<div class="text-[11px] font-bold text-neutral-400 tabular-nums hidden sm:block">
-						更新于 {lastUpdated}{autoRefresh ? ' · 自动刷新中 (15s)' : ''}
-					</div>
+					<span
+						class="hidden sm:inline-flex items-center gap-1.5 font-mono text-[11px] font-medium text-neutral-500 tabular-nums shrink-0"
+						title={autoRefresh ? '每 15 秒自动刷新' : '上次更新时间'}
+					>
+						<span class="w-1.5 h-1.5 rounded-full {autoRefresh ? 'bg-accent status-dot' : 'bg-neutral-300'}" aria-hidden="true"></span>
+						{lastUpdated}
+					</span>
 				{/if}
 			</div>
 		</div>
@@ -212,33 +218,36 @@
 					type="button"
 					role="tab"
 					aria-selected={viewMode === 'tree'}
+					aria-label="树状图"
+					title="树状图"
 					onclick={() => (viewMode = 'tree')}
-					class="px-2.5 py-1.5 text-xs font-bold inline-flex items-center gap-1 transition-colors duration-150 {viewMode === 'tree' ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-100'}"
+					class="w-9 h-9 inline-flex items-center justify-center transition-colors duration-150 {viewMode === 'tree' ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-100'}"
 				>
-					<GitFork size={12} class="shrink-0" aria-hidden="true" />
-					<span class="hidden sm:inline">树状图</span>
+					<GitFork size={15} class="shrink-0" aria-hidden="true" />
 				</button>
 				<button
 					type="button"
 					role="tab"
 					aria-selected={viewMode === 'rounds'}
+					aria-label="轮次卡片"
+					title="轮次卡片"
 					onclick={() => (viewMode = 'rounds')}
-					class="px-2.5 py-1.5 text-xs font-bold border-l border-black inline-flex items-center gap-1 transition-colors duration-150 {viewMode === 'rounds' ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-100'}"
+					class="w-9 h-9 border-l border-black inline-flex items-center justify-center transition-colors duration-150 {viewMode === 'rounds' ? 'bg-black text-white' : 'bg-white text-black hover:bg-neutral-100'}"
 				>
-					<LayoutList size={12} class="shrink-0" aria-hidden="true" />
-					<span class="hidden sm:inline">轮次卡片</span>
+					<LayoutList size={15} class="shrink-0" aria-hidden="true" />
 				</button>
 			</div>
 			{#if viewMode === 'tree' && stages.length > 0}
-				<Button
+				<button
+					type="button"
 					onclick={exportImage}
 					disabled={exporting}
-					en="Export"
-					class="rounded-none shrink-0"
-					aria-label="导出赛程图为图片"
+					aria-label="导出赛程图"
+					title="导出赛程图"
+					class="w-9 h-9 inline-flex items-center justify-center bg-black text-white border border-black hover:bg-accent hover:border-accent disabled:opacity-45 transition-colors shrink-0"
 				>
-					{exporting ? '导出中...' : '导出图片 →'}
-				</Button>
+					<Download size={15} class="shrink-0" aria-hidden="true" />
+				</button>
 			{/if}
 		</div>
 	</div>

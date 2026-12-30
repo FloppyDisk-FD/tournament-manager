@@ -251,19 +251,9 @@
 <div class="min-h-[calc(100vh-3.5rem)] flex items-center justify-center px-4 py-12 md:px-8">
 	<div class="w-full max-w-md">
 		<div class="bg-white border-t-4 border-t-black border-x border-b border-neutral-300 p-7 md:p-8 shadow-sm">
-			<div class="flex items-center gap-2 mb-3">
-				<span class="inline-block w-1.5 h-1.5 bg-accent shrink-0" aria-hidden="true"></span>
-				<span class="font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-neutral-500">
-					{isForgot ? 'Reset // Tournix' : isRegister ? 'Register // Tournix' : 'Access // Tournix'}
-				</span>
-			</div>
-
-			<h1 class="font-black text-2xl md:text-3xl tracking-[-0.03em] text-black mb-1">
+			<h1 class="font-black text-2xl md:text-3xl tracking-[-0.03em] text-black mb-5">
 				{isForgot ? '重置密码' : isRegister ? '创建账号' : '欢迎回来'}
 			</h1>
-			<p class="text-sm text-neutral-500 mb-6">
-				{isForgot ? '通过注册邮箱验证码重置登录密码' : isRegister ? '选择身份并创建你的 Tournix 账号' : '登录以管理战队、报名参赛或创建赛事'}
-			</p>
 
 			{#if !isForgot}
 				<div class="grid grid-cols-2 border border-black mb-5" role="tablist" aria-label="登录或注册">
@@ -441,20 +431,10 @@
 						</ul>
 					{/if}
 				</div>
-				<Button type="submit" disabled={loading} en={isRegister ? 'Register' : 'Sign In'} class="w-full md:px-6 md:py-3">
-					{loading ? (isRegister ? '注册中...' : '登录中...') : (isRegister ? '注册 →' : '登录 →')}
+				<Button type="submit" disabled={loading} class="w-full md:px-6 md:py-3">
+					{loading ? (isRegister ? '注册中...' : '登录中...') : (isRegister ? '注册' : '登录')}
 				</Button>
 			</form>
-
-			<div class="mt-6 pt-4 border-t border-black/20 text-center text-sm">
-				{#if isRegister}
-					<span class="text-neutral-600">已有账号？</span>
-					<button type="button" onclick={toggleMode} class="font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150">去登录 →</button>
-				{:else}
-					<span class="text-neutral-600">没有账号？</span>
-					<button type="button" onclick={toggleMode} class="font-bold text-black border-b border-black hover:text-accent hover:border-accent transition-colors duration-150">去注册 →</button>
-				{/if}
-			</div>
 			{/if}
 		</div>
 	</div>
