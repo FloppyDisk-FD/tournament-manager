@@ -1,6 +1,6 @@
 <script lang="ts">
 	import QRCode from 'qrcode';
-	import { X, Download, Copy, MessageSquareText, Trophy, ImagePlus, Image as ImageIcon, Layers, Droplets } from 'lucide-svelte';
+	import { X, Download, Copy, MessageSquareText, Trophy, ImagePlus, Image as ImageIcon, Layers, Droplets, Contrast } from 'lucide-svelte';
 	import { FORMAT_MAP, TOURNAMENT_STATUS_MAP } from '$lib/constants/tournament';
 	import { success, error } from '$lib/stores/toast.svelte';
 
@@ -20,8 +20,9 @@
 	let posterPalette = $state<PosterPalette>('ink');
 	let bgImageUrl = $state('');
 	let bgImageName = $state('');
-	let bgOverlay = $state(40);
+	let bgOverlay = $state(65);
 	let bgBlur = $state(0);
+	let bgInvertText = $state(false);
 	let bgInputEl: HTMLInputElement | undefined = $state();
 	let qrDataUrl = $state('');
 	let shareUrl = $state('');
@@ -99,6 +100,21 @@
 	};
 
 	const palette = $derived(PALETTES[posterPalette]);
+	const isInvertedBg = $derived(Boolean(bgImageUrl) && bgInvertText);
+	const activePalette = $derived(
+		isInvertedBg
+			? {
+					...palette,
+					washBg: '#0a0a0a',
+					primary: '#ffffff',
+					muted: 'rgba(255,255,255,0.82)',
+					faint: 'rgba(255,255,255,0.68)',
+					hairline: 'rgba(255,255,255,0.75)',
+					qrDark: '#0a0a0a',
+					qrLight: '#ffffff',
+				}
+			: { ...palette, washBg: palette.bg }
+	);
 	const formatLabel = $derived(FORMAT_MAP[tournament?.format] ?? tournament?.format ?? '—');
 	const statusInfo = $derived(
 		TOURNAMENT_STATUS_MAP[tournament?.status ?? ''] ?? { label: tournament?.status ?? '赛事', variant: 'bg-neutral-100 text-black' }
@@ -222,8 +238,8 @@
 		const url = `${window.location.origin}/tournaments/${tournament.id}`;
 		shareUrl = url;
 		shareHost = window.location.host;
-		const darkColor = palette.qrDark;
-		const lightColor = palette.qrLight;
+		const darkColor = activePalette.qrDark;
+		const lightColor = activePalette.qrLight;
 		QRCode.toDataURL(url, {
 			width: 240,
 			margin: 1,
@@ -250,8 +266,9 @@
 		tournament?.id;
 		bgImageUrl = '';
 		bgImageName = '';
-		bgOverlay = 40;
+		bgOverlay = 65;
 		bgBlur = 0;
+		bgInvertText = false;
 	});
 
 	function handleBgFile(e: Event) {
@@ -289,8 +306,9 @@
 	function clearBgImage() {
 		bgImageUrl = '';
 		bgImageName = '';
-		bgOverlay = 40;
+		bgOverlay = 65;
 		bgBlur = 0;
+		bgInvertText = false;
 	}
 
 	async function downloadPoster() {
@@ -365,7 +383,7 @@
 			/>
 			<div
 				class="absolute inset-0"
-				style="background-color: {palette.bg}; opacity: {bgOverlay / 100};"
+				style="background-color: {activePalette.washBg}; opacity: {bgOverlay / 100};"
 			></div>
 		</div>
 	{/if}
@@ -374,7 +392,7 @@
 {#snippet qrChip(sizeClass: string)}
 	<div
 		class="bg-white p-1 shrink-0 flex items-center justify-center border"
-		style="border-color: {palette.hairline};"
+		style="border-color: {activePalette.hairline};"
 	>
 		{#if qrDataUrl}
 			<img src={qrDataUrl} alt="赛事二维码" class="{sizeClass} object-contain block" />
@@ -420,7 +438,7 @@
 						<div
 							bind:this={posterEl}
 							class="w-[360px] h-[480px] max-w-full border border-neutral-300 relative overflow-hidden select-none"
-							style="background-color: {palette.bg}; color: {palette.primary};"
+							style="background-color: {palette.bg}; color: {activePalette.primary};"
 						>
 							{@render posterBg()}
 							<div class="relative z-10 w-full h-full p-6 flex flex-col">
@@ -428,18 +446,18 @@
 							<div class="flex items-start justify-between gap-4">
 								<p
 									class="text-[8.5px] leading-[1.55] max-w-[152px] line-clamp-6"
-									style="color: {palette.faint};"
+									style="color: {activePalette.faint};"
 								>
 									{microCopy}
 								</p>
 								<div class="flex items-start gap-1.5 shrink-0 pt-0.5">
 									<div class="flex flex-col items-center">
-										<span class="text-[8px] font-mono tracking-wider leading-none" style="color: {palette.muted}; writing-mode: vertical-rl;">
+										<span class="text-[8px] font-mono tracking-wider leading-none" style="color: {activePalette.muted}; writing-mode: vertical-rl;">
 											{dateMeta.year}
 										</span>
 										<span
 											class="text-[18px] font-bold tracking-[0.12em] leading-none mt-2"
-											style="color: {palette.primary}; writing-mode: vertical-rl;"
+											style="color: {activePalette.primary}; writing-mode: vertical-rl;"
 										>
 											{dateMeta.startCn}
 										</span>
@@ -447,14 +465,14 @@
 									{#if dateMeta.hasEnd}
 										<div
 											class="text-[18px] font-bold tracking-[0.12em] leading-none pt-7"
-											style="color: {palette.primary}; writing-mode: vertical-rl;"
+											style="color: {activePalette.primary}; writing-mode: vertical-rl;"
 										>
 											{dateMeta.endCn}
 										</div>
 									{:else}
 										<div
 											class="text-[14px] font-mono font-semibold tracking-[0.16em] leading-none pt-8"
-											style="color: {palette.muted}; writing-mode: vertical-rl;"
+											style="color: {activePalette.muted}; writing-mode: vertical-rl;"
 										>
 											BO{boCount}
 										</div>
@@ -466,16 +484,16 @@
 							<div class="mt-9 w-[262px] max-w-[86%]">
 								<div
 									class="flex items-baseline justify-between font-mono text-[13px] tracking-[0.12em] uppercase leading-none mb-1"
-									style="color: {palette.faint};"
+									style="color: {activePalette.faint};"
 								>
 									<span>{kickerLeft}</span>
 									<span class="truncate max-w-[135px]">{kickerRight}</span>
 								</div>
-								<div class="relative border px-3.5 py-5" style="border-color: {palette.hairline};">
-									<span class="absolute -top-[3px] -left-[3px] w-[5px] h-[5px] border" style="background-color: {palette.bg}; border-color: {palette.hairline};"></span>
-									<span class="absolute -top-[3px] -right-[3px] w-[5px] h-[5px] border" style="background-color: {palette.bg}; border-color: {palette.hairline};"></span>
-									<span class="absolute -bottom-[3px] -left-[3px] w-[5px] h-[5px] border" style="background-color: {palette.bg}; border-color: {palette.hairline};"></span>
-									<span class="absolute -bottom-[3px] -right-[3px] w-[5px] h-[5px] border" style="background-color: {palette.bg}; border-color: {palette.hairline};"></span>
+								<div class="relative border px-3.5 py-5" style="border-color: {activePalette.hairline};">
+									<span class="absolute -top-[3px] -left-[3px] w-[5px] h-[5px] border" style="background-color: {activePalette.washBg}; border-color: {activePalette.hairline};"></span>
+									<span class="absolute -top-[3px] -right-[3px] w-[5px] h-[5px] border" style="background-color: {activePalette.washBg}; border-color: {activePalette.hairline};"></span>
+									<span class="absolute -bottom-[3px] -left-[3px] w-[5px] h-[5px] border" style="background-color: {activePalette.washBg}; border-color: {activePalette.hairline};"></span>
+									<span class="absolute -bottom-[3px] -right-[3px] w-[5px] h-[5px] border" style="background-color: {activePalette.washBg}; border-color: {activePalette.hairline};"></span>
 									<h2 class="font-black leading-[1.08] tracking-[-0.02em] break-words {titleParts.frameSize}">
 										{rawName}
 									</h2>
@@ -484,26 +502,26 @@
 
 							<!-- 中右：错落副标题 -->
 							<div class="mt-7 ml-auto text-right pr-2 space-y-1">
-								<div class="text-[20px] font-medium tracking-[0.12em] leading-none" style="color: {palette.faint};">
+								<div class="text-[20px] font-medium tracking-[0.12em] leading-none" style="color: {activePalette.faint};">
 									{formatLabel}
 								</div>
-								<div class="text-[16px] font-mono tracking-[0.06em] leading-none pl-10" style="color: {palette.faint};">
+								<div class="text-[16px] font-mono tracking-[0.06em] leading-none pl-10" style="color: {activePalette.faint};">
 									{teamScaleText} · BO{boCount}
 								</div>
 							</div>
 
 							<!-- 底部：左 X 阵列 / 右二维码与注记 -->
 							<div class="mt-auto flex items-end justify-between gap-3 pt-4">
-								<div class="space-y-1.5" style="color: {palette.primary};">
+								<div class="space-y-1.5" style="color: {activePalette.primary};">
 									{@render crossRow(7, 11)}
 									{@render crossRow(4, 11)}
 								</div>
 								<div class="flex items-end gap-2.5">
 									<div class="text-right max-w-[110px]">
-										<div class="font-mono text-[8.5px] leading-tight truncate" style="color: {palette.muted};">
+										<div class="font-mono text-[8.5px] leading-tight truncate" style="color: {activePalette.muted};">
 											{shareHost || 'tournix'}
 										</div>
-										<div class="font-mono text-[8.5px] leading-tight mt-0.5" style="color: {palette.faint};">
+										<div class="font-mono text-[8.5px] leading-tight mt-0.5" style="color: {activePalette.faint};">
 											{feeShort} · {statusInfo.label}
 										</div>
 									</div>
@@ -517,16 +535,16 @@
 						<div
 							bind:this={posterEl}
 							class="w-[360px] h-[480px] max-w-full border border-neutral-300 relative overflow-hidden select-none"
-							style="background-color: {palette.bg}; color: {palette.primary};"
+							style="background-color: {palette.bg}; color: {activePalette.primary};"
 						>
 							{@render posterBg()}
 							<div class="relative z-10 w-full h-full p-6 flex flex-col justify-between">
 							<!-- 顶部双栏 micro-copy -->
 							<div class="grid grid-cols-[1fr_1.45fr] gap-5">
-								<p class="text-[8.5px] leading-[1.55] line-clamp-6" style="color: {palette.faint};">
+								<p class="text-[8.5px] leading-[1.55] line-clamp-6" style="color: {activePalette.faint};">
 									{gameLabel} · {formatLabel} · 规模 {teamScaleText} · BO{boCount} · {feeShort} · {statusInfo.label}
 								</p>
-								<p class="text-[8.5px] leading-[1.55] line-clamp-5" style="color: {palette.faint};">
+								<p class="text-[8.5px] leading-[1.55] line-clamp-5" style="color: {activePalette.faint};">
 									{microCopy}
 								</p>
 							</div>
@@ -535,15 +553,15 @@
 							<div class="grid grid-cols-[76px_1fr_92px] items-end gap-2.5">
 								<!-- 左栏：斜体英文 + 副标 -->
 								<div class="flex flex-col justify-between gap-7">
-									<div class="font-mono italic text-[11px] leading-[1.1] tracking-[0.08em] uppercase" style="color: {palette.faint};">
+									<div class="font-mono italic text-[11px] leading-[1.1] tracking-[0.08em] uppercase" style="color: {activePalette.faint};">
 										<div>{kickerLeft}</div>
 										<div class="pl-2.5">OPEN</div>
 										<div>CUP</div>
 									</div>
-									<div class="text-[11px] leading-[1.38] font-medium" style="color: {palette.primary};">
+									<div class="text-[11px] leading-[1.38] font-medium" style="color: {activePalette.primary};">
 										<div>{formatLabel}</div>
 										<div class="font-mono text-[10px]">{teamScaleText}</div>
-										<div class="font-mono text-[10px]" style="color: {palette.muted};">BO{boCount} · {feeShort}</div>
+										<div class="font-mono text-[10px]" style="color: {activePalette.muted};">BO{boCount} · {feeShort}</div>
 									</div>
 								</div>
 
@@ -551,7 +569,7 @@
 								<div class="min-w-0 relative pt-4">
 									<span
 										class="font-mono font-light text-[22px] leading-none absolute -top-1 -left-2"
-										style="color: {palette.accent};"
+										style="color: {activePalette.accent};"
 										aria-hidden="true"
 									>#</span>
 									<h2 class="font-black leading-[1.06] tracking-[-0.02em] break-words {titleParts.anchorSize}">
@@ -565,23 +583,23 @@
 								<!-- 右栏：X 阵列 + QR + 日期 -->
 								<div class="flex flex-col items-end justify-between gap-4">
 									<div class="flex flex-col items-end gap-2">
-										<div class="space-y-1" style="color: {palette.faint};">
+										<div class="space-y-1" style="color: {activePalette.faint};">
 											{@render crossRow(5, 9)}
 											{@render crossRow(4, 9)}
 										</div>
 										{@render qrChip('w-12 h-12')}
 									</div>
 									<div class="text-right font-mono leading-tight w-full">
-										<div class="text-[8px]" style="color: {palette.faint};">赛事时间</div>
-										<div class="text-[11px] font-semibold tabular-nums mt-0.5" style="color: {palette.primary};">
+										<div class="text-[8px]" style="color: {activePalette.faint};">赛事时间</div>
+										<div class="text-[11px] font-semibold tabular-nums mt-0.5" style="color: {activePalette.primary};">
 											{dateMeta.year}.{dateMeta.startDot}<span class="text-[8px] font-normal">{dateMeta.startDow}</span>
 										</div>
 										{#if dateMeta.hasEnd}
-											<div class="text-[11px] font-semibold tabular-nums whitespace-nowrap" style="color: {palette.primary};">
+											<div class="text-[11px] font-semibold tabular-nums whitespace-nowrap" style="color: {activePalette.primary};">
 												\ {dateMeta.endDot}<span class="text-[8px] font-normal">{dateMeta.endDow}</span>
 											</div>
 										{:else}
-											<div class="text-[10px] font-semibold tabular-nums whitespace-nowrap" style="color: {palette.muted};">
+											<div class="text-[10px] font-semibold tabular-nums whitespace-nowrap" style="color: {activePalette.muted};">
 												\ BO{boCount} · {feeShort}
 											</div>
 										{/if}
@@ -595,7 +613,7 @@
 						<div
 							bind:this={posterEl}
 							class="w-[360px] h-[480px] max-w-full border border-neutral-300 relative overflow-hidden select-none"
-							style="background-color: {palette.bg}; color: {palette.primary};"
+							style="background-color: {palette.bg}; color: {activePalette.primary};"
 						>
 							{@render posterBg()}
 							<div class="relative z-10 w-full h-full p-6 flex flex-col justify-between">
@@ -604,26 +622,26 @@
 								<div class="space-y-2.5 shrink-0">
 									<div>
 										<div class="flex items-center gap-1.5 leading-none">
-											<span class="text-[8px] leading-[1.15]" style="color: {palette.muted};">赛事<br />时间</span>
-											<span class="font-mono text-[22px] font-medium tabular-nums tracking-tight" style="color: {palette.primary};">{dateMeta.year}</span>
+											<span class="text-[8px] leading-[1.15]" style="color: {activePalette.muted};">赛事<br />时间</span>
+											<span class="font-mono text-[22px] font-medium tabular-nums tracking-tight" style="color: {activePalette.primary};">{dateMeta.year}</span>
 										</div>
-										<div class="font-mono text-[11px] tabular-nums mt-1 tracking-wide" style="color: {palette.primary};">
+										<div class="font-mono text-[11px] tabular-nums mt-1 tracking-wide" style="color: {activePalette.primary};">
 											{dateMeta.startDot}{dateMeta.hasEnd ? ` — ${dateMeta.endDot}` : ` · BO${boCount}`}
 										</div>
 									</div>
-									<div class="space-y-1.5" style="color: {palette.primary};">
+									<div class="space-y-1.5" style="color: {activePalette.primary};">
 										{@render crossRow(7, 10)}
 										{@render crossRow(4, 10)}
 									</div>
 								</div>
-								<p class="text-[8px] leading-[1.55] max-w-[118px] text-right line-clamp-7" style="color: {palette.faint};">
+								<p class="text-[8px] leading-[1.55] max-w-[118px] text-right line-clamp-7" style="color: {activePalette.faint};">
 									{microCopy}
 								</p>
 							</div>
 
 							<!-- 底部区域：中左 kicker + 左下大标题 + 右下副标与 QR -->
 							<div class="space-y-5">
-								<div class="font-mono text-[17px] leading-[1.12] tracking-[0.14em] uppercase" style="color: {palette.faint};">
+								<div class="font-mono text-[17px] leading-[1.12] tracking-[0.14em] uppercase" style="color: {activePalette.faint};">
 									<div>{kickerLeft}</div>
 									<div class="pl-1">{kickerRight}</div>
 								</div>
@@ -636,7 +654,7 @@
 												<span class="inline-block">{titleParts.line2}</span>
 											{/if}
 										</h2>
-										<div class="mt-2 font-mono text-[11px] leading-snug" style="color: {palette.faint};">
+										<div class="mt-2 font-mono text-[11px] leading-snug" style="color: {activePalette.faint};">
 											<span>{formatLabel}</span>
 											<span class="mx-1.5">/</span>
 											<span>{teamScaleText} · BO{boCount}</span>
@@ -644,7 +662,7 @@
 									</div>
 									<div class="flex flex-col items-end gap-1.5 shrink-0">
 										{@render qrChip('w-12 h-12')}
-										<span class="font-mono text-[8px] tracking-wider" style="color: {palette.faint};">
+										<span class="font-mono text-[8px] tracking-wider" style="color: {activePalette.faint};">
 											{feeShort} · {statusInfo.label}
 										</span>
 									</div>
@@ -657,7 +675,7 @@
 						<div
 							bind:this={posterEl}
 							class="w-[360px] h-[480px] max-w-full border border-neutral-300 relative overflow-hidden select-none"
-							style="background-color: {palette.bg}; color: {palette.primary};"
+							style="background-color: {palette.bg}; color: {activePalette.primary};"
 						>
 							{@render posterBg()}
 							<div class="relative z-10 w-full h-full p-6 flex flex-col justify-between">
@@ -672,7 +690,7 @@
 											<span class="font-black leading-none tracking-[-0.02em] {titleParts.stagSize}">{titleParts.lead}</span>
 										</div>
 										<div class="flex-1 min-w-0 pt-1">
-											<div class="font-mono text-[12px] leading-[1.15] tracking-[0.12em] uppercase" style="color: {palette.faint};">
+											<div class="font-mono text-[12px] leading-[1.15] tracking-[0.12em] uppercase" style="color: {activePalette.faint};">
 												<div>{kickerLeft}</div>
 												<div class="truncate">{kickerRight}</div>
 											</div>
@@ -683,7 +701,7 @@
 											{/if}
 										</div>
 									</div>
-									<div class="mt-3 pl-5 text-[12px] leading-[1.35] font-medium" style="color: {palette.faint};">
+									<div class="mt-3 pl-5 text-[12px] leading-[1.35] font-medium" style="color: {activePalette.faint};">
 										<div>{formatLabel}</div>
 										<div class="pl-3 font-mono text-[11px]">{teamScaleText} · BO{boCount}</div>
 									</div>
@@ -692,26 +710,26 @@
 
 							<!-- 中下偏左：X 阵列 + 细长说明 -->
 							<div class="space-y-3">
-								<div class="space-y-1.5" style="color: {palette.primary};">
+								<div class="space-y-1.5" style="color: {activePalette.primary};">
 									{@render crossRow(7, 10)}
 									{@render crossRow(4, 10)}
 								</div>
-								<p class="text-[8.5px] leading-[1.6] max-w-[125px] line-clamp-5" style="color: {palette.faint};">
+								<p class="text-[8.5px] leading-[1.6] max-w-[125px] line-clamp-5" style="color: {activePalette.faint};">
 									{microCopy}
 								</p>
 							</div>
 
 							<!-- 底部日期条 + 右下角二维码 -->
 							<div class="flex items-end justify-between gap-3 pt-2">
-								<div class="font-mono text-[11px] tabular-nums leading-snug" style="color: {palette.primary};">
-									<span style="color: {palette.muted};">赛事时间：</span>{dateMeta.year}.{dateMeta.startDot}<span class="text-[8.5px]">{dateMeta.startDow}</span>
+								<div class="font-mono text-[11px] tabular-nums leading-snug" style="color: {activePalette.primary};">
+									<span style="color: {activePalette.muted};">赛事时间：</span>{dateMeta.year}.{dateMeta.startDot}<span class="text-[8.5px]">{dateMeta.startDow}</span>
 									{#if dateMeta.hasEnd}
 										<span> — {dateMeta.endDot}<span class="text-[8.5px]">{dateMeta.endDow}</span></span>
 									{/if}
 								</div>
 								<div class="flex flex-col items-end gap-1 shrink-0">
 									{@render qrChip('w-12 h-12')}
-									<span class="font-mono text-[8px]" style="color: {palette.faint};">{feeShort}</span>
+									<span class="font-mono text-[8px]" style="color: {activePalette.faint};">{feeShort}</span>
 								</div>
 							</div>
 							</div>
@@ -721,21 +739,21 @@
 						<div
 							bind:this={posterEl}
 							class="w-[340px] max-w-full border-2 overflow-hidden relative"
-							style="background-color: {palette.bg}; color: {palette.primary}; border-color: {posterPalette === 'cobalt' ? palette.hairline : '#0a0a0a'}; background-image: linear-gradient(to right, {palette.gridLine} 1px, transparent 1px), linear-gradient(to bottom, {palette.gridLine} 1px, transparent 1px); background-size: 20px 20px;"
+							style="background-color: {palette.bg}; color: {activePalette.primary}; border-color: {isInvertedBg || posterPalette === 'cobalt' ? activePalette.hairline : '#0a0a0a'}; background-image: linear-gradient(to right, {palette.gridLine} 1px, transparent 1px), linear-gradient(to bottom, {palette.gridLine} 1px, transparent 1px); background-size: 20px 20px;"
 						>
 							{@render posterBg()}
 							<div class="relative z-10">
-							<div class="h-1.5 w-full" style="background-color: {palette.accent};"></div>
+							<div class="h-1.5 w-full" style="background-color: {activePalette.accent};"></div>
 							<div class="p-5 space-y-5">
 								<!-- Brand & Status -->
 								<div class="flex items-center justify-between gap-2">
 									<span class="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-[0.2em]">
-										<Trophy size={13} style="color: {palette.accent};" class="shrink-0" aria-hidden="true" />
+										<Trophy size={13} style="color: {activePalette.accent};" class="shrink-0" aria-hidden="true" />
 										TOURNIX
 									</span>
 									<span
 										class="text-[11px] font-black px-2 py-0.5 border"
-										style="border-color: {palette.accent}; background-color: {palette.accent}; color: #ffffff;"
+										style="border-color: {activePalette.accent}; background-color: {activePalette.accent}; color: #ffffff;"
 									>
 										{statusInfo.label}
 									</span>
@@ -743,7 +761,7 @@
 
 								<!-- Title -->
 								<div>
-									<div class="text-[11px] font-bold uppercase tracking-widest mb-1.5" style="color: {palette.muted};">
+									<div class="text-[11px] font-bold uppercase tracking-widest mb-1.5" style="color: {activePalette.muted};">
 										{gameLabel}
 									</div>
 									<h2 class="font-black text-2xl leading-tight tracking-tight break-words">
@@ -754,34 +772,34 @@
 								<!-- 2x2 Info Grid -->
 								<div
 									class="grid grid-cols-2 border"
-									style="border-color: {palette.hairline}; background-color: {posterPalette === 'dark' ? 'rgba(0,0,0,0.5)' : 'rgba(255,255,255,0.9)'};"
+									style="border-color: {activePalette.hairline}; background-color: {posterPalette === 'dark' || isInvertedBg ? 'rgba(0,0,0,0.45)' : 'rgba(255,255,255,0.88)'};"
 								>
-									<div class="p-3 border-r border-b" style="border-color: {palette.hairline};">
-										<div class="text-[11px] font-bold uppercase tracking-widest" style="color: {palette.muted};">赛制</div>
+									<div class="p-3 border-r border-b" style="border-color: {activePalette.hairline};">
+										<div class="text-[11px] font-bold uppercase tracking-widest" style="color: {activePalette.muted};">赛制</div>
 										<div class="font-black text-sm mt-0.5">{formatLabel}</div>
 									</div>
-									<div class="p-3 border-b" style="border-color: {palette.hairline};">
-										<div class="text-[11px] font-bold uppercase tracking-widest" style="color: {palette.muted};">规模</div>
+									<div class="p-3 border-b" style="border-color: {activePalette.hairline};">
+										<div class="text-[11px] font-bold uppercase tracking-widest" style="color: {activePalette.muted};">规模</div>
 										<div class="font-black text-sm mt-0.5 tabular-nums">{teamScaleText}</div>
 									</div>
-									<div class="p-3 border-r" style="border-color: {palette.hairline};">
-										<div class="text-[11px] font-bold uppercase tracking-widest" style="color: {palette.muted};">局数</div>
+									<div class="p-3 border-r" style="border-color: {activePalette.hairline};">
+										<div class="text-[11px] font-bold uppercase tracking-widest" style="color: {activePalette.muted};">局数</div>
 										<div class="font-black text-sm mt-0.5 tabular-nums">BO{boCount}</div>
 									</div>
 									<div class="p-3">
-										<div class="text-[11px] font-bold uppercase tracking-widest" style="color: {palette.muted};">报名费</div>
-										<div class="font-black text-sm mt-0.5 tabular-nums" style="color: {entryFee > 0 ? palette.accent : palette.primary};">{feeShort}</div>
+										<div class="text-[11px] font-bold uppercase tracking-widest" style="color: {activePalette.muted};">报名费</div>
+										<div class="font-black text-sm mt-0.5 tabular-nums" style="color: {entryFee > 0 ? activePalette.accent : activePalette.primary};">{feeShort}</div>
 									</div>
 								</div>
 
 								<!-- QR Footer -->
-								<div class="flex items-center gap-3.5 pt-2 border-t" style="border-color: {palette.hairline};">
+								<div class="flex items-center gap-3.5 pt-2 border-t" style="border-color: {activePalette.hairline};">
 									{@render qrChip('w-[74px] h-[74px]')}
 									<div class="min-w-0">
 										<div class="font-black text-sm leading-snug">扫码查看赛程</div>
-										<div class="font-black text-sm leading-snug" style="color: {palette.accent};">立即报名参赛</div>
+										<div class="font-black text-sm leading-snug" style="color: {activePalette.accent};">立即报名参赛</div>
 										{#if shareHost}
-											<div class="text-[11px] font-mono mt-1.5 truncate" style="color: {palette.muted};">{shareHost}</div>
+											<div class="text-[11px] font-mono mt-1.5 truncate" style="color: {activePalette.muted};">{shareHost}</div>
 										{/if}
 									</div>
 								</div>
@@ -971,6 +989,17 @@
 									/>
 									<span class="font-mono text-[11px] text-neutral-600 tabular-nums w-8 text-right shrink-0">{bgBlur}px</span>
 								</label>
+								<button
+									type="button"
+									aria-pressed={bgInvertText}
+									aria-label="文字反白"
+									title="文字反白"
+									onclick={() => (bgInvertText = !bgInvertText)}
+									class="w-full py-1.5 px-2.5 text-xs font-semibold border transition-colors inline-flex items-center justify-center gap-1.5 {bgInvertText ? 'bg-black text-white border-black' : 'bg-white text-neutral-700 border-neutral-300 hover:border-black'}"
+								>
+									<Contrast size={13} class="shrink-0" aria-hidden="true" />
+									文字反白
+								</button>
 							</div>
 						{/if}
 					</div>
