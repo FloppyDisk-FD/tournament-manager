@@ -4,8 +4,8 @@
 	import { FORMAT_MAP, TOURNAMENT_STATUS_MAP } from '$lib/constants/tournament';
 	import { success, error } from '$lib/stores/toast.svelte';
 
-	type PosterPreset = 'frame' | 'anchor' | 'diagonal' | 'staggered' | 'classic';
-	type PosterPalette = 'ink' | 'cobalt' | 'dark';
+	type PosterPreset = 'frame' | 'anchor' | 'diagonal' | 'staggered' | 'zine' | 'classic';
+	type PosterPalette = 'ink' | 'cobalt' | 'forest' | 'dark';
 
 	interface Props {
 		open: boolean;
@@ -35,6 +35,7 @@
 		{ id: 'anchor', label: '底锚三栏' },
 		{ id: 'diagonal', label: '对角落版' },
 		{ id: 'staggered', label: '错位居中' },
+		{ id: 'zine', label: '画报分栏' },
 		{ id: 'classic', label: '经典网格' },
 	];
 
@@ -82,6 +83,20 @@
 			qrDark: '#1d568f',
 			qrLight: '#ffffff',
 			gridLine: 'rgba(29,86,143,0.05)',
+		},
+		forest: {
+			label: '森绿米纸',
+			bg: '#f4f2ea',
+			swatchBg: '#135e3d',
+			swatchFg: '#f4f2ea',
+			primary: '#135e3d',
+			accent: '#135e3d',
+			muted: '#4d6b5b',
+			faint: '#7b9486',
+			hairline: '#135e3d',
+			qrDark: '#135e3d',
+			qrLight: '#f4f2ea',
+			gridLine: 'rgba(19,94,61,0.06)',
 		},
 		dark: {
 			label: '暗黑',
@@ -229,8 +244,9 @@
 		const anchorSize = maxLineLen <= 3 ? 'text-[36px]' : maxLineLen <= 4 ? 'text-[28px]' : maxLineLen <= 6 ? 'text-[22px]' : 'text-[18px]';
 		const diagSize = maxLineLen <= 3 ? 'text-[42px]' : maxLineLen <= 4 ? 'text-[34px]' : maxLineLen <= 6 ? 'text-[27px]' : 'text-[22px]';
 		const stagSize = cLen <= 4 ? 'text-[46px]' : cLen <= 7 ? 'text-[38px]' : cLen <= 10 ? 'text-[30px]' : 'text-[24px]';
+		const zineSize = cLen <= 5 ? 'text-[34px]' : cLen <= 8 ? 'text-[24px]' : cLen <= 12 ? 'text-[19px]' : 'text-[16px]';
 
-		return { line1, line2, top, lead, tail, frameSize, anchorSize, diagSize, stagSize };
+		return { line1, line2, top, lead, tail, frameSize, anchorSize, diagSize, stagSize, zineSize, cLen };
 	});
 
 	$effect(() => {
@@ -734,8 +750,150 @@
 							</div>
 							</div>
 						</div>
+					{:else if posterPreset === 'zine'}
+						<!-- 预设 5：画报分栏 (Zine Editorial Split) -->
+						<div
+							bind:this={posterEl}
+							class="w-[360px] h-[480px] max-w-full border border-neutral-300 relative overflow-hidden select-none flex flex-col"
+							style="background-color: {isInvertedBg ? '#0a0a0a' : palette.bg}; color: {activePalette.primary};"
+						>
+							<!-- 上部主视觉区 (~71%) -->
+							<div class="relative flex-1 overflow-hidden">
+								{#if bgImageUrl}
+									<img
+										src={bgImageUrl}
+										alt=""
+										crossorigin={bgImageUrl.startsWith('data:') ? undefined : 'anonymous'}
+										onerror={() => {
+											error('背景图加载失败');
+											clearBgImage();
+										}}
+										class="absolute inset-0 w-full h-full object-cover"
+										style={bgBlur > 0 ? `filter: blur(${bgBlur}px); transform: scale(1.06);` : undefined}
+									/>
+									<div
+										class="absolute inset-0 pointer-events-none"
+										style="background-color: {activePalette.washBg}; opacity: {Math.min(bgOverlay, 55) / 100};"
+									></div>
+								{:else}
+									<!-- 孔版网点肌理底图 (Risograph halftone) -->
+									<div
+										class="absolute inset-0"
+										style="background-color: {palette.bg}; background-image: radial-gradient({activePalette.primary} 0.95px, transparent 1.1px), radial-gradient({activePalette.primary} 0.55px, transparent 0.7px); background-size: 6px 6px, 4px 4px; background-position: 0 0, 2px 2px; opacity: 0.24;"
+										aria-hidden="true"
+									></div>
+									<svg
+										viewBox="0 0 360 340"
+										class="absolute inset-0 w-full h-full pointer-events-none"
+										preserveAspectRatio="xMidYMid slice"
+										aria-hidden="true"
+									>
+										<defs>
+											<pattern id="zine-dot-dense" width="5" height="5" patternUnits="userSpaceOnUse">
+												<circle cx="2.5" cy="2.5" r="1.45" fill={activePalette.primary} />
+											</pattern>
+											<pattern id="zine-dot-mid" width="6" height="6" patternUnits="userSpaceOnUse">
+												<circle cx="3" cy="3" r="1.05" fill={activePalette.primary} />
+											</pattern>
+											<radialGradient id="zine-fade-a" cx="46%" cy="62%" r="52%">
+												<stop offset="0%" stop-color="white" stop-opacity="0.95" />
+												<stop offset="55%" stop-color="white" stop-opacity="0.55" />
+												<stop offset="100%" stop-color="white" stop-opacity="0" />
+											</radialGradient>
+											<radialGradient id="zine-fade-b" cx="72%" cy="32%" r="36%">
+												<stop offset="0%" stop-color="white" stop-opacity="0.9" />
+												<stop offset="65%" stop-color="white" stop-opacity="0.3" />
+												<stop offset="100%" stop-color="white" stop-opacity="0" />
+											</radialGradient>
+											<mask id="zine-mask-a">
+												<rect width="360" height="340" fill="url(#zine-fade-a)" />
+											</mask>
+											<mask id="zine-mask-b">
+												<rect width="360" height="340" fill="url(#zine-fade-b)" />
+											</mask>
+										</defs>
+										<rect width="360" height="340" fill="url(#zine-dot-dense)" mask="url(#zine-mask-a)" opacity="0.8" />
+										<rect width="360" height="340" fill="url(#zine-dot-mid)" mask="url(#zine-mask-b)" opacity="0.6" />
+										<!-- 右上角几何印记 / 锐利对比视觉锚点 -->
+										<g transform="translate(278, 66) rotate(14)">
+											<polygon points="0,-54 34,-6 0,58 -34,-6" fill={activePalette.primary} opacity="0.95" />
+											<line x1="0" y1="-52" x2="0" y2="56" stroke={palette.bg} stroke-width="1.2" />
+											<line x1="0" y1="-26" x2="18" y2="-10" stroke={palette.bg} stroke-width="0.9" opacity="0.7" />
+											<line x1="0" y1="-26" x2="-18" y2="-10" stroke={palette.bg} stroke-width="0.9" opacity="0.7" />
+											<line x1="0" y1="2" x2="24" y2="14" stroke={palette.bg} stroke-width="0.9" opacity="0.7" />
+											<line x1="0" y1="2" x2="-24" y2="14" stroke={palette.bg} stroke-width="0.9" opacity="0.7" />
+											<line x1="0" y1="26" x2="14" y2="36" stroke={palette.bg} stroke-width="0.8" opacity="0.6" />
+											<line x1="0" y1="26" x2="-14" y2="36" stroke={palette.bg} stroke-width="0.8" opacity="0.6" />
+										</g>
+									</svg>
+								{/if}
+								<!-- 左上角微小套印标记 -->
+								<div
+									class="absolute top-3 left-3.5 font-mono text-[8px] leading-[1.2] uppercase tracking-[0.16em]"
+									style="color: {bgImageUrl ? '#ffffff' : activePalette.primary}; opacity: 0.78;"
+								>
+									<div>{kickerLeft}</div>
+									<div>{dateMeta.year}.{dateMeta.startDot}</div>
+								</div>
+							</div>
+
+							<!-- 下部三栏编辑底栏 (~29%) -->
+							<div
+								class="shrink-0 h-[136px] px-4 py-3.5 grid grid-cols-[1.32fr_0.92fr_1fr] items-stretch gap-0"
+								style="background-color: {isInvertedBg ? '#0a0a0a' : palette.bg}; color: {activePalette.primary};"
+							>
+								<!-- 左栏：压缩高字形主标题 -->
+								<div class="pr-2.5 flex items-end overflow-hidden">
+									<h2
+										class="font-black leading-[0.9] tracking-[-0.04em] uppercase break-words {titleParts.zineSize}"
+										style={titleParts.cLen <= 8 ? 'transform: scaleY(1.16); transform-origin: left bottom;' : undefined}
+									>
+										{rawName}
+									</h2>
+								</div>
+
+								<!-- 中栏：套准十字线框 + 核心规格 -->
+								<div class="relative px-2 py-1.5 flex flex-col justify-between">
+									<!-- 四边细线与四角十字套准符号 -->
+									<span class="absolute top-0 left-0 right-0 h-px" style="background-color: {activePalette.hairline}; opacity: 0.35;" aria-hidden="true"></span>
+									<span class="absolute bottom-0 left-0 right-0 h-px" style="background-color: {activePalette.hairline}; opacity: 0.35;" aria-hidden="true"></span>
+									<span class="absolute top-0 bottom-0 left-0 w-px" style="background-color: {activePalette.hairline}; opacity: 0.35;" aria-hidden="true"></span>
+									<span class="absolute top-0 bottom-0 right-0 w-px" style="background-color: {activePalette.hairline}; opacity: 0.35;" aria-hidden="true"></span>
+									<span class="absolute -top-[4px] -left-[3px] font-mono text-[8px] leading-none" style="color: {activePalette.hairline}; opacity: 0.6;" aria-hidden="true">+</span>
+									<span class="absolute -top-[4px] -right-[3px] font-mono text-[8px] leading-none" style="color: {activePalette.hairline}; opacity: 0.6;" aria-hidden="true">+</span>
+									<span class="absolute -bottom-[4px] -left-[3px] font-mono text-[8px] leading-none" style="color: {activePalette.hairline}; opacity: 0.6;" aria-hidden="true">+</span>
+									<span class="absolute -bottom-[4px] -right-[3px] font-mono text-[8px] leading-none" style="color: {activePalette.hairline}; opacity: 0.6;" aria-hidden="true">+</span>
+
+									<div class="font-mono text-[7.5px] leading-[1.4] space-y-0.5" style="color: {activePalette.primary};">
+										<div class="font-semibold truncate">{gameLabel}</div>
+										<div class="truncate" style="color: {activePalette.muted};">{formatLabel}</div>
+										<div class="tabular-nums" style="color: {activePalette.muted};">{teamScaleText}</div>
+										<div class="tabular-nums" style="color: {activePalette.muted};">BO{boCount} · {feeShort}</div>
+									</div>
+									<div class="font-mono text-[7.5px] tabular-nums leading-none" style="color: {activePalette.faint};">
+										{dateMeta.year}.{dateMeta.startDot}
+									</div>
+								</div>
+
+								<!-- 右栏：简介 + 右下角印章与二维码 -->
+								<div class="relative pl-2.5 py-1.5 flex flex-col justify-between">
+									<span class="absolute top-0 left-0 right-0 h-px" style="background-color: {activePalette.hairline}; opacity: 0.35;" aria-hidden="true"></span>
+									<span class="absolute bottom-0 left-0 right-0 h-px" style="background-color: {activePalette.hairline}; opacity: 0.35;" aria-hidden="true"></span>
+									<p class="text-[7.5px] leading-[1.45] line-clamp-3" style="color: {activePalette.muted};">
+										{microCopy}
+									</p>
+									<div class="flex items-end justify-end gap-1.5">
+										<div class="text-right font-mono text-[7px] leading-[1.15] uppercase tracking-wider" style="color: {activePalette.faint};">
+											<div>{statusInfo.label}</div>
+											<div>ZINE</div>
+										</div>
+										{@render qrChip('w-9 h-9')}
+									</div>
+								</div>
+							</div>
+						</div>
 					{:else}
-						<!-- 预设 5：经典网格 (Classic) -->
+						<!-- 预设 6：经典网格 (Classic) -->
 						<div
 							bind:this={posterEl}
 							class="w-[340px] max-w-full border-2 overflow-hidden relative"
@@ -811,13 +969,13 @@
 
 				<!-- 控制区 -->
 				<div class="space-y-5">
-					<!-- 排版预设：5 个缩略线框图 -->
+					<!-- 排版预设：6 个缩略线框图 -->
 					<div>
 						<div class="flex items-center justify-between mb-2">
 							<span class="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500">排版</span>
 							<span class="text-xs font-semibold text-black">{PRESETS.find((p) => p.id === posterPreset)?.label}</span>
 						</div>
-						<div class="grid grid-cols-5 gap-1.5" role="group" aria-label="排版预设">
+						<div class="grid grid-cols-6 gap-1.5" role="group" aria-label="排版预设">
 							{#each PRESETS as p}
 								<button
 									type="button"
@@ -870,6 +1028,18 @@
 											<rect x="2" y="29" width="8" height="4" fill="currentColor" opacity="0.2" stroke="none" />
 											<rect x="2" y="35" width="15" height="2.5" fill="currentColor" opacity="0.7" stroke="none" />
 											<rect x="22" y="32" width="6" height="6" fill="currentColor" opacity="0.8" stroke="none" />
+										</svg>
+									{:else if p.id === 'zine'}
+										<svg viewBox="0 0 30 40" class="w-full h-full" fill="none" stroke="currentColor">
+											<rect x="2" y="2" width="26" height="25" fill="currentColor" opacity="0.22" stroke="none" />
+											<polygon points="22,5 25,11 22,17 19,11" fill="currentColor" opacity="0.85" stroke="none" />
+											<rect x="2" y="29" width="10" height="9" fill="currentColor" opacity="0.9" stroke="none" />
+											<line x1="13" y1="29" x2="28" y2="29" stroke-width="0.6" opacity="0.5" />
+											<line x1="13" y1="38" x2="28" y2="38" stroke-width="0.6" opacity="0.5" />
+											<line x1="13" y1="29" x2="13" y2="38" stroke-width="0.6" opacity="0.5" />
+											<line x1="20" y1="29" x2="20" y2="38" stroke-width="0.6" opacity="0.5" />
+											<rect x="14.5" y="31" width="4" height="3" fill="currentColor" opacity="0.35" stroke="none" />
+											<rect x="23" y="32.5" width="4.5" height="4.5" fill="currentColor" opacity="0.85" stroke="none" />
 										</svg>
 									{:else}
 										<svg viewBox="0 0 30 40" class="w-full h-full" fill="none" stroke="currentColor">
