@@ -825,26 +825,55 @@
 										</defs>
 										<rect width="360" height="340" fill="url(#zine-dot-dense)" mask="url(#zine-mask-a)" opacity="0.8" />
 										<rect width="360" height="340" fill="url(#zine-dot-mid)" mask="url(#zine-mask-b)" opacity="0.6" />
-										<!-- 右上角几何印记 / 锐利对比视觉锚点 -->
-										<g transform="translate(278, 66) rotate(14)">
-											<polygon points="0,-54 34,-6 0,58 -34,-6" fill={activePalette.primary} opacity="0.95" />
-											<line x1="0" y1="-52" x2="0" y2="56" stroke={palette.bg} stroke-width="1.2" />
-											<line x1="0" y1="-26" x2="18" y2="-10" stroke={palette.bg} stroke-width="0.9" opacity="0.7" />
-											<line x1="0" y1="-26" x2="-18" y2="-10" stroke={palette.bg} stroke-width="0.9" opacity="0.7" />
-											<line x1="0" y1="2" x2="24" y2="14" stroke={palette.bg} stroke-width="0.9" opacity="0.7" />
-											<line x1="0" y1="2" x2="-24" y2="14" stroke={palette.bg} stroke-width="0.9" opacity="0.7" />
-											<line x1="0" y1="26" x2="14" y2="36" stroke={palette.bg} stroke-width="0.8" opacity="0.6" />
-											<line x1="0" y1="26" x2="-14" y2="36" stroke={palette.bg} stroke-width="0.8" opacity="0.6" />
+										<!-- 精密套准几何靶心 / Swiss Bauhaus 装饰元素 -->
+										<g transform="translate(262, 118)">
+											<line x1="-68" y1="0" x2="68" y2="0" stroke={activePalette.primary} stroke-width="0.9" opacity="0.45" />
+											<line x1="0" y1="-68" x2="0" y2="68" stroke={activePalette.primary} stroke-width="0.9" opacity="0.45" />
+											<circle cx="0" cy="0" r="46" fill="none" stroke={activePalette.primary} stroke-width="1.25" opacity="0.85" />
+											<circle cx="0" cy="0" r="30" fill="none" stroke={activePalette.primary} stroke-width="0.85" stroke-dasharray="3 3" opacity="0.65" />
+											<circle cx="0" cy="0" r="10" fill={activePalette.primary} opacity="0.92" />
+											<rect x="20" y="-38" width="16" height="16" fill={activePalette.accent} />
+											<line x1="-38" y1="38" x2="42" y2="-42" stroke={activePalette.accent} stroke-width="1.6" />
+											<rect x="-32" y="-32" width="6" height="6" fill="none" stroke={activePalette.primary} stroke-width="1.1" opacity="0.85" />
+											<circle cx="0" cy="0" r="2.6" fill={palette.bg} />
+										</g>
+										<!-- 右侧精密标尺刻度 -->
+										<g stroke={activePalette.primary} opacity="0.55">
+											{#each Array(17) as _, ti}
+												<line
+													x1={ti % 4 === 0 ? 341 : 346}
+													y1={56 + ti * 14}
+													x2="352"
+													y2={56 + ti * 14}
+													stroke={ti % 4 === 0 ? activePalette.accent : activePalette.primary}
+													stroke-width={ti % 4 === 0 ? 1.2 : 0.75}
+												/>
+											{/each}
+										</g>
+										<!-- 左下角微小套印坐标 -->
+										<g transform="translate(18, 304)" stroke={activePalette.primary} stroke-width="1" opacity="0.65">
+											<line x1="0" y1="8" x2="16" y2="8" />
+											<line x1="8" y1="0" x2="8" y2="16" />
+											<circle cx="8" cy="8" r="5" fill="none" />
+											<rect x="22" y="5" width="6" height="6" fill={activePalette.accent} stroke="none" />
 										</g>
 									</svg>
 								{/if}
 								<!-- 左上角微小套印标记 -->
 								<div
-									class="absolute top-3 left-3.5 font-mono text-[8px] leading-[1.2] uppercase tracking-[0.16em]"
+									class="absolute top-3 left-3.5 font-mono text-[8px] leading-[1.25] uppercase tracking-[0.16em]"
 									style="color: {bgImageUrl ? '#ffffff' : activePalette.primary}; opacity: 0.78;"
 								>
 									<div>{kickerLeft}</div>
 									<div>{dateMeta.year}.{dateMeta.startDot}</div>
+								</div>
+								<!-- 右上角赛制坐标标记 -->
+								<div
+									class="absolute top-3 right-3.5 text-right font-mono text-[8px] leading-[1.25] uppercase tracking-[0.14em]"
+									style="color: {bgImageUrl ? '#ffffff' : activePalette.primary}; opacity: 0.72;"
+								>
+									<div>BO{boCount} · {maxTeams}T</div>
+									<div style="color: {bgImageUrl ? 'rgba(255,255,255,0.85)' : activePalette.accent};">{formatEnMap[tournament?.format] ?? 'OPEN'}</div>
 								</div>
 							</div>
 
@@ -853,14 +882,42 @@
 								class="shrink-0 h-[136px] px-4 py-3.5 grid grid-cols-[1.32fr_0.92fr_1fr] items-stretch gap-0"
 								style="background-color: {isInvertedBg ? '#0a0a0a' : palette.bg}; color: {activePalette.primary};"
 							>
-								<!-- 左栏：压缩高字形主标题 -->
-								<div class="pr-2.5 flex items-end overflow-hidden">
-									<h2
-										class="font-black leading-[0.9] tracking-[-0.04em] uppercase break-words {titleParts.zineSize}"
-										style={titleParts.cLen <= 8 ? 'transform: scaleY(1.16); transform-origin: left bottom;' : undefined}
-									>
-										{rawName}
-									</h2>
+								<!-- 左栏：满高紧凑主标题（消除顶部留白） -->
+								<div class="pr-2.5 flex flex-col justify-between overflow-hidden h-full">
+									{#if titleParts.cLen <= 6 && /^[A-Za-z0-9\s\-_#]+$/.test(rawName)}
+										<svg
+											viewBox="0 0 132 108"
+											class="w-full h-full block"
+											preserveAspectRatio="none"
+											role="img"
+											aria-label={rawName}
+										>
+											<text
+												x="0"
+												y="95"
+												font-size="94"
+												font-weight="900"
+												letter-spacing="-3"
+												textLength="130"
+												lengthAdjust="spacingAndGlyphs"
+												fill={activePalette.primary}
+												font-family="'IBM Plex Sans', 'Arial Narrow', Impact, sans-serif"
+											>
+												{rawName.toUpperCase()}
+											</text>
+										</svg>
+									{:else}
+										<div class="flex items-center gap-1 font-mono text-[7px] uppercase tracking-[0.16em]" style="color: {activePalette.faint};">
+											<span class="inline-block w-3 h-[1.5px] shrink-0" style="background-color: {activePalette.accent};" aria-hidden="true"></span>
+											<span class="truncate">{kickerLeft} // {dateMeta.year}</span>
+										</div>
+										<h2
+											class="font-black leading-[0.94] tracking-[-0.04em] uppercase break-words {titleParts.zineSize}"
+											style={titleParts.cLen <= 8 ? 'transform: scaleY(1.22); transform-origin: left bottom;' : undefined}
+										>
+											{rawName}
+										</h2>
+									{/if}
 								</div>
 
 								<!-- 中栏：套准十字线框 + 核心规格 -->
@@ -886,19 +943,27 @@
 									</div>
 								</div>
 
-								<!-- 右栏：简介 + 右下角印章与二维码 -->
+								<!-- 右栏：清晰指令文案 + 状态与二维码 -->
 								<div class="relative pl-2.5 py-1.5 flex flex-col justify-between">
 									<span class="absolute top-0 left-0 right-0 h-px" style="background-color: {activePalette.hairline}; opacity: 0.35;" aria-hidden="true"></span>
 									<span class="absolute bottom-0 left-0 right-0 h-px" style="background-color: {activePalette.hairline}; opacity: 0.35;" aria-hidden="true"></span>
-									<p class="text-[7.5px] leading-[1.45] line-clamp-3" style="color: {activePalette.muted};">
-										{microCopy}
-									</p>
-									<div class="flex items-end justify-end gap-1.5">
-										<div class="text-right font-mono text-[7px] leading-[1.15] uppercase tracking-wider" style="color: {activePalette.faint};">
-											<div>{statusInfo.label}</div>
-											<div>ZINE</div>
+									<div>
+										<div class="flex items-center gap-1 font-mono text-[7px] font-semibold uppercase tracking-[0.14em]" style="color: {activePalette.accent};">
+											<span class="inline-block w-[4px] h-[4px] shrink-0" style="background-color: {activePalette.accent};" aria-hidden="true"></span>
+											<span>{tournament?.status === 'completed' ? 'FINAL ARCHIVE' : 'LIVE BRACKET'}</span>
 										</div>
-										{@render qrChip('w-9 h-9')}
+										<p class="text-[8px] leading-[1.4] mt-1 font-medium" style="color: {activePalette.primary};">
+											{tournament?.status === 'completed' ? '扫码回顾完整赛程' : '扫码查看实时赛程'}
+											<br />
+											<span style="color: {activePalette.muted};">{tournament?.status === 'completed' ? '与最终战绩' : '与对阵详情'}</span>
+										</p>
+									</div>
+									<div class="flex items-end justify-between gap-1.5">
+										<div class="font-mono text-[7.5px] leading-[1.25] min-w-0">
+											<div class="font-semibold truncate" style="color: {activePalette.primary};">{statusInfo.label}</div>
+											<div class="tabular-nums font-semibold" style="color: {activePalette.accent};">{feeShort}</div>
+										</div>
+										{@render qrChip('w-11 h-11')}
 									</div>
 								</div>
 							</div>
@@ -1042,8 +1107,11 @@
 										</svg>
 									{:else if p.id === 'zine'}
 										<svg viewBox="0 0 30 40" class="w-full h-full" fill="none" stroke="currentColor">
-											<rect x="2" y="2" width="26" height="25" fill="currentColor" opacity="0.22" stroke="none" />
-											<polygon points="22,5 25,11 22,17 19,11" fill="currentColor" opacity="0.85" stroke="none" />
+											<rect x="2" y="2" width="26" height="25" fill="currentColor" opacity="0.18" stroke="none" />
+											<circle cx="21" cy="11" r="4.5" stroke-width="0.9" opacity="0.85" />
+											<line x1="15" y1="11" x2="27" y2="11" stroke-width="0.6" opacity="0.6" />
+											<line x1="21" y1="5" x2="21" y2="17" stroke-width="0.6" opacity="0.6" />
+											<circle cx="21" cy="11" r="1.4" fill="currentColor" stroke="none" />
 											<rect x="2" y="29" width="10" height="9" fill="currentColor" opacity="0.9" stroke="none" />
 											<line x1="13" y1="29" x2="28" y2="29" stroke-width="0.6" opacity="0.5" />
 											<line x1="13" y1="38" x2="28" y2="38" stroke-width="0.6" opacity="0.5" />
